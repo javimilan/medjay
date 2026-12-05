@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MedJay 2.0 · Ningún herido espera solo</title>
+<meta name="description" content="MedJay 2.0: dron médico autónomo que lleva un cofre de material de hemorragia a un soldado herido. Todo lo decide un ordenador con QNX 8.0. Proyecto para el QNX Global Hackathon.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=DotGothic16&display=swap">
+<link rel="stylesheet" href="assets/medjay.css">
+<style>
+.heroe { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 32px; align-items: center; }
+.heroe .texto { display: flex; flex-direction: column; gap: 18px; }
+.heroe .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.heroe .simbolo { filter: drop-shadow(0 0 40px rgba(255, 79, 216, .35)); width: 100%; max-width: 460px; justify-self: center; }
+.mundos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.mundos a { text-decoration: none; color: inherit; }
+.mundos .nivel { height: 100%; }
+.mundos .nivel:hover { transform: translateY(-2px); }
+.equipo .nivel h3 { font-size: 20px; }
+.problema { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 980px) { .mundos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .heroe { grid-template-columns: 1fr; } .heroe .simbolo { max-width: 280px; order: -1; } .problema { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .mundos { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="mj-nav"><div class="envoltura">
+  <a class="marca" href="index.html"><img src="assets/logos/medjay-logo.svg" alt="MedJay 2.0" width="400" height="100"></a>
+  <ul>
+    <li><a class="l" href="index.html" aria-current="page">Inicio</a></li>
+    <li><a class="l" href="mision.html">Misión</a></li>
+    <li><a class="l" href="diseno.html">El dron</a></li>
+    <li><a class="l" href="simulacion.html">Simulación</a></li>
+    <li><a class="l" href="plan.html">Plan</a></li>
+    <li><a class="l" href="marca.html">Marca</a></li>
+    <li><a class="l" href="https://github.com/javimilan/medjay">GitHub</a></li>
+  </ul>
+</div></header>
+
+<main class="envoltura">
+
+  <section class="heroe" aria-labelledby="h-heroe">
+    <div class="texto">
+      <div class="rec"><b>●</b> REC &nbsp;·&nbsp; QNX Global Hackathon 2026 &nbsp;·&nbsp; <i>Robotics &amp; Medical</i></div>
+      <h1 id="h-heroe">Ningún herido <span class="grad">espera solo</span> <span class="e">🫀</span></h1>
+      <p class="lede">MedJay 2.0 es un dron médico que llega solo hasta un soldado herido, le baja un <b>cofre con lo necesario para no desangrarse</b> y vigila su torniquete. Todo lo decide un ordenador con <b>QNX 8.0</b>, en tiempo real.</p>
+      <div class="chips" aria-label="Qué significa cada color">
+        <span class="chip c-dron"><span class="e">🟧</span><span>MedJay</span></span>
+        <span class="chip c-base"><span class="e">🟦</span><span>Base y QNX</span></span>
+        <span class="chip c-vida"><span class="e">🟩</span><span>El herido</span></span>
+        <span class="chip c-ia"><span class="e">🟪</span><span>La IA</span></span>
+      </div>
+      <div class="acciones">
+        <a class="btn" href="mision.html"><span class="e">🎮</span> Ver la misión</a>
+        <a class="btn sec" href="diseno.html"><span class="e">🛩️</span> El dron en 3D</a>
+      </div>
+    </div>
+    <img class="simbolo" src="assets/logos/medjay-simbolo-neon.svg" alt="" width="120" height="70">
+  </section>
+
+  <section aria-labelledby="h-cifras">
+    <div class="cab-seccion"><div class="rec">● Resultados del simulador · 24 casos</div><h2 id="h-cifras">En cifras</h2></div>
+    <div class="cifras">
+      <div class="cifra"><b>13,5′</b><span>del aviso al cofre en el suelo, a 20 km</span></div>
+      <div class="cifra"><b>54 km</b><span>de radio con un 20 % de reserva</span></div>
+      <div class="cifra"><b>120</b><span>km/h de crucero con el ala</span></div>
+      <div class="cifra vida" style="--col:var(--verde)"><b>7,6 s</b><span>tarda el torniquete en llegar a 229 mmHg</span></div>
+      <div class="cifra" style="--col:var(--cian)"><b>17</b><span>procesos en QNX que se hablan por mensajes</span></div>
+      <div class="cifra" style="--col:var(--magenta)"><b>58</b><span>pruebas automáticas, todas en verde</span></div>
+    </div>
+    <p class="tenue">Las cifras del dron salen del diseño y de la simulación. Hay que confirmarlas en banco de pruebas y en vuelo.</p>
+  </section>
+
+  <section aria-labelledby="h-problema">
+    <div class="cab-seccion"><div class="rec">● El problema</div><h2 id="h-problema">En el frente, la ayuda llega tarde</h2></div>
+    <div class="problema">
+      <div class="nivel alarma"><div class="arriba"><span class="num">91%</span><span class="ico">🩸</span></div><h3>Muertes evitables</h3><p>Nueve de cada diez muertes que se podían evitar en combate son por <b>hemorragia</b>.</p></div>
+      <div class="nivel dron"><div class="arriba"><span class="num">≈3 h</span><span class="ico">⏳</span></div><h3>Con el torniquete puesto</h3><p>En Ucrania un herido puede esperar <b>horas</b> a que lo evacúen. La «hora de oro» ya no existe.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-mision">
+    <div class="cab-seccion"><div class="rec">● La misión · 5 mundos</div><h2 id="h-mision">Del aviso al cofre</h2><p class="lede">Una misión completa, de punta a punta, sin que nadie tenga que pilotar.</p></div>
+    <div class="mundos">
+      <a href="mision.html#m1"><div class="nivel vida"><div class="arriba"><span class="num">01</span><span class="ico">📡</span></div><h3>Aviso</h3><p>El monitor ve una hemorragia y manda <b>20 bytes cifrados</b>.</p></div></a>
+      <a href="mision.html#m2"><div class="nivel base"><div class="arriba"><span class="num">02</span><span class="ico">🛡️</span></div><h3>Despegue</h3><p>QNX comprueba la firma y la batería. <b>30 s para vetar</b>.</p></div></a>
+      <a href="mision.html#m3"><div class="nivel dron"><div class="arriba"><span class="num">03</span><span class="ico">🎯</span></div><h3>Búsqueda</h3><p>Vuela a 120 km/h y <b>encuentra al herido</b> con la baliza.</p></div></a>
+      <a href="mision.html#m4"><div class="nivel ia"><div class="arriba"><span class="num">04</span><span class="ico">📦</span></div><h3>Entrega</h3><p>La IA propone el kit y <b>baja el cofre</b> con un cable.</p></div></a>
+      <a href="mision.html#m5"><div class="nivel gg"><div class="arriba"><span class="num">05</span><span class="ico">🎉</span></div><h3>GG</h3><p>El torniquete <b>no suelta</b>. El dron vuelve y deja su caja negra.</p></div></a>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-qnx">
+    <div class="cab-seccion"><div class="rec">● Por qué QNX 8.0</div><h2 id="h-qnx">Lo que no puede fallar</h2></div>
+    <div class="rejilla">
+      <div class="nivel base"><div class="arriba"><span class="ico">🧩</span><span class="quien">MSGSEND</span></div><h3>Piezas aisladas</h3><p>17 procesos que solo se hablan por <b>mensajes</b>. Si uno cae, los demás siguen volando.</p></div>
+      <div class="nivel base"><div class="arriba"><span class="ico">⏱️</span><span class="quien">SCHED_SPORADIC</span></div><h3>Tiempo real</h3><p>El lazo del torniquete tiene <b>5 ms cada 20 ms</b> garantizados, aunque la CPU vaya a tope.</p></div>
+      <div class="nivel base"><div class="arriba"><span class="ico">♻️</span><span class="quien">HAM</span></div><h3>Se levanta solo</h3><p>Matamos la IA en pleno vuelo: <b>HAM la reinicia</b> y la misión ni se entera.</p></div>
+      <div class="nivel vida"><div class="arriba"><span class="ico">🩹</span><span class="quien">MEMORIA COMPARTIDA</span></div><h3>No suelta nunca</h3><p>Si el control del torniquete calla 100 ms, el manguito <b>cierra la válvula</b> y aguanta.</p></div>
+      <div class="nivel ia"><div class="arriba"><span class="ico">📡</span><span class="quien">GUERRA ELECTRÓNICA</span></div><h3>GPS falso</h3><p>Compara GPS y cámara: si no cuadran, <b>descarta el GPS</b> y sigue con la vista.</p></div>
+      <div class="nivel dron"><div class="arriba"><span class="ico">🧾</span><span class="quien">SHA-256</span></div><h3>Caja negra</h3><p>Cada evento queda <b>encadenado y firmado</b>: nadie puede reescribir lo que pasó.</p></div>
+    </div>
+  </section>
+
+  <section class="equipo" aria-labelledby="h-equipo">
+    <div class="cab-seccion"><div class="rec">● El equipo</div><h2 id="h-equipo">Cuatro disciplinas, un dron</h2></div>
+    <div class="rejilla">
+      <div class="nivel dron"><div class="arriba"><span class="ico">⚙️</span><span class="quien">MECÁNICA</span></div><h3>Javier Milán</h3><p>Diseño del dron, misión y <b>control del torniquete</b>.</p></div>
+      <div class="nivel base"><div class="arriba"><span class="ico">📡</span><span class="quien">TELECO</span></div><h3>Alejandro Palanca</h3><p>Procesos QNX, <b>radio y aviso cifrado</b>.</p></div>
+      <div class="nivel vida"><div class="arriba"><span class="ico">🧬</span><span class="quien">BIOTEC</span></div><h3>Marc Rausell</h3><p>Constantes, <b>triaje</b> y material médico.</p></div>
+      <div class="nivel ia"><div class="arriba"><span class="ico">🎬</span><span class="quien">MULTIMEDIA</span></div><h3>Arnau Miquel</h3><p>Estación de tierra, <b>3D y vídeo</b>.</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="mj-pie"><div class="envoltura">
+  <img src="assets/logos/medjay-logo.svg" alt="MedJay 2.0" width="400" height="100">
+  <span>Proyecto para el QNX Global Hackathon 2026 · Código con licencia Apache 2.0 · Es un concepto, no un producto sanitario certificado.</span>
+</div></footer>
+</body>
+</html>

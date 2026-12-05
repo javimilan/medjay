@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El dron · MedJay 2.0</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=DotGothic16&display=swap">
+<link rel="stylesheet" href="assets/medjay.css">
+<style>
+/* Layout: ficha técnica como la del VTOL. Visor 3D con mandos y lista de piezas; debajo, la comparativa con el VTOL, robustez, cuentas, cofre, camino hasta que vuele y riesgos. */
+:root{
+  --paper:#08090b; --card:#16181c; --ink:#edebe3; --mute:#a9a69c; --line:rgba(255,255,255,.1); --stage:#0e1014; --stage-grid:#1f232a;
+  --coral:#ffb547; --brain:#39dcff; --flight:#c9ccd1; --med:#3dff9a; --safe:#ff4fd8; --ok:#3dff9a; --bad:#ff3b2f;
+  --display:"Archivo","Arial Black",sans-serif; --body:"Archivo",Arial,sans-serif; --mono:"DotGothic16",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{color:var(--ink);font:400 15.5px/1.5 var(--body)}
+.wrap{max-width:1400px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,6vw,72px);line-height:.92}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1}
+h3{font-size:20px;line-height:1.05}
+p{margin:0}
+a{color:var(--coral);text-underline-offset:3px}
+.eyebrow{font:500 12px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.lede{font-size:17px;max-width:70ch}
+.small{font-size:13px;color:var(--mute)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.top .tag{font:500 12px/1.4 var(--mono);border:1.5px solid var(--ink);padding:8px 12px;max-width:380px}
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.stage{position:relative;border:1.5px solid var(--ink);background:var(--stage);height:min(74vh,760px);min-height:440px;overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.toolbar{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.grp{display:flex;background:var(--card);border:1px solid var(--line);pointer-events:auto}
+.grp button{font:600 14px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;border:0;background:transparent;color:var(--ink);padding:9px 11px;cursor:pointer}
+.grp button+button{border-left:1px solid var(--line)}
+.grp button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.grp button.go{background:var(--coral);color:var(--paper)}
+.grp button.go[aria-pressed="true"]{background:var(--ink)}
+button:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.hint{position:absolute;left:12px;bottom:10px;font:500 12px/1.3 var(--mono);color:var(--mute);pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-50%);min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--ink);color:var(--paper);font:600 12px/24px var(--mono);text-align:center;border:1.5px solid var(--paper);pointer-events:auto;cursor:pointer}
+.pin.on{background:var(--coral)}
+.pin.k{background:var(--card);color:var(--ink);border-color:var(--ink)}
+.pin.k.on{background:var(--coral);color:var(--paper)}
+.pin[hidden]{display:none}
+.dim{position:absolute;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--ink);padding:2px 7px;font:500 12px/1.4 var(--mono);white-space:nowrap}
+.mode{position:absolute;right:12px;bottom:10px;font:500 12px/1.3 var(--mono);color:var(--ink);background:var(--card);border:1px solid var(--line);padding:5px 8px}
+.card{position:absolute;right:10px;bottom:44px;width:min(340px,calc(100% - 20px));background:var(--card);border:1.5px solid var(--ink);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.card h3{padding-right:24px}
+.card dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:13px}
+.card dt{font-weight:600}.card dd{margin:0;color:var(--mute)}
+.card .x{position:absolute;right:8px;top:6px;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer}
+aside.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+.spec{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.spec b{font:700 28px/1 var(--display);font-variant-numeric:tabular-nums}
+.spec span{font-size:12.5px;color:var(--mute);line-height:1.3}
+.spec i{font-style:normal;color:var(--ok);font-weight:600}
+.bom{background:var(--card);border:1px solid var(--line);padding:12px 12px 6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;margin:4px 0 8px;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.bom ol{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto}
+.bom li button{width:100%;display:grid;grid-template-columns:26px minmax(0,1fr) 10px;gap:10px;align-items:center;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:7px 2px;cursor:pointer;font:500 14px/1.25 var(--body);color:var(--ink)}
+.bom li:first-child button{border-top:0}
+.bom li button:hover,.bom li button.on{background:var(--paper)}
+.bom .n{font:500 12px var(--mono);color:var(--mute);text-align:right}
+.bom .fam{width:10px;height:10px;border-radius:50%}
+section{display:flex;flex-direction:column;gap:16px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.box{background:var(--card);border:1px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.box ul,.box ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.box li b{font-weight:600}
+.box.con li{color:var(--mute)}
+.scroll{overflow-x:auto;border:1px solid var(--line);background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 15px/1.1 var(--display);text-transform:uppercase;letter-spacing:.04em;border-bottom:1.5px solid var(--ink)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:600;border-top:1.5px solid var(--ink);border-bottom:0}
+td.win{color:var(--ok);font-weight:600}
+td.lose{color:var(--bad);font-weight:600}
+.letter{display:inline-grid;place-items:center;width:26px;height:22px;font:600 12px var(--mono);color:#fff}
+.calc{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.calc div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.calc b{font:700 26px/1 var(--display);font-variant-numeric:tabular-nums}
+.calc span{font-size:13px;color:var(--mute)}
+.nojs{padding:24px}
+@media (max-width:1100px){.studio{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.stage{height:66vh;min-height:400px}.card{left:10px;right:10px;width:auto}.hint,.mode{display:none}}
+
+/* Identidad MedJay 2.0 */
+h1,h2,h3{font-stretch:125%;font-style:italic;font-weight:900;letter-spacing:-.005em}
+h1{line-height:1}
+.wrap{max-width:var(--ancho)}
+.eyebrow{font-family:var(--f-dato);font-size:14px;color:var(--tenue)}
+.lede{font-weight:600}
+.top .tag{border:2px dashed rgba(255,181,71,.6);border-radius:var(--r-m);background:var(--grafito);font-family:var(--f-texto);font-size:13px}
+.stage{border:2px solid rgba(255,255,255,.08);border-radius:var(--r-xl);box-shadow:0 24px 70px -34px var(--ambar)}
+.grp{border-radius:999px;overflow:hidden;background:rgba(22,24,28,.88);border-color:rgba(255,255,255,.12)}
+.grp button{font-family:var(--f-texto);font-weight:800;letter-spacing:.02em;text-transform:none;font-size:14px}
+.grp button[aria-pressed="true"]{background:var(--ambar);color:var(--noche)}
+.grp button.go{background:var(--verde);color:var(--noche)}
+.grp button.go[aria-pressed="true"]{background:var(--tinta)}
+.mode,.dim,.card,.hint{border-radius:var(--r-s)}
+.card{border-radius:var(--r-l);border:2px solid var(--ambar);background:linear-gradient(180deg,var(--grafito-2),var(--grafito))}
+.pin.on,.pin.k.on{background:var(--ambar);color:var(--noche)}
+.specs,.calc{border-radius:var(--r-l);overflow:hidden}
+.spec b,.calc b{font-family:var(--f-dato);font-weight:400;color:var(--ambar);text-shadow:0 0 14px rgba(255,181,71,.6)}
+.bom,.box,.scroll{border-radius:var(--r-l);background:linear-gradient(180deg,var(--grafito-2),var(--grafito));border:2px solid rgba(255,255,255,.07)}
+.box{border-left:6px solid var(--ambar)}
+th{font-family:var(--f-dato);font-weight:400;color:var(--tenue);border-bottom-color:rgba(255,255,255,.2)}
+tfoot td{border-top-color:rgba(255,255,255,.2)}
+</style>
+</head>
+<body>
+<header class="mj-nav"><div class="envoltura">
+  <a class="marca" href="index.html"><img src="assets/logos/medjay-logo.svg" alt="MedJay 2.0" width="400" height="100"></a>
+  <ul>
+    <li><a class="l" href="index.html">Inicio</a></li>
+    <li><a class="l" href="mision.html">Misión</a></li>
+    <li><a class="l" href="diseno.html" aria-current="page">El dron</a></li>
+    <li><a class="l" href="simulacion.html">Simulación</a></li>
+    <li><a class="l" href="plan.html">Plan</a></li>
+    <li><a class="l" href="marca.html">Marca</a></li>
+    <li><a class="l" href="https://github.com/javimilan/medjay">GitHub</a></li>
+  </ul>
+</div></header>
+<div class="wrap">
+  <header class="top">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="rec"><b>●</b> REC &nbsp;·&nbsp; MedJay 2.0 &nbsp;·&nbsp; <i>diseño vigente</i></div>
+      <h1>El ala <span class="grad">que no se ve</span></h1>
+      <p class="lede">Un ala volante facetada con cuatro ventiladores escondidos dentro. Para despegar abre las lamas y los ventiladores lo levantan; en crucero las cierra, el ala queda lisa y una sola hélice lo empuja a 120 km/h. Supera al VTOL en velocidad, alcance y autonomía, y casi no se le ven hélices.</p>
+    </div>
+    <p class="tag">Las cifras son de diseño y salen de cálculos con hipótesis que se explican abajo. El concepto se ha probado en túnel y en maquetas, pero a este tamaño no hay un producto a la venta: el camino hasta que vuele también está abajo.</p>
+  </header>
+
+  <div class="studio">
+    <div class="stage" id="stage">
+      <canvas id="scene" aria-label="Modelo 3D del ala volante. Arrastra para girarla, rueda para acercar."></canvas>
+      <div id="labels"></div>
+      <div class="toolbar">
+        <div class="grp" role="group" aria-label="Vista">
+          <button type="button" id="v-3d" aria-pressed="true">3D</button>
+          <button type="button" id="v-top" aria-pressed="false">Planta</button>
+          <button type="button" id="v-front" aria-pressed="false">Alzado</button>
+          <button type="button" id="v-side" aria-pressed="false">Perfil</button>
+        </div>
+        <div class="grp" role="group" aria-label="Modo de vuelo">
+          <button type="button" id="m-hover" aria-pressed="true">Despegue</button>
+          <button type="button" id="m-cruise" aria-pressed="false">Crucero</button>
+        </div>
+        <div class="grp" role="group" aria-label="Pintura">
+          <button type="button" id="p-noche" aria-pressed="true">Noche</button>
+          <button type="button" id="p-bosque" aria-pressed="false">Bosque</button>
+          <button type="button" id="p-liso" aria-pressed="false">Liso</button>
+        </div>
+        <div class="grp" role="group" aria-label="Modo">
+          <button type="button" id="b-explode" aria-pressed="false">Despiece</button>
+          <button type="button" id="b-pins" aria-pressed="false">Números</button>
+        </div>
+        <div class="grp" role="group" aria-label="Cofre">
+          <button type="button" id="b-lower" class="go" aria-pressed="false">Bajar cofre</button>
+          <button type="button" id="b-open" aria-pressed="false">Abrir cofre</button>
+        </div>
+      </div>
+      <p class="hint" id="hint">arrastra para girar · prueba «Crucero» y «Despiece»</p>
+      <p class="mode" id="modeTxt">Despegue · lamas abiertas · 4 ventiladores · ≈ 4,8 kW</p>
+      <div class="card" id="card" hidden>
+        <button type="button" class="x" id="cardX" aria-label="Cerrar">×</button>
+        <h3 id="cardT"></h3>
+        <p id="cardW" style="font-size:14.5px"></p>
+        <dl id="cardDl"></dl>
+      </div>
+    </div>
+    <aside class="panel">
+      <div class="specs" id="specs" aria-label="Cifras principales"></div>
+      <div class="bom">
+        <h3>Piezas</h3>
+        <ul class="legend">
+          <li><i style="background:var(--brain)"></i>Cerebro, navegación y radio</li>
+          <li><i style="background:var(--flight)"></i>Vuelo</li>
+          <li><i style="background:var(--med)"></i>Carga médica</li>
+          <li><i style="background:var(--safe)"></i>Seguridad</li>
+        </ul>
+        <ol id="bomList"></ol>
+      </div>
+    </aside>
+  </div>
+
+  <section aria-labelledby="h-vs">
+    <div class="eyebrow">Frente al VTOL</div>
+    <h2 id="h-vs">En qué lo supera y en qué no</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Cifra</th><th class="num">VTOL de largueros</th><th class="num">Furtivo con ala</th><th>Por qué</th></tr></thead>
+      <tbody>
+        <tr><td>Velocidad de crucero</td><td class="num">90 km/h</td><td class="num win">120 km/h (150 punta)</td><td>Ala limpia sin largueros ni rotores al aire: ≈ 1,3 kW a 120 km/h.</td></tr>
+        <tr><td>Radio de misión</td><td class="num">≈ 40 km</td><td class="num win">≈ 55 km</td><td>A 120 km/h con 20 % de reserva. Starlink da enlace más allá de la radio.</td></tr>
+        <tr><td>Autonomía a 90 km/h</td><td class="num">≈ 85 min</td><td class="num win">≈ 105 min</td><td>Menos resistencia y más energía: baterías de 330 Wh/kg.</td></tr>
+        <tr><td>Hasta un herido a 40 km</td><td class="num">≈ 31 min</td><td class="num win">≈ 24 min</td><td>20 min de vuelo más despegue y bajada del cofre.</td></tr>
+        <tr><td>Hélices a la vista</td><td class="num">9</td><td class="num win">1</td><td>Los ventiladores quedan dentro del ala, tapados en crucero.</td></tr>
+        <tr><td>Silueta de perfil</td><td class="num">≈ 64 cm de alto</td><td class="num win">18 cm de ala</td><td>Menos superficie que ver y menos ecos de radar.</td></tr>
+        <tr><td>Viento en crucero</td><td class="num">15 m/s</td><td class="num win">20 m/s</td><td>Más rápido y con más carga alar: le afecta menos.</td></tr>
+        <tr><td>Potencia al despegar</td><td class="num">≈ 3,4 kW</td><td class="num lose">≈ 4,8 kW</td><td>Ventiladores pequeños gastan más que rotores grandes. Solo son 4 min por misión.</td></tr>
+        <tr><td>Masa</td><td class="num">≈ 23,5 kg</td><td class="num lose">≈ 26,5 kg</td><td>Pasa de 25 kg: ya iba en categoría específica por soltar carga.</td></tr>
+        <tr><td>Coste en piezas</td><td class="num">≈ 20.600 €</td><td class="num lose">≈ 25.500 €</td><td>Estructura más compleja, lamas y Starlink.</td></tr>
+        <tr><td>Madurez</td><td class="num">alta</td><td class="num lose">media-baja</td><td>Hay VTOL de largueros a la venta; de ala con ventiladores a este tamaño, solo maquetas y túnel.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="h-calc">
+    <div class="eyebrow">Las cuentas</div>
+    <h2 id="h-calc">De dónde salen las cifras</h2>
+    <div class="calc">
+      <div><b id="c-mass">≈ 26,5 kg</b><span>al despegue, suma de la lista de piezas</span></div>
+      <div><b>≈ 2,3</b><span>empuje frente a peso al despegar: 8 motores de 8,5 kg, un 20 % menos por ir en pareja y un 10 % más por el conducto (≈ 2,0 con un motor parado)</span></div>
+      <div><b>≈ 4,8 kW</b><span>potencia al despegar: 4 ventiladores de 480 mm (0,72 m²), con un rendimiento de 0,72 y pérdidas en lamas y motores</span></div>
+      <div><b>≈ 1,3 kW</b><span>potencia a 120 km/h: ala de 3,2 m y 1,3 m², rendimiento aerodinámico ≈ 10 con las lamas cerradas, hélice al 68 %, más 70 W de electrónica y Starlink</span></div>
+      <div><b>≈ 1.890 Wh</b><span>energía útil: el 85 % de dos baterías de 1.110 Wh</span></div>
+      <div><b>≈ 105 min</b><span>de vuelo a 90 km/h (≈ 0,9 kW), con 4 min de despegue y entrega</span></div>
+      <div><b>≈ 55 km</b><span>de radio a 120 km/h: 1.190 Wh de crucero, tras restar despegue (320 Wh) y reserva (20 %)</span></div>
+      <div><b id="c-cost">≈ 25.500 €</b><span>precio del prototipo en piezas; Starlink lleva cuota aparte</span></div>
+    </div>
+    <p class="small">La comprobación aerodinámica sale cuadrada. A 120 km/h, con un coeficiente de resistencia parásita de 0,02 a 0,025 y un factor de Oswald de 0,8, la resistencia queda en 22–26 N, el mismo orden que la usada arriba. La velocidad de pérdida es de unos 15 m/s, con 20 kg/m² de carga alar.</p>
+  </section>
+
+  <section aria-labelledby="h-res">
+    <div class="eyebrow">Robustez</div>
+    <h2 id="h-res">Qué aguanta</h2>
+    <div class="cols">
+      <div class="box"><h3>Interferencias enemigas</h3><ul>
+        <li><b>GPS inhibido o falso:</b> antena antiinhibición CRPA, navegación inercial de grado táctico y navegación visual. QNX descarta el GPS que no cuadra.</li>
+        <li><b>Radio inhibida:</b> malla multibanda que cambia de banda sola y Starlink como segundo camino. Es más difícil inhibir un enlace por satélite desde el suelo.</li>
+        <li><b>Sin ningún enlace:</b> la misión va cargada y se completa sola. Las órdenes van firmadas y cifradas.</li>
+      </ul></div>
+      <div class="box"><h3>Ambiente y golpes</h3><ul>
+        <li>Ventiladores dentro del ala: no los alcanzan ramas, cables ni metralla ligera de frente.</li>
+        <li>Rejilla bajo cada ventilador contra piedras y polvo al despegar.</li>
+        <li>Fuselaje sellado (objetivo IP54), baterías con calentadores y pitot calefactado. Objetivo de −20 a +45 °C.</li>
+      </ul></div>
+      <div class="box"><h3>Fallos</h3><ul>
+        <li><b>Un motor de despegue:</b> cada ventilador lleva dos rotores con motor propio; con uno parado sigue arriba (≈ 2,0).</li>
+        <li><b>El motor de empuje:</b> planea muy bien y puede bajar en vertical con los ventiladores.</li>
+        <li><b>Una batería:</b> son dos independientes. Si falla todo, paracaídas para 30 kg.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-cofre">
+    <div class="eyebrow">Carga</div>
+    <h2 id="h-cofre">El mismo cofre universal</h2>
+    <p class="lede">El cofre de 380 × 240 × 100 mm va en el centro del ala, detrás de los ventiladores delanteros, y sale por dos compuertas del vientre con el cabrestante de 20 m. El orden MARCH y los compartimentos no cambian.</p>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>Compartimento</th><th>Contenido</th><th class="num">Masa</th><th>Para qué</th></tr></thead>
+      <tbody id="kitTable"></tbody>
+      <tfoot><tr><td></td><td colspan="2">Cofre lleno, con carcasa, espuma, cierres y anilla (600 g)</td><td class="num" id="kitTot"></td><td class="small">Con un segundo plasma llega a unos 3 kg.</td></tr></tfoot>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="h-path">
+    <div class="eyebrow">Factible de verdad</div>
+    <h2 id="h-path">Cómo llegar a que vuele</h2>
+    <div class="cols">
+      <div class="box"><h3>Lo que ya existe</h3><ul>
+        <li>El Ryan XV-5 Vertifan voló en 1964 con dos ventiladores metidos en las alas.</li>
+        <li>Aurora (DARPA SPRINT) ha probado en túnel una maqueta de 1,4 m con ventiladores en el ala y estudia tapas al ras para el crucero.</li>
+        <li>Las lamas que tapan los ventiladores para que el ala no frene en crucero están patentadas.</li>
+        <li>Motores, baterías, antena CRPA, malla y Starlink son productos a la venta.</li>
+      </ul></div>
+      <div class="box"><h3>Pasos</h3><ol>
+        <li>En el hackathon: para PX4 es un VTOL estándar (4 de despegue + 1 de empuje), así que se simula con el modelo que ya trae.</li>
+        <li>Banco de empuje de un ventilador en su conducto, con y sin lamas: confirma los 4,8 kW.</li>
+        <li>Maqueta a escala 1:2 en vuelo atado para ajustar la transición.</li>
+        <li>Prototipo completo y pruebas de lluvia, frío y polvo.</li>
+      </ul></div>
+      <div class="box con"><h3>Riesgos</h3><ul>
+        <li>La transición entre despegue y crucero es la parte difícil de los ventiladores en ala.</li>
+        <li>Al despegar gasta y suena más que el VTOL de largueros, aunque solo 4 min.</li>
+        <li>Si el banco da más de 5,5 kW, la autonomía baja unos 5 min por cada kW extra.</li>
+        <li>Es más caro y más lento de certificar.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <p class="small">Fuentes:
+    <a href="https://www.flightglobal.com/fixed-wing/aurora-completes-wind-tunnel-testing-on-experimental-fan-in-wing-design/162797.article" target="_blank" rel="noopener">Aurora, ensayos en túnel del ala con ventiladores</a> ·
+    <a href="https://flightglobal.com/defence/aurora-reveals-new-details-of-experimental-fan-in-wing-design/158369.article" target="_blank" rel="noopener">Aurora SPRINT</a> ·
+    <a href="https://Www.wikipedia.org/wiki/Lift_fan" target="_blank" rel="noopener">ventiladores de sustentación (XV-5, Project Zero)</a> ·
+    <a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11993361" target="_blank" rel="noopener">patente de lamas sobre ventiladores</a> ·
+    <a href="https://www.starlink.com/public-files/specification_sheet_mini_uk-UA.pdf" target="_blank" rel="noopener">Starlink Mini</a> (1,10 kg, 25–40 W) ·
+    <a href="https://uav-en.tmotor.com/2024/VL-Series-Propulsion-System_1108/1250.html" target="_blank" rel="noopener">T-Motor VL5009</a> ·
+    <a href="https://genstattu.com/tattu-semi-solid-state-330wh-kg-25000mah-10c-44-4v-12s1p-lipo-battery-pack-with-as150u-f-plug" target="_blank" rel="noopener">Tattu semisólida 330 Wh/kg 12S 25 Ah</a> ·
+    <a href="https://doodlelabs.com/blog/winning-the-spectrum-the-rise-of-multi-band-resilient-communications/" target="_blank" rel="noopener">Doodle Labs multibanda</a>.
+    Lo marcado como estimación es cálculo nuestro.</p>
+</div>
+
+<div class="envoltura" style="padding-block:8px 64px;display:flex;flex-direction:column;gap:20px">
+  <div class="cab-seccion"><div class="rec">● Plan B y diseños anteriores</div><h2 style="font-size:clamp(26px,3.4vw,36px)">Cómo llegamos aquí</h2></div>
+  <div class="rejilla">
+    <a class="nivel base" style="text-decoration:none;color:inherit" href="plan-b-vtol.html"><span class="aviso ok">🛟 PLAN B</span><div class="arriba"><span class="num">B</span><span class="ico">🛩️</span><span class="quien">VTOL</span></div><h3 style="font-size:20px">VTOL de largueros</h3><p>Si el ala no sale a tiempo: <b>90 km/h, ≈ 40 km</b> y piezas que ya se venden.</p></a>
+    <a class="nivel ia" style="text-decoration:none;color:inherit" href="historial-furtivo-v2.html"><div class="arriba"><span class="num">v2</span><span class="ico">🌀</span><span class="quien">HISTORIAL</span></div><h3 style="font-size:20px">Furtivo v2</h3><p>Multirrotor de conductos: <b>≈ 40 min</b>, se quedaba corto.</p></a>
+    <a class="nivel ia" style="text-decoration:none;color:inherit" href="historial-compacto.html"><div class="arriba"><span class="num">v1</span><span class="ico">📦</span><span class="quien">HISTORIAL</span></div><h3 style="font-size:20px">X8 compacto</h3><p>Práctico pero <b>poco robusto</b> y con poco alcance.</p></a>
+    <a class="nivel ia" style="text-decoration:none;color:inherit" href="historial-x8.html"><div class="arriba"><span class="num">v0</span><span class="ico">🧩</span><span class="quien">HISTORIAL</span></div><h3 style="font-size:20px">X8 de 1,6 m</h3><p>El primer boceto, <b>pieza a pieza</b>.</p></a>
+  </div>
+</div>
+<footer class="mj-pie"><div class="envoltura">
+  <img src="assets/logos/medjay-logo.svg" alt="MedJay 2.0" width="400" height="100">
+  <span>Proyecto para el QNX Global Hackathon 2026 · Es un concepto, no un producto sanitario certificado.</span>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script id="data">
+window.SPECS = [
+  {v:'120 km/h', k:'de crucero (150 punta) · VTOL: 90', up:true},
+  {v:'≈ 55 km', k:'de radio con reserva · VTOL: 40', up:true},
+  {v:'≈ 105 min', k:'de vuelo a 90 km/h · VTOL: 85', up:true},
+  {v:'1 hélice', k:'a la vista en crucero · VTOL: 9', up:true},
+  {v:'3,2 m', k:'de ala volante; 18 cm de grosor'},
+  {v:'≈ 26,5 kg', k:'al despegue, con el cofre lleno'}
+];
+window.PARTS = [
+ {id:'qnx',n:1,name:'Ordenador de misión QNX',fam:'brain',model:'Raspberry Pi 5 de 8 GB con QNX 8.0',mass:60,cost:130,why:'Decide la misión y vigila la secuencia de las lamas: no deja girar un ventilador con sus lamas cerradas ni cerrarlas con el ventilador girando.',hack:'Es lo que programamos. Ese bloqueo de seguridad es una demo de tiempo real perfecta.'},
+ {id:'fc',n:2,name:'Controladora de vuelo',fam:'brain',model:'Holybro Pixhawk 6X (tres IMU) con PX4',mass:100,cost:380,why:'Pilota el despegue, la transición y el crucero. Si QNX se cuelga, vuelve sola.',hack:'Para PX4 es un VTOL estándar (4 de despegue + 1 de empuje): se simula con el modelo que ya trae.'},
+ {id:'battery',n:3,name:'Baterías',fam:'flight',model:'2× Tattu semisólidas 12S de 25 Ah (330 Wh/kg, ≈ 1.110 Wh cada una) · masa estimada',mass:6730,cost:3400,why:'Dos packs independientes a los lados del cofre. Con uno solo vuelve. Llevan calentadores.'},
+ {id:'fans',n:4,name:'Ventiladores de despegue',fam:'flight',model:'4 ventiladores de 480 mm con dos rotores contrarrotativos cada uno; 8 motores clase T-Motor VL5009 · estimación',mass:2880,cost:2080,why:'Van dentro del ala. Dos rotores por ventilador, girando al revés: si falla un motor sigue arriba y no hay par que lo haga girar.'},
+ {id:'esc',n:5,name:'Variadores',fam:'flight',model:'8× 60 A HV + 1 de crucero · estimación',mass:680,cost:860,why:'Junto a cada ventilador, refrigerados por su propio aire.'},
+ {id:'louvers',n:6,name:'Lamas y compuertas',fam:'flight',model:'Lamas arriba y abajo de cada ventilador, con servos y cierre · estimación',mass:1400,cost:1200,why:'Cerradas, el ala queda lisa: no frena y el radar no ve los ventiladores. Abiertas, dejan pasar el aire para despegar.'},
+ {id:'cruise',n:7,name:'Motor de crucero',fam:'flight',model:'T-Motor serie AX con hélice plegable de 20″ · estimación',mass:700,cost:400,why:'≈ 1,3 kW a 120 km/h y ≈ 0,9 kW a 90. Hélice grande y lenta, la única que se ve en crucero.'},
+ {id:'frame',n:8,name:'Ala volante',fam:'flight',model:'3,2 m de envergadura en carbono y espuma, facetada; centro de 1,2 m y dos alas desmontables; derivas en V · estimación',mass:6000,cost:6000,why:'Las caras planas desvían el radar. Los conductos de los ventiladores forman parte de la estructura. Se desmonta en tres piezas.'},
+ {id:'servos',n:9,name:'Elevones y velocidad',fam:'flight',model:'4 servos sellados + pitot calefactado · estimación',mass:250,cost:300,why:'Los elevones del borde de salida hacen de alerón y de timón de profundidad.'},
+ {id:'nav',n:10,name:'Navegación antiinhibición',fam:'brain',model:'Antena CRPA de 4 elementos, inercial de grado táctico y cámara de navegación visual · estimación',mass:500,cost:4500,why:'Igual que en el VTOL: anula la dirección del inhibidor y, si no hay GPS, navega por inercia y por mapas.'},
+ {id:'mesh',n:11,name:'Radio de malla',fam:'brain',model:'Doodle Labs Mesh Rider (hasta 6 bandas) · estimación',mass:100,cost:2000,why:'Enlace principal cerca de la línea del frente. Cambia de banda solo si detecta interferencia.'},
+ {id:'starlink',n:12,name:'Enlace Starlink',fam:'brain',model:'Starlink Mini (1,10 kg, 25–40 W), plano en el lomo',mass:1100,cost:450,why:'Mando y veto más allá del alcance de la radio: es lo que permite pasar de 40 km. Cuota aparte.'},
+ {id:'lora',n:13,name:'Receptor de avisos',fam:'brain',model:'RAK4631 (LoRa y Bluetooth LE)',mass:30,cost:20,why:'Escucha el aviso del monitor del soldado.'},
+ {id:'uwb',n:14,name:'Antenas UWB',fam:'brain',model:'4× Qorvo DWM3001C: puntas de ala, morro y cola',mass:40,cost:120,why:'Separadas 3,2 m: localizan la baliza del herido al centímetro.'},
+ {id:'sensor',n:15,name:'Térmica y telémetro',fam:'brain',model:'FLIR Lepton 3.5 (8,7 Hz) + telémetro láser, bajo el morro · estimación',mass:150,cost:550,why:'Solo los últimos metros; no transmite vídeo del entorno.'},
+ {id:'flow',n:16,name:'Lidar y flujo óptico',fam:'brain',model:'ARK Flow',mass:30,cost:250,why:'Altura exacta para bajar el cofre y estabilidad cerca del suelo sin GPS.'},
+ {id:'winch',n:17,name:'Cabrestante',fam:'med',model:'20 m de Dyneema de 2 mm y gancho de suelta automática · estimación',mass:700,cost:500,why:'Baja el cofre por las compuertas del vientre con el dron quieto a 15–20 m.'},
+ {id:'cofre',n:18,name:'Cofre universal',fam:'med',model:'Dos mitades con espuma y 8 compartimentos MARCH · estimación',mass:2310,cost:450,why:'El mismo cofre de los otros diseños.',hack:'En el hackathon, carga simulada.'},
+ {id:'chute',n:19,name:'Paracaídas',fam:'safe',model:'Sistema de emergencia para 30 kg · estimación',mass:1400,cost:1300,why:'Si falla todo, baja despacio.'},
+ {id:'gear',n:20,name:'Patines',fam:'safe',model:'Patines bajos de carbono sustituibles · estimación',mass:350,cost:150,why:'Dejan sitio a la hélice de empuje y a las compuertas.'},
+ {id:'wiring',n:21,name:'Cableado y conectores',fam:'safe',model:'Distribución de potencia y conectores estancos · estimación',mass:1000,cost:450,why:'Siempre pesa más de lo previsto.'}
+];
+window.KIT = [
+ {k:'M1',c:'#B8321F',name:'Torniquetes',what:'2 torniquetes CAT',mass:160,why:'Lo primero: el compañero los pone en segundos.'},
+ {k:'M2',c:'#B8321F',name:'Torniquete inflable',what:'Manguito con bomba, válvula, sensor y control propio',mass:350,why:'Segundo torniquete. Mantiene 229 mmHg en muslo o 140 en brazo, se reajusta si resbala y avisa a las 2 horas.'},
+ {k:'M3',c:'#B8321F',name:'Gasas hemostáticas',what:'2 gasas hemostáticas en zigzag',mass:120,why:'Para ingle, axila o cuello, donde no cabe un torniquete.'},
+ {k:'M4',c:'#B8321F',name:'Vendajes de presión',what:'2 vendajes de presión de 15 cm',mass:200,why:'Para sujetar la gasa y apretar la herida.'},
+ {k:'A5',c:'#C9961A',name:'Vía aérea',what:'Cánula nasofaríngea con lubricante',mass:30,why:'Mantiene la vía aérea abierta si está inconsciente.'},
+ {k:'R6',c:'#2B6688',name:'Respiración',what:'2 parches torácicos con válvula y aguja de descompresión',mass:80,why:'Para heridas en el tórax y el neumotórax a tensión.'},
+ {k:'C7',c:'#8C8A84',name:'Circulación',what:'Plasma liofilizado de 200 ml, agua, equipo y aguja intraósea · estimación',mass:650,why:'Repone volumen. Aguanta a temperatura ambiente.'},
+ {k:'H8',c:'#2E6B45',name:'Hipotermia',what:'Manta térmica, tarjeta de herido y rotulador',mass:120,why:'El frío empeora la hemorragia. La tarjeta deja anotado qué se ha hecho.'}
+];
+</script>
+<script>
+(function(){
+  const PARTS = window.PARTS, KIT = window.KIT, SPECS = window.SPECS;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const famVar = { brain:'--brain', flight:'--flight', med:'--med', safe:'--safe' };
+
+  /* ---------- Panel y tablas ---------- */
+  const specs = document.getElementById('specs');
+  SPECS.forEach(s => { const d = document.createElement('div'); d.className = 'spec'; d.innerHTML = '<b></b><span></span>'; d.querySelector('b').textContent = s.v; d.querySelector('span').textContent = s.k; specs.appendChild(d); });
+  const list = document.getElementById('bomList');
+  PARTS.forEach(p => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.dataset.id = p.id;
+    b.innerHTML = '<span class="n"></span><span class="nm"></span><span class="fam"></span>'; b.querySelector('.n').textContent = p.n; b.querySelector('.nm').textContent = p.name; b.querySelector('.fam').style.background = 'var(' + famVar[p.fam] + ')';
+    b.addEventListener('click', () => select(p.id, true)); li.appendChild(b); list.appendChild(li); });
+  const kt = document.getElementById('kitTable'); let kitTot = 600;
+  KIT.forEach(it => { const tr = document.createElement('tr'); tr.innerHTML = '<td><span class="letter"></span></td><td></td><td></td><td class="num"></td><td></td>';
+    const L = tr.querySelector('.letter'); L.textContent = it.k; L.style.background = it.c; if (it.k === 'C7') L.style.color = '#16181B';
+    tr.children[1].textContent = it.name; tr.children[2].textContent = it.what; tr.children[3].textContent = it.mass.toLocaleString('es-ES') + ' g'; tr.children[4].textContent = it.why; kt.appendChild(tr); kitTot += it.mass; });
+  document.getElementById('kitTot').textContent = '≈ ' + kitTot.toLocaleString('es-ES') + ' g';
+  const totM = PARTS.reduce((a, p) => a + p.mass, 0), totC = PARTS.reduce((a, p) => a + p.cost, 0);
+  document.getElementById('c-mass').textContent = '≈ ' + (totM / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' kg';
+  document.getElementById('c-cost').textContent = '≈ ' + (Math.round(totC / 100) * 100).toLocaleString('es-ES') + ' €';
+
+  if (!window.THREE || !THREE.OrbitControls) { document.getElementById('stage').innerHTML = '<p class="nojs">No se ha podido cargar el visor 3D. Las tablas siguen siendo válidas.</p>'; return; }
+
+  /* ---------- Escena ---------- */
+  const stage = document.getElementById('stage'), canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  if (THREE.RoomEnvironment) { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture; }
+  const persp = new THREE.PerspectiveCamera(32, 1, 0.02, 80);
+  const HOME = { p: [2.7, 1.9, 3.5], t: [0, -0.08, -0.05] };
+  persp.position.set(...HOME.p);
+  const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.02, 80);
+  let camera = persp;
+  const ctrlP = new THREE.OrbitControls(persp, canvas); ctrlP.target.set(...HOME.t); ctrlP.enableDamping = true; ctrlP.minDistance = 0.6; ctrlP.maxDistance = 9; ctrlP.maxPolarAngle = Math.PI * 0.62;
+  const ctrlO = new THREE.OrbitControls(ortho, canvas); ctrlO.enableRotate = false; ctrlO.enableDamping = true; ctrlO.enabled = false;
+  scene.add(new THREE.HemisphereLight(0xf3f1ea, 0x5d5a50, 0.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.7); sun.position.set(3, 6, 3.5); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -2.4, right: 2.4, top: 2.4, bottom: -2.4, near: 0.5, far: 18 }); sun.shadow.bias = -0.0004; sun.shadow.radius = 4;
+  scene.add(sun);
+  const GROUND = -0.31;
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.ShadowMaterial({ opacity: 0.22 })); ground.rotation.x = -Math.PI / 2; ground.position.y = GROUND; ground.receiveShadow = true; scene.add(ground);
+  const grid = new THREE.GridHelper(8, 32, 0xc6c7bf, 0xc6c7bf); grid.position.y = GROUND + 0.001; grid.material.transparent = true; grid.material.opacity = 0.7; scene.add(grid);
+  function paintStage(){ scene.background = new THREE.Color(css('--stage')).convertSRGBToLinear(); grid.material.color = new THREE.Color(css('--stage-grid')).convertSRGBToLinear(); }
+  paintStage(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintStage);
+
+  /* ---------- Materiales ---------- */
+  const lin = c => (c instanceof THREE.Color ? c.clone() : new THREE.Color(c)).convertSRGBToLinear();
+  const std = (c, r, m, extra) => new THREE.MeshStandardMaterial(Object.assign({ color: lin(c), roughness: r, metalness: m || 0, envMapIntensity: 0.55 }, extra || {}));
+  const M = {
+    hullDark: std(0x2c2f2c, 0.8), seam: std(0x1b1c19, 0.9),
+    carbon: std(0x1d1e20, 0.42, 0.25), metal: std(0x34363a, 0.35, 0.8), alu: std(0x8b8e92, 0.3, 1), black: std(0x121314, 0.6),
+    glass: std(0x0a0c0f, 0.05, 0.6), radome: std(0x2a2c29, 0.85), duct: std(0x161715, 0.95, 0, { side: THREE.BackSide }), grille: std(0x222321, 0.7, 0.4),
+    battery: std(0x1f2124, 0.55, 0.1), batLabel: std(0x7a7c78, 0.6), bay: std(0x1b1c1a, 0.9, 0, { side: THREE.BackSide }),
+    cofre: std(0x6c5e46, 0.85), cofreIn: std(0x2a2b29, 0.95), webbing: std(0x3b3528, 0.9),
+    cable: std(0xd6d2c4, 0.7), disc: new THREE.MeshBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide })
+  };
+  // camuflaje generado (mismo método que el render)
+  function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const PAL = { noche: ['#383c3e', '#2c3032', '#43474a', '#272a2c', '#1a1c1d'], bosque: ['#6a6849', '#4b5334', '#77603f', '#988a66', '#2a2d22'], liso: ['#3b3e3a'] };
+  function camoTex(pal){
+    const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); g.fillStyle = pal[0]; g.fillRect(0, 0, 1024, 1024);
+    const r = rng(11);
+    if (pal.length > 1) [[1, 26, 70, 120, 1.5], [2, 30, 50, 90, 1.3], [3, 22, 26, 50, 1.6], [4, 70, 8, 20, 2.4]].forEach(([li, n, s0, s1, el]) => { g.fillStyle = pal[li];
+      for (let i = 0; i < n; i++){ const cx = r() * 1024, cy = r() * 1024, s = s0 + r() * (s1 - s0), e = el * (0.7 + r() * 0.6), k = 10, pts = [];
+        for (let j = 0; j < k; j++){ const a = j / k * Math.PI * 2, rad = s * (0.55 + r() * 0.75); pts.push([Math.cos(a) * rad * e, Math.sin(a) * rad]); }
+        for (const ox of [-1024, 0, 1024]) for (const oy of [-1024, 0, 1024]){ g.beginPath(); for (let j = 0; j <= k; j++){ const p = pts[j % k], q = pts[(j + 1) % k], mx = (p[0] + q[0]) / 2 + cx + ox, my = (p[1] + q[1]) / 2 + cy + oy; if (!j) g.moveTo(mx, my); else g.quadraticCurveTo(p[0] + cx + ox, p[1] + cy + oy, mx, my); } g.fill(); } } });
+    const id = g.getImageData(0, 0, 1024, 1024), d = id.data; for (let i = 0; i < d.length; i += 4){ const n = (r() - .5) * 8; d[i] += n; d[i + 1] += n; d[i + 2] += n; } g.putImageData(id, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+  }
+  const skin = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, metalness: 0.04, flatShading: true, side: THREE.DoubleSide, envMapIntensity: 0.5 });
+  const skinFlat = skin.clone(); skinFlat.side = THREE.FrontSide;
+  function paint(name){ const t = camoTex(PAL[name]); [skin, skinFlat].forEach(m => { if (m.map) m.map.dispose(); m.map = t; m.needsUpdate = true; }); ['noche', 'bosque', 'liso'].forEach(k => document.getElementById('p-' + k).setAttribute('aria-pressed', String(k === name))); }
+
+  function mesh(geo, mat, x, y, z) { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.castShadow = true; m.receiveShadow = true; return m; }
+  const box = (w, h, d, mat, x, y, z) => mesh(new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+  const rbox = (w, h, d, r, mat, x, y, z) => mesh(THREE.RoundedBoxGeometry ? new THREE.RoundedBoxGeometry(w, h, d, 3, r) : new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+  const cyl = (r1, r2, h, mat, x, y, z, seg, open) => mesh(new THREE.CylinderGeometry(r1, r2, h, seg || 24, 1, !!open), mat, x, y, z);
+
+  /* ---------- Registro de piezas ---------- */
+  const drone = new THREE.Group(); scene.add(drone);
+  const REG = {}, anchors = {};
+  function part(id, g, off, parent) { (parent || drone).add(g); (REG[id] = REG[id] || []).push({ g, base: g.position.clone(), off: new THREE.Vector3().fromArray(off || [0, 0, 0]) }); return g; }
+  function grp(x, y, z) { const g = new THREE.Group(); g.position.set(x || 0, y || 0, z || 0); return g; }
+  function anchor(id, parent, x, y, z) { const a = new THREE.Object3D(); a.position.set(x, y, z); parent.add(a); anchors[id] = a; }
+
+  /* ---------- Ala volante facetada ---------- */
+  // estaciones a lo largo de la envergadura: |x|, borde de ataque z, cuerda, espesor, altura
+  const ST = [[0, 0.62, 1.17, 0.18, 0], [0.30, 0.56, 1.07, 0.17, 0], [0.55, 0.40, 0.86, 0.13, 0.005], [0.80, 0.27, 0.68, 0.10, 0.012], [1.10, 0.14, 0.50, 0.055, 0.03], [1.60, -0.08, 0.24, 0.026, 0.07]];
+  const FOIL = [[0, 0], [0.15, 0.42], [0.5, 0.5], [0.8, 0.32], [1, 0.03], [0.8, -0.3], [0.5, -0.5], [0.15, -0.38]]; // perfil facetado: [fracción de cuerda, fracción de espesor]
+  function stAt(ax){ for (let i = 0; i < ST.length - 1; i++){ const a = ST[i], b = ST[i + 1]; if (ax <= b[0]){ const k = (ax - a[0]) / (b[0] - a[0]); return a.map((v, j) => v + (b[j] - v) * k); } } return ST[ST.length - 1]; }
+  function surfY(x, z, upper){ const [, zle, c, t, y0] = stAt(Math.abs(x)); const f = Math.min(1, Math.max(0, (zle - z) / c)); const pts = FOIL.filter(p => upper ? p[1] >= 0 || p[0] === 1 : p[1] <= 0 || p[0] === 0 || p[0] === 1).sort((p, q) => p[0] - q[0]);
+    for (let i = 0; i < pts.length - 1; i++){ const a = pts[i], b = pts[i + 1]; if (f <= b[0]){ const k = (f - a[0]) / (b[0] - a[0] || 1); return y0 + (a[1] + (b[1] - a[1]) * k) * t; } } return y0; }
+  function wingGeo(){
+    const xs = [-1.6, -1.1, -0.8, -0.55, -0.3, 0, 0.3, 0.55, 0.8, 1.1, 1.6], N = FOIL.length, pos = [];
+    const secs = xs.map(x => { const [, zle, c, t, y0] = stAt(Math.abs(x)); return FOIL.map(([f, g]) => new THREE.Vector3(x, y0 + g * t, zle - f * c)); });
+    const cen = s => s.reduce((a, p) => a.add(p), new THREE.Vector3()).divideScalar(N);
+    const ab = new THREE.Vector3(), ac = new THREE.Vector3(), m = new THREE.Vector3();
+    const tri = (a, b, c, ref) => { ab.subVectors(b, a); ac.subVectors(c, a); const n = ab.cross(ac); m.copy(a).add(b).add(c).divideScalar(3).sub(ref); if (n.dot(m) < 0){ const t = b; b = c; c = t; } pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z); };
+    for (let s = 0; s < secs.length - 1; s++){ const ref = cen(secs[s]).lerp(cen(secs[s + 1]), 0.5); for (let i = 0; i < N; i++){ const j = (i + 1) % N; tri(secs[s][i], secs[s][j], secs[s + 1][j], ref); tri(secs[s][i], secs[s + 1][j], secs[s + 1][i], ref); } }
+    [0, secs.length - 1].forEach(s => { const c = cen(secs[s]), out = c.clone().add(new THREE.Vector3(-Math.sign(c.x), 0, 0)); for (let i = 0; i < N; i++) tri(c.clone(), secs[s][i], secs[s][(i + 1) % N], out); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const uv = []; for (let k = 0; k < pos.length; k += 3) uv.push(pos[k] * 0.9 + pos[k + 1] * 0.3, pos[k + 2] * 0.9 + pos[k + 1] * 0.3);
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g;
+  }
+  // huecos de los ventiladores (atraviesan el ala) y de la bodega (solo el vientre), recortados en el sombreador
+  const FANS = [[-0.28, 0.2, 0.15], [0.28, 0.2, 0.15], [-0.62, -0.19, 0.095], [0.62, -0.19, 0.095]]; // x, z, altura del conducto
+  const FR = 0.24, BAYZ = -0.24, BAYL = 0.4;
+  skin.onBeforeCompile = sh => {
+    sh.uniforms.uFans = { value: FANS.map(f => new THREE.Vector2(f[0], f[1])) }; sh.uniforms.uFanR = { value: FR - 0.002 }; sh.uniforms.uBay = { value: new THREE.Vector3(0.122, BAYZ + BAYL / 2, BAYZ - BAYL / 2) };
+    sh.vertexShader = 'varying vec3 vLP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLP = position;');
+    sh.fragmentShader = 'varying vec3 vLP;\nuniform vec2 uFans[4];\nuniform float uFanR;\nuniform vec3 uBay;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>',
+      '#include <clipping_planes_fragment>\nfor (int i = 0; i < 4; i++) { if (distance(vLP.xz, uFans[i]) < uFanR) discard; }\nif (vLP.y < -0.01 && abs(vLP.x) < uBay.x && vLP.z < uBay.y && vLP.z > uBay.z) discard;');
+  };
+  const frameG = part('frame', grp());
+  frameG.add(mesh(wingGeo(), skin));
+  // conductos de los ventiladores (paredes interiores) y rejilla inferior
+  FANS.forEach(([x, z, h]) => { frameG.add(cyl(FR, FR, h, M.duct, x, 0.002, z, 48, true)); });
+  // juntas de las alas desmontables, elevones y derivas en V
+  [-1, 1].forEach(s => {
+    const j = box(0.004, 0.006, 0.86, M.seam, s * 0.9, surfY(s * 0.9, -0.05, true) + 0.003, -0.05 + 0.02); j.visible = false; frameG.add(j);
+    for (let k = 0; k < 2; k++){ const x0 = s * (0.95 + k * 0.32), x1 = s * (1.25 + k * 0.32); const z0 = stAt(Math.abs((x0 + x1) / 2)); const zte = z0[1] - z0[2]; const el = box(0.3, 0.004, 0.006, M.seam, (x0 + x1) / 2, surfY((x0 + x1) / 2, zte + 0.08, true) + 0.002, zte + 0.08); el.rotation.y = s * 0.33; frameG.add(el); }
+    const fs = new THREE.Shape(); fs.moveTo(0, 0); fs.lineTo(0.2, 0); fs.lineTo(0.22, 0.2); fs.lineTo(0.1, 0.2); fs.closePath();
+    const fg = new THREE.ExtrudeGeometry(fs, { depth: 0.01, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 1 }); fg.translate(0, 0, -0.005); fg.rotateY(Math.PI / 2);
+    const fin = mesh(fg, skinFlat, s * 0.42, surfY(0.42, -0.36, true) - 0.005, -0.34); fin.rotation.z = -s * 0.38; frameG.add(fin);
+  });
+  anchor('frame', frameG, 1.2, 0.05, 0.0);
+
+  /* Ventiladores: dos rotores contrarrotativos por conducto, estator y motor */
+  const fanRot = [], fanDisc = [];
+  const bladeG = (() => { const g = new THREE.BoxGeometry(FR - 0.05, 0.004, 0.06, 6, 1, 1); g.translate((FR - 0.05) / 2 + 0.04, 0, 0); const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++){ const x = p.getX(i), t = (x - 0.04) / (FR - 0.05), z = p.getZ(i), y = p.getY(i), a = 0.55 - 0.3 * t; p.setY(i, y * Math.cos(a) - z * Math.sin(a)); p.setZ(i, y * Math.sin(a) + z * Math.cos(a)); } g.computeVertexNormals(); return g; })();
+  FANS.forEach(([x, z, h], i) => {
+    const fg = part('fans', grp(x, 0, z), [0, 0.42, 0]);
+    fg.add(cyl(0.05, 0.05, Math.min(0.06, h * 0.5), M.metal, 0, 0, 0, 28));
+    for (let v = 0; v < 3; v++){ const st = box(FR * 2 - 0.01, 0.006, 0.02, M.carbon, 0, 0, 0); st.rotation.y = v * Math.PI / 3 + 0.3; fg.add(st); }
+    [1, -1].forEach(u => { const r = grp(0, u * h * 0.24, 0); fg.add(r); for (let b = 0; b < 7; b++){ const bl = mesh(bladeG, M.carbon); bl.rotation.y = b * Math.PI * 2 / 7; if (u < 0) bl.scale.y = -1; r.add(bl); }
+      r.add(cyl(0.045, 0.045, 0.012, M.alu, 0, 0, 0, 20)); r.userData.dir = u * (i % 2 ? 1 : -1); fanRot.push(r);
+      const d = new THREE.Mesh(new THREE.CircleGeometry(FR - 0.01, 48), M.disc); d.rotation.x = -Math.PI / 2; d.position.y = u * h * 0.24; fg.add(d); fanDisc.push(d); });
+    if (i === 1) anchor('fans', fg, 0.12, 0.02, 0);
+    const eg = part('esc', grp(x + Math.sign(x) * 0.3 * (i < 2 ? 0.6 : 0.85), 0.0, z - 0.02), [Math.sign(x) * 0.1, 0.3, 0]); eg.add(rbox(0.05, 0.016, 0.03, 0.004, M.black)); if (i === 1) anchor('esc', eg, 0, 0.01, 0);
+  });
+
+  /* Lamas arriba y abajo de cada ventilador */
+  const slats = [];
+  FANS.forEach(([x, z, h], i) => {
+    const lg = part('louvers', grp(), [0, 0.2, 0]);
+    [true, false].forEach(up => { const n = 6, w = FR * 2 / n;
+      for (let k = 0; k < n; k++){ const dz = -FR + w * (k + 0.5), half = Math.sqrt(Math.max(0, FR * FR - dz * dz)) - 0.004; if (half < 0.03) continue;
+        const sy = surfY(x, z + dz, up) + (up ? 0.001 : -0.001);
+        const piv = grp(x, sy, z + dz); lg.add(piv); const sl = box(half * 2, 0.005, w * 0.98, skinFlat, 0, 0, 0); piv.add(sl); piv.userData = { up }; slats.push(piv); } });
+    if (i === 0) anchor('louvers', lg, x, surfY(x, z, true) + 0.01, z);
+  });
+
+  /* Motor de crucero y hélice de 20″ detrás del borde de salida */
+  const crG = part('cruise', grp(0, 0.0, -0.58), [0, 0, -0.3]);
+  const nac = cyl(0.03, 0.045, 0.09, M.hullDark, 0, 0, 0.0, 24); nac.rotation.x = Math.PI / 2; crG.add(nac);
+  const pusher = new THREE.Group(); pusher.position.z = -0.06; pusher.rotation.x = Math.PI / 2; crG.add(pusher);
+  pusher.add(cyl(0.012, 0.026, 0.04, M.carbon, 0, 0, 0, 20));
+  const pbg = (() => { const R0 = 0.03, R1 = 0.254, L = R1 - R0, g = new THREE.BoxGeometry(L, 0.005, 0.045, 14, 1, 1); g.translate(L / 2 + R0, 0, 0); const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++){ const x = p.getX(i), t = (x - R0) / L, z = p.getZ(i) * (1.1 - 0.6 * t), y = p.getY(i), a = 0.34 - 0.24 * t; p.setY(i, y * Math.cos(a) - z * Math.sin(a)); p.setZ(i, y * Math.sin(a) + z * Math.cos(a)); } g.computeVertexNormals(); return g; })();
+  const pb1 = mesh(pbg, M.carbon); pusher.add(pb1); const pb2 = mesh(pbg, M.carbon); pb2.rotation.y = Math.PI; pusher.add(pb2);
+  const pdisc = new THREE.Mesh(new THREE.CircleGeometry(0.254, 48), M.disc); pdisc.rotation.x = -Math.PI / 2; pusher.add(pdisc);
+  anchor('cruise', crG, 0, 0.05, 0);
+
+  /* Baterías a los lados del cofre */
+  const batG = part('battery', grp(0, -0.005, -0.21), [0, 0.5, 0]);
+  [-1, 1].forEach(s => { batG.add(rbox(0.14, 0.075, 0.224, 0.01, M.battery, s * 0.205, 0, 0)); batG.add(box(0.09, 0.002, 0.12, M.batLabel, s * 0.205, 0.038, 0)); });
+  anchor('battery', batG, 0.205, 0.04, 0);
+
+  /* Electrónica, navegación y radios */
+  const qnxG = part('qnx', grp(0.0, 0.0, 0.48), [0.35, 0.3, 0]); qnxG.add(box(0.056, 0.004, 0.085, std(0x1f6b45, 0.6))); qnxG.add(box(0.03, 0.012, 0.03, M.metal, 0, 0.008, -0.01)); anchor('qnx', qnxG, 0, 0.01, 0);
+  const fcG = part('fc', grp(0.0, 0.0, 0.4 - 0.02), [-0.35, 0.3, 0]); fcG.add(rbox(0.045, 0.02, 0.07, 0.004, std(0x2b2d31, 0.5))); anchor('fc', fcG, 0, 0.012, 0);
+  const navG = part('nav', grp(), [0, 0.3, 0]);
+  const crpaY = surfY(0, 0.32, true); navG.add(cyl(0.045, 0.05, 0.012, M.radome, 0, crpaY + 0.004, 0.32, 28)); [0, 1, 2, 3].forEach(k => { const a = k * Math.PI / 2 + 0.785; navG.add(cyl(0.009, 0.009, 0.004, M.seam, Math.cos(a) * 0.026, crpaY + 0.012, 0.32 + Math.sin(a) * 0.026, 12)); });
+  anchor('nav', navG, 0, crpaY + 0.02, 0.32);
+  const slG = part('starlink', grp(0, surfY(0, -0.27, true) + 0.012, -0.27), [0, 0.3, 0]); const sl = rbox(0.3, 0.02, 0.26, 0.012, std(0x2f322f, 0.7)); sl.rotation.x = 0.06; slG.add(sl); anchor('starlink', slG, 0.1, 0.02, 0);
+  const meshG = part('mesh', grp(), [0, -0.15, 0]); [-1, 1].forEach(s => meshG.add(rbox(0.007, 0.07, 0.045, 0.002, M.black, s * 1.25, surfY(1.25, 0.0, false) - 0.035, 0.0))); anchor('mesh', meshG, 1.25, -0.06, 0);
+  const loraG = part('lora', grp(0, surfY(0, 0.05, false) - 0.03, 0.05), [0, -0.12, 0]); loraG.add(rbox(0.006, 0.055, 0.045, 0.002, M.black)); anchor('lora', loraG, 0, -0.02, 0);
+  const uwbG = part('uwb', grp(), [0, 0.12, 0]); [[-1.58, -0.2], [1.58, -0.2], [0, 0.6], [0, -0.53]].forEach(([x, z]) => uwbG.add(rbox(0.03, 0.012, 0.03, 0.004, M.radome, x, surfY(x, z, true) + 0.008, z))); anchor('uwb', uwbG, 1.58, 0.09, -0.2);
+  const senG = part('sensor', grp(0, surfY(0, 0.52, false) - 0.018, 0.52), [0, -0.12, 0.12]);
+  const pod = rbox(0.07, 0.04, 0.06, 0.01, M.hullDark); pod.rotation.x = 0.5; senG.add(pod); const win = box(0.05, 0.022, 0.004, M.glass, 0, -0.01, 0.024); win.rotation.x = 0.5; senG.add(win);
+  anchor('sensor', senG, 0, -0.02, 0.02);
+  const flowG = part('flow', grp(0, surfY(0, 0.08, false) - 0.004, 0.08), [0, -0.12, 0]); flowG.add(box(0.03, 0.008, 0.03, M.black)); anchor('flow', flowG, 0, -0.006, 0);
+  const pitot = cyl(0.004, 0.004, 0.16, M.alu, 0.0, 0.0, 0.7, 10); pitot.rotation.x = Math.PI / 2; part('servos', grp(), [0, 0, 0.15]).add(pitot); anchor('servos', pitot.parent, 0, 0, 0.77);
+
+  /* Paracaídas en el lomo, cabrestante, patines y cableado */
+  const chG = part('chute', grp(0, surfY(0, -0.04, true), -0.04), [0, 0.35, 0]); chG.add(cyl(0.045, 0.045, 0.012, M.radome, 0, 0.003, 0, 24)); anchor('chute', chG, 0, 0.012, 0);
+  const wG = part('winch', grp(0, 0.045, BAYZ), [0, 0.45, 0]); const drum = cyl(0.024, 0.024, 0.06, M.metal, 0, 0, 0, 24); drum.rotation.z = Math.PI / 2; wG.add(drum); anchor('winch', wG, 0, 0, 0);
+  const gearG = part('gear', grp(), [0, -0.12, 0]);
+  [-1, 1].forEach(s => { const sk = cyl(0.012, 0.012, 0.78, M.carbon, s * 0.3, GROUND + 0.012, -0.15, 14); sk.rotation.x = Math.PI / 2; gearG.add(sk);
+    [[0.22, -0.08], [0.22, -0.46]].forEach(([x, z]) => { const a = new THREE.Vector3(s * x, surfY(x, z, false) + 0.01, z), b = new THREE.Vector3(s * 0.3, GROUND + 0.012, z); gearG.add(mesh(new THREE.TubeGeometry(new THREE.LineCurve3(a, b), 1, 0.011, 10), M.carbon)); });
+    [0.24, -0.54].forEach(z => gearG.add(cyl(0.013, 0.013, 0.012, M.black, s * 0.3, GROUND + 0.012, z, 12))); });
+  anchor('gear', gearG, 0.3, GROUND + 0.02, 0.2);
+  const wiG = part('wiring', grp(), [0, 0.2, 0]); wiG.add(box(0.05, 0.01, 0.12, M.seam, 0, 0.0, 0.3)); anchor('wiring', wiG, 0, 0.01, 0.3);
+
+  /* Bodega y compuertas del vientre */
+  const BELLY = surfY(0, BAYZ, false);
+  const bay = box(0.246, 0.11, BAYL, M.bay, 0, BELLY + 0.055, BAYZ); bay.castShadow = false; frameG.add(bay);
+  const doors = [-1, 1].map(s => { const pv = grp(s * 0.123, BELLY - 0.003, BAYZ); frameG.add(pv); pv.add(box(0.123, 0.005, BAYL, skinFlat, -s * 0.0615, 0, 0)); pv.add(box(0.002, 0.006, BAYL, M.seam, -s * 0.122, 0, 0)); return { pv, s }; });
+
+  /* ---------- Cofre universal ---------- */
+  const CW = 0.24, CL = 0.38, CH = 0.05;
+  const cofre = new THREE.Group(); scene.add(cofre);
+  function tray(parent, up) { const s = up ? 1 : -1, t = 0.006;
+    parent.add(rbox(CW, t, CL, 0.003, M.cofre, 0, s * (CH - t / 2), 0));
+    parent.add(box(CW, CH, t, M.cofre, 0, s * CH / 2, CL / 2 - t / 2)); parent.add(box(CW, CH, t, M.cofre, 0, s * CH / 2, -CL / 2 + t / 2));
+    parent.add(box(t, CH, CL, M.cofre, CW / 2 - t / 2, s * CH / 2, 0)); parent.add(box(t, CH, CL, M.cofre, -CW / 2 + t / 2, s * CH / 2, 0));
+    parent.add(box(CW - 2 * t, 0.012, CL - 2 * t, M.cofreIn, 0, s * (CH - t - 0.006), 0)); }
+  const base = new THREE.Group(); cofre.add(base); tray(base, false);
+  const lidPivot = new THREE.Group(); lidPivot.position.set(CW / 2, 0, 0); cofre.add(lidPivot);
+  const lid = new THREE.Group(); lid.position.set(-CW / 2, 0, 0); lidPivot.add(lid); tray(lid, true);
+  lid.add(mesh(new THREE.TorusGeometry(0.018, 0.004, 10, 24), M.metal, 0, CH + 0.012, 0)); lid.add(box(0.05, 0.006, 0.05, M.black, 0, CH + 0.003, 0));
+  [-0.12, 0.12].forEach(z => lid.add(box(CW + 0.004, 0.004, 0.025, M.webbing, 0, CH + 0.001, z)));
+  const IY = -CH + 0.018, zs = [-0.14, -0.047, 0.047, 0.14], kitItems = {};
+  function slot(parent, k, z, sgn) { parent.add(box(0.025, 0.004, 0.03, std(new THREE.Color(KIT.find(x => x.k === k).c), 0.6), -CW / 2 + 0.028, sgn * (CH - 0.022), z)); const a = new THREE.Object3D(); a.position.set(-CW / 2 + 0.028, sgn * (CH - 0.02), z); parent.add(a); kitItems[k] = a; }
+  [-0.04, 0.05].forEach(x => { base.add(rbox(0.075, 0.03, 0.05, 0.008, M.black, x, IY + 0.015, zs[0])); base.add(box(0.012, 0.031, 0.05, std(0xb8321f, 0.6), x + 0.028, IY + 0.0155, zs[0])); }); slot(base, 'M1', zs[0], -1);
+  base.add(rbox(0.13, 0.018, 0.06, 0.006, std(0x4f5a3a, 0.85), 0.015, IY + 0.009, zs[1])); base.add(rbox(0.045, 0.028, 0.04, 0.005, std(0x2e3033, 0.5), 0.07, IY + 0.022, zs[1])); slot(base, 'M2', zs[1], -1);
+  [-0.02, 0.06].forEach(x => base.add(rbox(0.07, 0.014, 0.065, 0.004, std(0xb9a77f, 0.8), x, IY + 0.007, zs[2]))); slot(base, 'M3', zs[2], -1);
+  [-0.015, 0.06].forEach(x => { const c = cyl(0.026, 0.026, 0.07, std(0x5d6343, 0.7), x, IY + 0.026, zs[3], 20); c.rotation.x = Math.PI / 2; base.add(c); }); slot(base, 'M4', zs[3], -1);
+  const JY = CH - 0.018, lz = [-0.15, -0.075, 0.035, 0.145];
+  const npa = cyl(0.01, 0.01, 0.12, std(0xc98b52, 0.5), 0.02, JY - 0.01, lz[0], 14); npa.rotation.z = Math.PI / 2; lid.add(npa); slot(lid, 'A5', lz[0], 1);
+  [-0.01, 0.075].forEach(x => lid.add(rbox(0.075, 0.008, 0.06, 0.003, std(0xcfd3d6, 0.6), x, JY - 0.004, lz[1]))); slot(lid, 'R6', lz[1], 1);
+  const bottle = cyl(0.033, 0.033, 0.1, std(0xe6d8a8, 0.25, 0, { transparent: true, opacity: 0.9 }), -0.02, JY - 0.033, lz[2], 24); bottle.rotation.z = Math.PI / 2; lid.add(bottle);
+  lid.add(rbox(0.06, 0.02, 0.09, 0.008, std(0xbfd0d8, 0.2, 0, { transparent: true, opacity: 0.8 }), 0.075, JY - 0.01, lz[2])); slot(lid, 'C7', lz[2], 1);
+  lid.add(rbox(0.12, 0.016, 0.075, 0.004, std(0x6f6a3c, 0.6, 0.3), 0.02, JY - 0.008, lz[3])); lid.add(box(0.05, 0.003, 0.07, std(0xeae7dd, 0.8), 0.095, JY - 0.002, lz[3])); slot(lid, 'H8', lz[3], 1);
+  anchors['cofre'] = new THREE.Object3D(); anchors['cofre'].position.set(0.1, -0.04, 0.15); cofre.add(anchors['cofre']);
+  cofre.traverse(o => { if (o.isMesh) o.userData.part = 'cofre'; });
+  const STOW = new THREE.Vector3(0, -0.012, BAYZ);
+  const cable = cyl(0.0016, 0.0016, 1, M.cable, 0, 0, 0, 6); cable.castShadow = false; scene.add(cable); cable.visible = false;
+  const hook = mesh(new THREE.TorusGeometry(0.012, 0.003, 6, 16), M.metal); scene.add(hook); hook.visible = false;
+  Object.entries(REG).forEach(([id, arr]) => arr.forEach(o => o.g.traverse(m => { if (m.isMesh && !m.userData.part) m.userData.part = id; })));
+
+  /* ---------- Cotas ---------- */
+  const dims = { top: new THREE.Group(), front: new THREE.Group(), side: new THREE.Group() };
+  Object.values(dims).forEach(g => { g.visible = false; scene.add(g); });
+  const dimLabels = [], lineMat = new THREE.LineBasicMaterial({ color: 0x16181b });
+  function dimension(view, a, b, text, tick) { const A = new THREE.Vector3().fromArray(a), B = new THREE.Vector3().fromArray(b), T = new THREE.Vector3().fromArray(tick).multiplyScalar(0.03);
+    dims[view].add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([A, B, A.clone().add(T), A.clone().sub(T), B.clone().add(T), B.clone().sub(T)]), lineMat));
+    const el = document.createElement('div'); el.className = 'dim'; el.textContent = text; el.hidden = true; document.getElementById('labels').appendChild(el); dimLabels.push({ view, el, at: A.clone().add(B).multiplyScalar(0.5) }); }
+  dimension('top', [-1.6, 0.4, 0.82], [1.6, 0.4, 0.82], 'envergadura 3.200 mm', [0, 0, 1]);
+  dimension('top', [1.75, 0.4, 0.78], [1.75, 0.4, -0.64], 'largo 1.420 mm con pitot y hélice', [1, 0, 0]);
+  dimension('top', [0.28 - FR, 0.4, 0.5], [0.28 + FR, 0.4, 0.5], 'ventilador Ø 480 mm', [0, 0, 1]);
+  dimension('front', [1.75, GROUND, 0], [1.75, 0.12, 0], '≈ 430 mm de alto con patines', [1, 0, 0]);
+  dimension('front', [-0.2, -0.09, 0.95], [-0.2, 0.09, 0.95], 'ala 180 mm', [1, 0, 0]);
+  dimension('side', [0, -0.16, 0.62], [0, -0.16, -0.55], 'cuerda central 1.170 mm', [0, 1, 0]);
+  dimension('side', [0, -0.22, BAYZ + 0.19], [0, -0.22, BAYZ - 0.19], 'bodega del cofre', [0, 1, 0]);
+
+  /* ---------- Números ---------- */
+  const labelsBox = document.getElementById('labels');
+  const pins = PARTS.map(p => { const el = document.createElement('button'); el.type = 'button'; el.className = 'pin'; el.textContent = p.n; el.hidden = true; el.setAttribute('aria-label', p.n + '. ' + p.name); el.addEventListener('click', () => select(p.id)); labelsBox.appendChild(el); return { id: p.id, el }; });
+  const kpins = KIT.map(k => { const el = document.createElement('button'); el.type = 'button'; el.className = 'pin k'; el.textContent = k.k; el.hidden = true; el.setAttribute('aria-label', k.k + '. ' + k.name); el.addEventListener('click', () => selectKit(k.k)); labelsBox.appendChild(el); return { k: k.k, el }; });
+
+  /* ---------- Selección ---------- */
+  const card = document.getElementById('card');
+  function fillCard(title, text, rows) { document.getElementById('cardT').textContent = title; document.getElementById('cardW').textContent = text; const dl = document.getElementById('cardDl'); dl.innerHTML = '';
+    rows.forEach(r => { if (!r[1]) return; const dt = document.createElement('dt'); dt.textContent = r[0]; const dd = document.createElement('dd'); dd.textContent = r[1]; dl.append(dt, dd); }); card.hidden = false; }
+  function select(id, fromList) { const p = PARTS.find(x => x.id === id);
+    document.querySelectorAll('.bom li button').forEach(b => b.classList.toggle('on', b.dataset.id === id)); pins.forEach(x => x.el.classList.toggle('on', x.id === id)); kpins.forEach(x => x.el.classList.remove('on'));
+    fillCard(p.n + ' · ' + p.name, p.why, [['Modelo', p.model], ['Masa', p.mass.toLocaleString('es-ES') + ' g'], ['Precio', '≈ ' + p.cost.toLocaleString('es-ES') + ' €'], ['En el hackathon', p.hack]]); highlight(id);
+    if (fromList && innerWidth < 1100) stage.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function selectKit(k) { const it = KIT.find(x => x.k === k); kpins.forEach(x => x.el.classList.toggle('on', x.k === k)); pins.forEach(x => x.el.classList.remove('on')); fillCard(it.k + ' · ' + it.name, it.why, [['Contenido', it.what], ['Masa', it.mass.toLocaleString('es-ES') + ' g']]); highlight(null); }
+  const glow = new Map();
+  function highlight(id) { scene.traverse(o => { if (!o.isMesh || o.material === M.disc || !o.userData.part) return; if (!o.userData.base) o.userData.base = o.material;
+    if (o.userData.part === id && o.userData.base !== skin) { const b = o.userData.base; if (!glow.has(b)) { const g = b.clone(); g.emissive = new THREE.Color(0xb8321f); g.emissiveIntensity = 0.55; glow.set(b, g); } o.material = glow.get(b); } else o.material = o.userData.base; }); }
+  document.getElementById('cardX').addEventListener('click', () => { card.hidden = true; highlight(null); pins.forEach(x => x.el.classList.remove('on')); kpins.forEach(x => x.el.classList.remove('on')); document.querySelectorAll('.bom li button').forEach(b => b.classList.remove('on')); });
+
+  /* ---------- Mandos ---------- */
+  const $ = id => document.getElementById(id);
+  let view = '3d', exT = 0, ex = 0, cruiseT = 0, cruise = 0, lowT = 0, low = 0, openT = 0, open = 0, showPins = false, camAnim = null;
+  const press = (el, on) => el.setAttribute('aria-pressed', String(!!on));
+  function setView(v) { view = v; ['3d', 'top', 'front', 'side'].forEach(k => press($('v-' + k), k === v));
+    Object.entries(dims).forEach(([k, g]) => g.visible = k === v); dimLabels.forEach(d => d.el.hidden = d.view !== v); $('hint').hidden = v !== '3d';
+    if (v === '3d') { camera = persp; ctrlP.enabled = true; ctrlO.enabled = false; grid.visible = ground.visible = true; }
+    else { camera = ortho; ctrlP.enabled = false; ctrlO.enabled = true; grid.visible = ground.visible = v !== 'top'; ortho.zoom = 1;
+      if (v === 'top') { ortho.position.set(0, 10, 0); ortho.up.set(0, 0, -1); } if (v === 'front') { ortho.position.set(0, 0, 10); ortho.up.set(0, 1, 0); } if (v === 'side') { ortho.position.set(10, 0, 0); ortho.up.set(0, 1, 0); }
+      ctrlO.target.set(0, v === 'top' ? 0 : -0.06, v === 'side' ? 0.05 : 0); ortho.lookAt(ctrlO.target); ctrlO.update(); ortho.updateProjectionMatrix(); }
+    resize(); }
+  ['3d', 'top', 'front', 'side'].forEach(k => $('v-' + k).addEventListener('click', () => setView(k)));
+  function setCruise(on){ cruiseT = on ? 1 : 0; press($('m-hover'), !on); press($('m-cruise'), on); if (on){ lowT = openT = 0; syncCofre(); }
+    $('modeTxt').textContent = on ? 'Crucero · lamas cerradas · hélice de empuje · ≈ 1,3 kW a 120 km/h' : 'Despegue · lamas abiertas · 4 ventiladores · ≈ 4,8 kW'; }
+  $('m-hover').addEventListener('click', () => setCruise(false)); $('m-cruise').addEventListener('click', () => setCruise(true));
+  ['noche', 'bosque', 'liso'].forEach(k => $('p-' + k).addEventListener('click', () => paint(k)));
+  $('b-explode').addEventListener('click', () => { exT = exT ? 0 : 1; press($('b-explode'), exT); if (exT){ showPins = true; press($('b-pins'), 1); lowT = openT = 0; syncCofre(); } });
+  $('b-pins').addEventListener('click', () => { showPins = !showPins; press($('b-pins'), showPins); });
+  $('b-lower').addEventListener('click', () => { if (lowT){ openT = 0; lowT = 0; } else { lowT = 1; setCruise(false); exT = 0; press($('b-explode'), 0); } syncCofre(); });
+  $('b-open').addEventListener('click', () => { if (openT){ openT = 0; } else { openT = 1; lowT = 1; setCruise(false); exT = 0; press($('b-explode'), 0); if (view !== '3d') setView('3d'); flyTo([0.62, 0.12, 0.6], [0.12, GROUND + 0.03, BAYZ]); } syncCofre(); });
+  function syncCofre(){ press($('b-lower'), lowT); $('b-lower').textContent = lowT ? 'Subir cofre' : 'Bajar cofre'; press($('b-open'), openT); $('b-open').textContent = openT ? 'Cerrar cofre' : 'Abrir cofre';
+    if (!lowT && !openT) flyTo(HOME.p, HOME.t); else if (lowT && !openT) flyTo([3.2, 1.5, 3.6], [0, 0.55, 0]); }
+  function flyTo(p, t){ if (camera !== persp) return; camAnim = { fp: persp.position.clone(), ft: ctrlP.target.clone(), tp: new THREE.Vector3(...p), tt: new THREE.Vector3(...t), k: 0 }; }
+  function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); persp.aspect = w / h; persp.updateProjectionMatrix();
+    const a = w / h, vs = view === 'top' ? 1.8 : view === 'front' ? 1.0 : 0.9, need = view === 'side' ? 1.6 : 3.7, hh = Math.max(vs, need / a);
+    ortho.left = -hh * a / 2; ortho.right = hh * a / 2; ortho.top = hh / 2; ortho.bottom = -hh / 2; ortho.updateProjectionMatrix(); }
+  addEventListener('resize', resize); new ResizeObserver(resize).observe(stage); resize();
+  paint('noche');
+
+  /* ---------- Bucle ---------- */
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const tmp = new THREE.Vector3(), wWinch = new THREE.Vector3();
+  const approach = (v, t, dt, sp) => { const d = t - v; return v + Math.sign(d) * Math.min(Math.abs(d), dt * sp); };
+  let last = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const sp = reduce ? 1000 : 1;
+    ex = approach(ex, exT, dt, 1.6 * sp); cruise = approach(cruise, cruiseT, dt, 1.0 * sp);
+    if (openT > 0 || lowT > 0) { low = approach(low, lowT, dt, 0.4 * sp); if (low > 0.99) open = approach(open, openT, dt, 0.9 * sp); }
+    else { open = approach(open, 0, dt, 0.9 * sp); if (open < 0.01) low = approach(low, 0, dt, 0.4 * sp); }
+    const e = ease(ex), c = ease(cruise), l = ease(low), o = ease(open);
+    Object.values(REG).forEach(arr => arr.forEach(obj => obj.g.position.copy(obj.base).addScaledVector(obj.off, e)));
+    // lamas: abiertas para despegar, cerradas en crucero
+    const louv = 1 - c; slats.forEach(p => p.rotation.x = (p.userData.up ? -1 : 1) * louv * 1.25);
+    const fansOn = c < 0.05 && !reduce; fanRot.forEach(r => { if (fansOn) r.rotation.y += r.userData.dir * dt * 20; }); fanDisc.forEach(d => d.visible = fansOn);
+    const pushOn = c > 0.95 && !reduce; if (pushOn) pusher.rotation.y += dt * 22; pdisc.visible = pushOn;
+    // compuertas y cofre
+    const doorOpen = Math.min(1, l * 3); doors.forEach(d => d.pv.rotation.z = d.s * doorOpen * 1.5);
+    drone.position.y = l * 1.2 + c * 0.25;
+    const stowY = drone.position.y + STOW.y - e * 0.45, groundY = GROUND + CH, k2 = Math.max(0, (l - 0.25) / 0.75);
+    cofre.position.set(0, stowY + (groundY - stowY) * k2, BAYZ); lidPivot.rotation.z = -o * Math.PI;
+    drone.localToWorld(wWinch.set(0, 0.03, BAYZ)); const topC = cofre.position.y + CH + 0.02, len = wWinch.y - topC;
+    cable.visible = hook.visible = k2 > 0.02 && len > 0.01 && o < 0.02;
+    if (cable.visible){ cable.position.set(0, (wWinch.y + topC) / 2, BAYZ); cable.scale.y = len; hook.position.set(0, topC, BAYZ); }
+    if (camAnim){ camAnim.k = Math.min(1, camAnim.k + dt / 1.2); const k = ease(camAnim.k); persp.position.lerpVectors(camAnim.fp, camAnim.tp, k); ctrlP.target.lerpVectors(camAnim.ft, camAnim.tt, k); if (camAnim.k >= 1) camAnim = null; }
+    (camera === persp ? ctrlP : ctrlO).update();
+    renderer.render(scene, camera);
+    const Wd = stage.clientWidth, Hd = stage.clientHeight;
+    const place = (el, obj) => { obj.getWorldPosition(tmp); tmp.project(camera); const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.02 && Math.abs(tmp.y) < 1.02; el.hidden = !vis; if (vis){ el.style.left = ((tmp.x + 1) / 2 * Wd) + 'px'; el.style.top = ((1 - tmp.y) / 2 * Hd) + 'px'; } };
+    pins.forEach(x => { const a = anchors[x.id]; if (!showPins || !a || o > 0.5 || (x.id === 'cofre' && l < 0.5 && e < 0.5)) { x.el.hidden = true; return; } place(x.el, a); });
+    kpins.forEach(x => { if (o < 0.95) { x.el.hidden = true; return; } place(x.el, kitItems[x.k]); });
+    dimLabels.forEach(d => { if (d.el.hidden) return; tmp.copy(d.at).project(camera); d.el.style.left = ((tmp.x + 1) / 2 * Wd) + 'px'; d.el.style.top = ((1 - tmp.y) / 2 * Hd) + 'px'; });
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

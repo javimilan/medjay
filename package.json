@@ -1,0 +1,12 @@
+{
+  "name": "medjay",
+  "private": true,
+  "description": "Web pública de MedJay 2.0, el dron médico del QNX Global Hackathon 2026",
+  "scripts": {
+    "dev": "wrangler pages dev web",
+    "deploy": "wrangler pages deploy web --project-name medjay-dron --branch main --commit-dirty=true"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}
