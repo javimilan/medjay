@@ -168,7 +168,7 @@ static void al_veto(const mensaje_t *msg, void *ctx)
 static void al_confirmado(const mensaje_t *msg, void *ctx)
 {
     mision_t *m = ctx; (void)msg;
-    if (m->fase == F_CONFIRMACION && !m->kit_confirmado) { m->kit_confirmado = 1; strcpy(m->confirmado_por, "el médico (por radio)"); }
+    if (m->fase == F_CONFIRMACION && !m->kit_confirmado) { m->kit_confirmado = 1; snprintf(m->confirmado_por, sizeof m->confirmado_por, "%s", "el médico (por radio)"); }
 }
 
 static void al_respuesta(const mensaje_t *msg, void *ctx)
@@ -176,7 +176,7 @@ static void al_respuesta(const mensaje_t *msg, void *ctx)
     mision_t *m = ctx;
     if (m->fase == F_CONFIRMACION && msg->u.respuesta.confirma_kit && !m->kit_confirmado) {
         m->kit_confirmado = 1;
-        strcpy(m->confirmado_por, msg->u.respuesta.quien == 1 ? "el herido" : "el compañero");
+        snprintf(m->confirmado_por, sizeof m->confirmado_por, "%s", msg->u.respuesta.quien == 1 ? "el herido" : "el compañero");
     }
 }
 

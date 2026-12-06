@@ -218,7 +218,7 @@ typedef struct {
     msg_kit_t kit;
     msg_constantes_t ultimas;
     int hay_tel, kit_listo, kit_confirmado, enlace_ok, recolocando, localizado, cofre_pedido, cofre_avisado;
-    char confirmado_por[16];
+    char confirmado_por[32];
     double t_aviso, t_cofre_suelo, energia_aterrizaje_wh, t_sin_enlace;
     struct { double t; char txt[120]; } ev[EVENTOS_MAX];
     int nev;
