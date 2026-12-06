@@ -3,22 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Plan B: VTOL · MedJay 2.0</title>
+<title>Plan B: VTOL · MedJay</title>
+<meta name="description" content="Alternativa de MedJay con piezas comerciales: VTOL de largueros, 90 km/h y unos 40 km de radio.">
+<meta name="theme-color" content="#0b0c0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Plan B: VTOL · MedJay">
+<meta property="og:description" content="Alternativa de MedJay con piezas comerciales: VTOL de largueros, 90 km/h y unos 40 km de radio.">
+<meta property="og:image" content="https://medjay-dron.pages.dev/assets/img/og/frente.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=DotGothic16&display=swap">
+<link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jetbrainsmono-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/medjay.css">
 <style>
 /* Layout: ficha técnica. Visor 3D grande con mandos y la lista de piezas al lado; debajo, resistencia (interferencias, ambiente, fallos), operación, cofre, cuentas, comparables y cambios. */
 :root{
-  --paper:#08090b; --card:#16181c; --ink:#edebe3; --mute:#a9a69c; --line:rgba(255,255,255,.1); --stage:#0e1014; --stage-grid:#1f232a;
-  --coral:#ffb547; --brain:#39dcff; --flight:#c9ccd1; --med:#3dff9a; --safe:#ff4fd8; --ok:#3dff9a; --bad:#ff3b2f;
-  --display:"Archivo","Arial Black",sans-serif; --body:"Archivo",Arial,sans-serif; --mono:"DotGothic16",ui-monospace,Consolas,monospace;
-  color-scheme:dark;
+  --paper:#0b0c0b; --card:#151715; --ink:#e8e6e1; --mute:#9a9b95; --line:rgba(232,230,225,.12); --stage:#0b0c0b; --stage-grid:#1c1e1c;
+  --coral:#e5261c; --brain:#e8e6e1; --flight:#7d7f79; --med:#e5261c; --safe:#4d504b; --ok:#e8e6e1; --bad:#ff4136;
+  --display:"Archivo",Arial,sans-serif; --body:"Archivo",Arial,sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
 }
 *{box-sizing:border-box}
 body{color:var(--ink);font:400 15.5px/1.5 var(--body)}
-.wrap{max-width:1400px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+.ficha{max-width:1400px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
 h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.01em;margin:0;text-wrap:balance}
 h1{font-size:clamp(40px,6vw,72px);line-height:.92}
 h2{font-size:clamp(26px,3.4vw,36px);line-height:1}
@@ -92,48 +98,61 @@ tr.us td{font-weight:600;background:var(--paper)}
 @media (max-width:1100px){.studio{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.stage{height:66vh;min-height:400px}.card{left:10px;right:10px;width:auto}.hint,.mode{display:none}}
 
-/* Identidad MedJay 2.0 */
-h1,h2,h3{font-stretch:125%;font-style:italic;font-weight:900;letter-spacing:-.005em}
-h1{line-height:1}
-.wrap{max-width:var(--ancho)}
-.eyebrow{font-family:var(--f-dato);font-size:14px;color:var(--tenue)}
-.lede{font-weight:600}
-.top .tag{border:2px dashed rgba(255,181,71,.6);border-radius:var(--r-m);background:var(--grafito);font-family:var(--f-texto);font-size:13px}
-.stage{border:2px solid rgba(255,255,255,.08);border-radius:var(--r-xl);box-shadow:0 24px 70px -34px var(--ambar)}
-.grp{border-radius:999px;overflow:hidden;background:rgba(22,24,28,.88);border-color:rgba(255,255,255,.12)}
-.grp button{font-family:var(--f-texto);font-weight:800;letter-spacing:.02em;text-transform:none;font-size:14px}
-.grp button[aria-pressed="true"]{background:var(--ambar);color:var(--noche)}
-.grp button.go{background:var(--verde);color:var(--noche)}
-.grp button.go[aria-pressed="true"]{background:var(--tinta)}
-.mode,.dim,.card,.hint{border-radius:var(--r-s)}
-.card{border-radius:var(--r-l);border:2px solid var(--ambar);background:linear-gradient(180deg,var(--grafito-2),var(--grafito))}
-.pin.on,.pin.k.on{background:var(--ambar);color:var(--noche)}
-.specs,.calc{border-radius:var(--r-l);overflow:hidden}
-.spec b,.calc b{font-family:var(--f-dato);font-weight:400;color:var(--ambar);text-shadow:0 0 14px rgba(255,181,71,.6)}
-.bom,.box,.scroll{border-radius:var(--r-l);background:linear-gradient(180deg,var(--grafito-2),var(--grafito));border:2px solid rgba(255,255,255,.07)}
-.box{border-left:6px solid var(--ambar)}
-th{font-family:var(--f-dato);font-weight:400;color:var(--tenue);border-bottom-color:rgba(255,255,255,.2)}
-tfoot td{border-top-color:rgba(255,255,255,.2)}
+/* Identidad MedJay */
+body{font:400 16px/1.55 var(--body)}
+.ficha{max-width:var(--w);padding-top:calc(64px + 56px)!important;gap:72px!important}
+h1,h2,h3{font-weight:800;font-stretch:72%;letter-spacing:-.01em;line-height:.95}
+h1{font-size:clamp(48px,7vw,104px)!important}
+h2{font-size:clamp(34px,4.4vw,60px)!important}
+.eyebrow{font:500 12px/1.3 var(--mono);letter-spacing:.14em;color:var(--mute)}
+.lede{color:var(--mute);font-size:19px}
+.top .tag{border:1px solid var(--line);font:500 12.5px/1.5 var(--mono);color:var(--mute);background:transparent}
+.stage{border:1px solid var(--line);background:var(--stage)}
+.grp{background:rgba(11,12,11,.85);border:1px solid var(--line)}
+.grp button{font:500 11.5px/1 var(--mono);letter-spacing:.1em;padding:11px 12px}
+.grp button[aria-pressed="true"]{background:var(--coral);color:#fff}
+.grp button.go{background:transparent;color:var(--ink);box-shadow:inset 0 -2px 0 var(--coral)}
+.grp button.go[aria-pressed="true"]{background:var(--coral);color:#fff}
+.grp[aria-label="Pintura"]{display:none}
+.pin{background:var(--ink);color:var(--paper)}
+.pin.on,.pin.k.on{background:var(--coral);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-left:2px solid var(--coral)}
+.mode,.dim{background:rgba(11,12,11,.85);border:1px solid var(--line);color:var(--ink)}
+.specs{background:var(--line);border:1px solid var(--line)}
+.spec{background:var(--paper)}
+.spec b{font:500 28px/1 var(--mono);letter-spacing:-.03em}
+.spec i{color:var(--ink)}
+.bom,.box,.scroll,.calc{background:transparent;border:1px solid var(--line)}
+.calc div{background:var(--paper)}
+.calc b{font:500 24px/1 var(--mono)}
+.box{border-top:2px solid var(--coral)}
+th{font:500 11.5px/1.2 var(--mono);letter-spacing:.12em;color:var(--mute);border-bottom:1px solid rgba(232,230,225,.2)}
+tfoot td{border-top:1px solid rgba(232,230,225,.2)}
+td.win{color:var(--ink)} td.lose{color:var(--bad)}
+.legend i{border-radius:0}
+.bom .fam{border-radius:0}
 </style>
 </head>
 <body>
-<header class="mj-nav"><div class="envoltura">
-  <a class="marca" href="index.html"><img src="assets/logos/medjay-logo.svg" alt="MedJay 2.0" width="400" height="100"></a>
-  <ul>
-    <li><a class="l" href="index.html">Inicio</a></li>
-    <li><a class="l" href="mision.html">Misión</a></li>
-    <li><a class="l" href="diseno.html" aria-current="page">El dron</a></li>
-    <li><a class="l" href="simulacion.html">Simulación</a></li>
-    <li><a class="l" href="plan.html">Plan</a></li>
-    <li><a class="l" href="marca.html">Marca</a></li>
-    <li><a class="l" href="https://github.com/javimilan/medjay">GitHub</a></li>
-  </ul>
-</div></header>
-<div class="wrap">
+<header class="nav always">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="MedJay, inicio"><img src="assets/logos/medjay-logo.svg" alt="MedJay" width="196" height="70"></a>
+    <button class="menu-btn" type="button" aria-expanded="false">Menú</button>
+    <ul>
+      <li><a href="mision.html">Misión</a></li>
+      <li><a href="diseno.html" aria-current="page">Sistema</a></li>
+      <li><a href="simulacion.html">Simulación</a></li>
+      <li><a href="plan.html">Hoja de ruta</a></li>
+      <li><a href="marca.html">Marca</a></li>
+    </ul>
+    <a class="btn line sm gh" href="https://github.com/javimilan/medjay"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>GitHub</a>
+  </div>
+</header>
+<div class="ficha">
   <header class="top">
     <div style="display:flex;flex-direction:column;gap:8px">
-      <div class="rec"><b>●</b> REC &nbsp;·&nbsp; MedJay &nbsp;·&nbsp; <i>plan B</i> &nbsp;·&nbsp; <a href="diseno.html">volver al diseño vigente</a></div>
-      <h1>Plan B: <span class="grad">VTOL de largueros</span></h1>
+      <div class="eyebrow">Plan B · <a href="diseno.html">volver al diseño vigente</a></div>
+      <h1>Plan B: VTOL de largueros</h1>
       <p class="lede">Despega en vertical desde cualquier claro y vuela como un avión. Llega a 40 km en media hora, se queda quieto sobre el herido y le baja el cofre con un cable. Si le inhiben el GPS o la radio, o le falla un motor o una batería, sigue la misión.</p>
     </div>
     <p class="tag">Sustituye al multirrotor compacto. Las cifras son estimaciones de diseño y hay que medirlas en banco y en vuelo.</p>
@@ -323,11 +342,29 @@ tfoot td{border-top-color:rgba(255,255,255,.2)}
     Precios a 28-11-2026; lo marcado como estimación es cálculo nuestro.</p>
 </div>
 
-<footer class="mj-pie"><div class="envoltura">
-  <img src="assets/logos/medjay-logo.svg" alt="MedJay 2.0" width="400" height="100">
-  <span>Proyecto para el QNX Global Hackathon 2026 · Es un concepto, no un producto sanitario certificado.</span>
-</div></footer>
-
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <img src="assets/logos/medjay-logo.svg" alt="MedJay" width="196" height="70">
+      <p>Dron autónomo de reabastecimiento médico para heridos en combate. Proyecto del QNX Global Hackathon 2026, categoría Robotics &amp; Medical.</p>
+    </div>
+    <ul>
+      <li><a href="mision.html">Misión</a></li>
+      <li><a href="diseno.html">Sistema</a></li>
+      <li><a href="simulacion.html">Simulación</a></li>
+      <li><a href="plan.html">Hoja de ruta</a></li>
+      <li><a href="marca.html">Marca y prensa</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://github.com/javimilan/medjay">Código en GitHub</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/docs/CODELAB.md">Codelab</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/docs/ARCHITECTURE.md">Arquitectura</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/ETHICAL-USE.md">Uso ético</a></li>
+    </ul>
+    <div class="legal"><span>Apache 2.0</span><span>Concepto de investigación. No es un producto sanitario certificado.</span></div>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>

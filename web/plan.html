@@ -3,105 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Plan hasta la entrega · MedJay 2.0</title>
-<meta name="description" content="Qué queda por hacer en MedJay 2.0 hasta la entrega del QNX Global Hackathon, el 15 de diciembre de 2026, y quién lo hace."><link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=DotGothic16&display=swap">
+<title>Hoja de ruta · MedJay</title>
+<meta name="description" content="Qué está hecho, qué falta hasta la entrega del QNX Global Hackathon y qué viene después.">
+<meta name="theme-color" content="#0b0c0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hoja de ruta · MedJay">
+<meta property="og:description" content="Qué está hecho, qué falta hasta la entrega del QNX Global Hackathon y qué viene después.">
+<meta property="og:image" content="https://medjay-dron.pages.dev/assets/img/og/frente.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jetbrainsmono-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/medjay.css">
 <style>
-.mapa { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.col .mundo { flex-direction: column; align-items: flex-start; gap: 6px; }
-.col .mundo h2 { font-size: 21px; }
-.col .nivel h3 { font-size: 19px; }
-.col .quien { font-size: 11.5px; padding: 3px 8px; }
-@media (max-width: 1180px) { .mapa { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .mapa { grid-template-columns: 1fr; } }
+.etapa { display: grid; grid-template-columns: minmax(200px, 1fr) 2.6fr; gap: clamp(24px, 5vw, 80px); padding-block: clamp(56px, 7vw, 96px); border-top: 1px solid var(--line); }
+.etapa h2 { font-size: clamp(32px, 3.6vw, 52px); position: sticky; top: 104px; align-self: start; }
+.etapa ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-2); }
+.etapa li { display: grid; grid-template-columns: 90px 1fr 180px; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.etapa li time { font: 500 13px var(--f-mono); color: var(--muted); }
+.etapa li span:last-child { font: 500 11.5px/1.4 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: right; }
+.etapa.hecho li p { color: var(--muted); }
+.etapa.hecho li time::before { content: "■ "; color: var(--faint); }
+.etapa.ahora li time { color: var(--red-2); }
+@media (max-width: 860px) { .etapa { grid-template-columns: 1fr; } .etapa h2 { position: static; } .etapa li { grid-template-columns: 70px 1fr; } .etapa li span:last-child { grid-column: 2; text-align: left; } }
 </style>
 </head>
 <body>
-<header class="mj-nav"><div class="envoltura">
-  <a class="marca" href="index.html"><img src="assets/logos/medjay-logo.svg" alt="MedJay 2.0" width="400" height="100"></a>
-  <ul>
-    <li><a class="l" href="index.html">Inicio</a></li>
-    <li><a class="l" href="mision.html">Misión</a></li>
-    <li><a class="l" href="diseno.html">El dron</a></li>
-    <li><a class="l" href="simulacion.html">Simulación</a></li>
-    <li><a class="l" href="plan.html" aria-current="page">Plan</a></li>
-    <li><a class="l" href="marca.html">Marca</a></li>
-    <li><a class="l" href="https://github.com/javimilan/medjay">GitHub</a></li>
-  </ul>
-</div></header>
-
-<main class="envoltura">
-  <section aria-labelledby="h-plan">
-    <div class="cab-seccion">
-      <div class="rec"><b>●</b> REC &nbsp;·&nbsp; hoy 06-12 &nbsp;·&nbsp; <i>entrega martes 15-12 a las 20:00</i></div>
-      <h1 id="h-plan">Plan <span class="grad">hasta la entrega</span> <span class="e">🗺️</span></h1>
-      <p class="lede"><b>14 niveles en 5 mundos.</b> Cada color es una persona. El software y el diseño ya están hechos: queda enseñarlo bien. <span class="e">💪</span></p>
-    </div>
-    <div class="chips" aria-label="Quién hace cada cosa">
-      <span class="chip c-dron"><span class="e">🟧</span><span>Javi · mecánica</span></span>
-      <span class="chip c-base"><span class="e">🟦</span><span>Alejandro · teleco</span></span>
-      <span class="chip c-vida"><span class="e">🟩</span><span>Marc · biotec</span></span>
-      <span class="chip c-ia"><span class="e">🟪</span><span>Arnau · multimedia</span></span>
-    </div>
-  </section>
-
-  <div class="mapa">
-    <div class="col">
-      <div class="mundo"><span class="n">MUNDO 1 · 6–7 dic</span><h2>Base lista <span class="e">🧰</span></h2></div>
-      <div class="nivel dron"><span class="aviso">🔒 SIN ESTO NO HAY DEMOS</span><div class="arriba"><span class="num">01</span><span class="ico">💻</span><span class="quien" style="--col:var(--ambar)">JAVI</span></div><h3>BIOS</h3><p>Activa <b>VT-x en la BIOS</b> del sobremesa: sin ella QEMU no da tiempos reales.</p><div class="abajo"><span class="t">6 dic</span><span class="barra"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel dron"><div class="arriba"><span class="num">02</span><span class="ico">🤝</span><span class="quien" style="--col:var(--ambar)">JAVI</span></div><h3>Equipo en GitHub</h3><p>Invita a <b>Marc</b> y que Alejandro <b>acepte</b> la invitación.</p><div class="abajo"><span class="t">6 dic</span><span class="barra"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel dron"><div class="arriba"><span class="num">03</span><span class="ico">🏷️</span><span class="quien" style="--col:var(--ambar)">EQUIPO</span></div><h3>Nombre</h3><p>Confirmad <b>MedJay 2.0</b> y la marca de esta web.</p><div class="abajo"><span class="t">7 dic</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-    </div>
-    <div class="col">
-      <div class="mundo"><span class="n">MUNDO 2 · 8–10 dic</span><h2>QNX a fondo <span class="e">⚙️</span></h2></div>
-      <div class="nivel base"><span class="aviso opc">⭐ PUNTÚA BONUS</span><div class="arriba"><span class="num">04</span><span class="ico">🔐</span><span class="quien" style="--col:var(--cian)">ALEJANDRO</span></div><h3>Jaulas secpol</h3><p>Cada proceso en su jaula y el <b>manguito como resource manager</b>.</p><div class="abajo"><span class="t">8–9 dic</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel vida"><div class="arriba"><span class="num">05</span><span class="ico">🫀</span><span class="quien" style="--col:var(--verde)">MARC</span></div><h3>Revisión médica</h3><p>Curvas de constantes, <b>triaje por zona</b> y temperatura del plasma.</p><div class="abajo"><span class="t">8–9 dic</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel dron"><div class="arriba"><span class="num">06</span><span class="ico">⏱️</span><span class="quien" style="--col:var(--ambar)">JAVI</span></div><h3>Demos QNX</h3><p>Mide el lazo <b>con y sin carga</b> y graba: matar la IA, torniquete, GPS falso.</p><div class="abajo"><span class="t">9–10 dic</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-    </div>
-    <div class="col">
-      <div class="mundo"><span class="n">MUNDO 3 · 9–11 dic</span><h2>Que se vea <span class="e">🎨</span></h2></div>
-      <div class="nivel ia"><div class="arriba"><span class="num">07</span><span class="ico">🖥️</span><span class="quien" style="--col:var(--magenta)">ARNAU</span></div><h3>Estación</h3><p>Diseño de la <b>estación de tierra</b> con esta marca y el 3D.</p><div class="abajo"><span class="t">9–10 dic</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel ia"><div class="arriba"><span class="num">08</span><span class="ico">📊</span><span class="quien" style="--col:var(--magenta)">ARNAU</span></div><h3>Diapos</h3><p>Las dos, <b>a MedJay 2.0</b> y con la nueva identidad.</p><div class="abajo"><span class="t">10–11 dic</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel dron"><div class="arriba"><span class="num">09</span><span class="ico">🛩️</span><span class="quien" style="--col:var(--ambar)">JAVI</span></div><h3>Revisa el dron</h3><p>La bomba o un <b>depósito de aire</b> para quitar el 1,4 s del resbalón.</p><span class="salto">⏭️ ¿No da tiempo? Se cuenta como siguiente paso</span><div class="abajo"><span class="t">10–11 dic</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-    </div>
-    <div class="col">
-      <div class="mundo"><span class="n">MUNDO 4 · 12–13 dic</span><h2>Vídeo <span class="e">🎬</span></h2></div>
-      <div class="nivel vida"><div class="arriba"><span class="num">10</span><span class="ico">✍️</span><span class="quien" style="--col:var(--verde)">MARC</span></div><h3>Guion</h3><p>Guion en inglés de <b>menos de 3 min</b>: problema, misión, QNX.</p><div class="abajo"><span class="t">12 dic</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel ia"><div class="arriba"><span class="num">11</span><span class="ico">🎥</span><span class="quien" style="--col:var(--magenta)">ARNAU</span></div><h3>Grabar</h3><p>Monta el vídeo con las <b>demos reales</b> de QNX.</p><div class="abajo"><span class="t">12–13 dic</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel base"><div class="arriba"><span class="num">12</span><span class="ico">📝</span><span class="quien" style="--col:var(--cian)">ALEJANDRO</span></div><h3>Devpost</h3><p>Texto en inglés: <b>qué hace, cómo y con qué</b> de QNX.</p><div class="abajo"><span class="t">13 dic</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div></div>
-    </div>
-    <div class="col">
-      <div class="mundo"><span class="n">MUNDO 5 · 14–15 dic</span><h2>Entrega <span class="e">👾</span></h2></div>
-      <div class="nivel boss"><span class="aviso opc">👾 BOSS FINAL</span><div class="arriba"><span class="num">13</span><span class="ico">📂</span><span class="quien" style="--col:var(--cian)">ALEJANDRO</span></div><h3>Repo público</h3><p>Código en el <b>repo público con licencia</b>, README y cómo arrancarlo.</p><div class="abajo"><span class="t">14 dic</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div></div>
-      <div class="nivel gg"><span class="aviso ok">🎉 GG</span><div class="arriba"><span class="num">14</span><span class="ico">🎉</span><span class="quien" style="--col:var(--ambar)">JAVI</span></div><h3>Enviar</h3><p>Envía en Devpost <b>antes del martes 15 a las 20:00</b>.</p><div class="abajo"><span class="t">15 dic</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div></div>
-    </div>
+<header class="nav always">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="MedJay, inicio"><img src="assets/logos/medjay-logo.svg" alt="MedJay" width="196" height="70"></a>
+    <button class="menu-btn" type="button" aria-expanded="false">Menú</button>
+    <ul>
+      <li><a href="mision.html">Misión</a></li>
+      <li><a href="diseno.html">Sistema</a></li>
+      <li><a href="simulacion.html">Simulación</a></li>
+      <li><a href="plan.html" aria-current="page">Hoja de ruta</a></li>
+      <li><a href="marca.html">Marca</a></li>
+    </ul>
+    <a class="btn line sm gh" href="https://github.com/javimilan/medjay"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>GitHub</a>
   </div>
-
-  <div class="reglas">
-    <h3><span class="e">⚠️</span> Reglas que no se rompen</h3>
-    <div class="orden"><span>⬇️ git pull</span><em>➡️</em><span>📋 Apunta la tarea</span><em>➡️</em><span>🛠️ Hazla</span><em>➡️</em><span>✅ Márcala hecha</span></div>
-    <div class="tip"><span class="e">🚫</span><span>Nunca <b>force push</b></span></div>
-    <div class="tip"><span class="e">🎯</span><span>El jurado puntúa <b>QNX, repo y vídeo</b></span></div>
-    <div class="tip"><span class="e">⏰</span><span>Cierra el <b>domingo 13</b>: el lunes es colchón</span></div>
+</header>
+<main>
+  <header class="page-head"><div class="wrap">
+    <p class="label red">Entrega: 15 de diciembre de 2026, 20:00 CET</p>
+    <h1 style="margin-top:22px">Hoja de ruta</h1>
+    <p class="lead">El software y el diseño están hechos. Lo que queda hasta la entrega es demostrarlo en QNX real y contarlo bien.</p>
+  </div></header>
+  <div class="wrap">
+    <section class="etapa hecho" aria-labelledby="e0">
+      <h2 id="e0">Hecho</h2>
+      <ol>
+        <li class="rv"><time>28 nov</time><p>Estudio militar, médico, de radio y de viabilidad</p><span>Equipo</span></li>
+        <li class="rv"><time>29 nov</time><p>Diseño vigente: ala volante con ventiladores ocultos</p><span>Javier</span></li>
+        <li class="rv"><time>30 nov</time><p>Software en procesos de QNX, compilado con qcc para x86_64 y ARM</p><span>Alejandro, Javier</span></li>
+        <li class="rv"><time>03 dic</time><p>QNX arrancando en QEMU con imagen propia; 17 programas y 58 pruebas</p><span>Alejandro, Javier</span></li>
+        <li class="rv"><time>03 dic</time><p>Estación de tierra: veto, confirmación del kit y revocación de monitores</p><span>Arnau</span></li>
+        <li class="rv"><time>06 dic</time><p>Identidad, web pública y repositorio abierto</p><span>Arnau, Javier</span></li>
+      </ol>
+    </section>
+    <section class="etapa ahora" aria-labelledby="e1">
+      <h2 id="e1">Hasta la entrega</h2>
+      <ol>
+        <li class="rv"><time>8 dic</time><p>Medir el lazo del torniquete con y sin carga, con la virtualización activada</p><span>Javier</span></li>
+        <li class="rv"><time>9 dic</time><p>Cada proceso en su jaula con secpol; el manguito como resource manager</p><span>Alejandro</span></li>
+        <li class="rv"><time>9 dic</time><p>Revisión médica de las curvas de constantes, el triaje y el plasma</p><span>Marc</span></li>
+        <li class="rv"><time>11 dic</time><p>Codelab completo para el premio al mejor tutorial</p><span>Alejandro, Javier</span></li>
+        <li class="rv"><time>13 dic</time><p>Vídeo de menos de 3 minutos con las demos reales en QNX</p><span>Arnau, Marc</span></li>
+        <li class="rv"><time>15 dic</time><p>Entrega en Devpost antes de las 20:00, hora de España</p><span>Equipo</span></li>
+      </ol>
+    </section>
+    <section class="etapa" aria-labelledby="e2">
+      <h2 id="e2">Después del hackathon</h2>
+      <ol>
+        <li class="rv"><time>Q1</time><p>Banco de empuje de un ventilador con sus lamas</p><span>Javier</span></li>
+        <li class="rv"><time>Q1</time><p>Bomba o depósito de aire para que el manguito no pierda presión al resbalar</p><span>Javier, Marc</span></li>
+        <li class="rv"><time>Q2</time><p>PX4 SITL en lugar de la controladora simulada</p><span>Alejandro</span></li>
+        <li class="rv"><time>Q2</time><p>Posición del herido en ATAK (Cursor on Target) e informe MEDEVAC de 9 líneas automático</p><span>Alejandro</span></li>
+        <li class="rv"><time>Q3</time><p>Maqueta a escala 1:2 en vuelo atado</p><span>Equipo</span></li>
+      </ol>
+    </section>
   </div>
-
-  <section aria-labelledby="h-hecho">
-    <div class="cab-seccion"><div class="rec">● Ya hecho</div><h2 id="h-hecho">Lo que ya tenemos <span class="e">✅</span></h2></div>
-    <div class="cifras">
-      <div class="cifra" style="--col:var(--ambar)"><b>2.0</b><span>diseño del ala con ventiladores ocultos, y plan B</span></div>
-      <div class="cifra" style="--col:var(--cian)"><b>17</b><span>procesos en QNX 8.0, arrancando en QEMU</span></div>
-      <div class="cifra" style="--col:var(--verde)"><b>58</b><span>pruebas automáticas en verde</span></div>
-      <div class="cifra" style="--col:var(--magenta)"><b>24</b><span>casos de misión, con ataques y fallos</span></div>
-    </div>
-  </section>
+  <section class="sec"><div class="wrap btns" style="justify-content:space-between;align-items:end">
+    <div><h2 class="rv" style="max-width:16ch">¿Quieres ayudar?</h2><p class="lead rv" style="margin-top:20px">Las tareas abiertas están en GitHub. Cualquier mejora con pruebas es bienvenida.</p></div>
+    <a class="btn line" href="https://github.com/javimilan/medjay/issues">Ver tareas abiertas <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg></a>
+  </div></section>
 </main>
-
-<footer class="mj-pie"><div class="envoltura">
-  <img src="assets/logos/medjay-logo.svg" alt="MedJay 2.0" width="400" height="100">
-  <span>Proyecto para el QNX Global Hackathon 2026 · Es un concepto, no un producto sanitario certificado.</span>
-</div></footer>
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <img src="assets/logos/medjay-logo.svg" alt="MedJay" width="196" height="70">
+      <p>Dron autónomo de reabastecimiento médico para heridos en combate. Proyecto del QNX Global Hackathon 2026, categoría Robotics &amp; Medical.</p>
+    </div>
+    <ul>
+      <li><a href="mision.html">Misión</a></li>
+      <li><a href="diseno.html">Sistema</a></li>
+      <li><a href="simulacion.html">Simulación</a></li>
+      <li><a href="plan.html">Hoja de ruta</a></li>
+      <li><a href="marca.html">Marca y prensa</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://github.com/javimilan/medjay">Código en GitHub</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/docs/CODELAB.md">Codelab</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/docs/ARCHITECTURE.md">Arquitectura</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/ETHICAL-USE.md">Uso ético</a></li>
+    </ul>
+    <div class="legal"><span>Apache 2.0</span><span>Concepto de investigación. No es un producto sanitario certificado.</span></div>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
 </body>
 </html>

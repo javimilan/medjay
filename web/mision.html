@@ -3,100 +3,171 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>La misión · MedJay 2.0</title>
-<meta name="description" content="La misión de MedJay 2.0 en 14 niveles: del aviso cifrado del soldado al torniquete que no suelta.">
+<title>Misión · MedJay</title>
+<meta name="description" content="La misión de MedJay de principio a fin: del aviso cifrado del soldado al torniquete que no suelta.">
+<meta name="theme-color" content="#0b0c0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Misión · MedJay">
+<meta property="og:description" content="La misión de MedJay de principio a fin: del aviso cifrado del soldado al torniquete que no suelta.">
+<meta property="og:image" content="https://medjay-dron.pages.dev/assets/img/og/frente.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=DotGothic16&display=swap">
+<link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jetbrainsmono-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/medjay.css">
 <style>
-.mapa { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.col .mundo { flex-direction: column; align-items: flex-start; gap: 6px; }
-.col .mundo h2 { font-size: 21px; }
-.col .nivel h3 { font-size: 19px; }
-.col .quien { font-size: 11.5px; padding: 3px 8px; }
-@media (max-width: 1180px) { .mapa { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .mapa { grid-template-columns: 1fr; } }
+.fase { display: grid; grid-template-columns: minmax(220px, 1fr) 2.4fr; gap: clamp(24px, 5vw, 80px); padding-block: clamp(64px, 8vw, 112px); border-top: 1px solid var(--line); }
+.fase:first-of-type { border-top: 0; }
+.fase aside { position: sticky; top: 104px; align-self: start; display: grid; gap: 18px; }
+.fase aside .k { font: 500 13px var(--f-mono); letter-spacing: .12em; color: var(--red-2); }
+.fase aside h2 { font-size: clamp(40px, 4.6vw, 72px); }
+.fase aside img { margin-top: 8px; border: 1px solid var(--line); }
+.paso { display: grid; grid-template-columns: 150px 1fr 110px; gap: 24px; padding: 26px 0; border-top: 1px solid var(--line); }
+.paso:first-child { border-top: 1px solid var(--line-2); }
+.paso .t { font: 500 13px/1.5 var(--f-mono); color: var(--muted); }
+.paso h3 { font-size: 26px; }
+.paso p { color: var(--muted); margin-top: 10px; max-width: 58ch; }
+.paso .who { font: 500 11.5px/1.5 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; text-align: right; color: var(--text); }
+.paso .who.herido { color: var(--red-2); }
+@media (max-width: 900px) { .fase { grid-template-columns: 1fr; } .fase aside { position: static; } .paso { grid-template-columns: 1fr; gap: 8px; } .paso .who { text-align: left; } }
+.reglas ol { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); counter-reset: r; }
+.reglas li { counter-increment: r; padding: 22px 22px 26px 0; border-top: 2px solid var(--red); display: grid; gap: 10px; }
+.reglas li::before { content: "0" counter(r); font: 500 13px var(--f-mono); color: var(--red-2); }
+.reglas li b { font-weight: 700; font-stretch: 80%; text-transform: uppercase; font-size: 22px; line-height: 1; }
+.reglas li span { color: var(--muted); font-size: 15px; }
+.reglas .no { margin-top: 56px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.reglas .no > div { padding: 24px 26px; }
+.reglas .no p { color: var(--muted); margin-top: 8px; font-size: 15px; }
+@media (max-width: 900px) { .reglas ol, .reglas .no { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<header class="mj-nav"><div class="envoltura">
-  <a class="marca" href="index.html"><img src="assets/logos/medjay-logo.svg" alt="MedJay 2.0" width="400" height="100"></a>
-  <ul>
-    <li><a class="l" href="index.html">Inicio</a></li>
-    <li><a class="l" href="mision.html" aria-current="page">Misión</a></li>
-    <li><a class="l" href="diseno.html">El dron</a></li>
-    <li><a class="l" href="simulacion.html">Simulación</a></li>
-    <li><a class="l" href="plan.html">Plan</a></li>
-    <li><a class="l" href="marca.html">Marca</a></li>
-    <li><a class="l" href="https://github.com/javimilan/medjay">GitHub</a></li>
-  </ul>
-</div></header>
-
-<main class="envoltura">
-  <section aria-labelledby="h-mision">
-    <div class="cab-seccion">
-      <div class="rec"><b>●</b> REC &nbsp;·&nbsp; MedJay 2.0 &nbsp;·&nbsp; <i>Misión de rescate</i></div>
-      <h1 id="h-mision">Del aviso <span class="grad">al cofre</span> <span class="e">🎮</span></h1>
-      <p class="lede"><b>14 niveles en 5 mundos.</b> Así es una misión de principio a fin. Todo está programado y probado en el simulador y en QNX. <span class="e">✅</span></p>
+<header class="nav always">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="MedJay, inicio"><img src="assets/logos/medjay-logo.svg" alt="MedJay" width="196" height="70"></a>
+    <button class="menu-btn" type="button" aria-expanded="false">Menú</button>
+    <ul>
+      <li><a href="mision.html" aria-current="page">Misión</a></li>
+      <li><a href="diseno.html">Sistema</a></li>
+      <li><a href="simulacion.html">Simulación</a></li>
+      <li><a href="plan.html">Hoja de ruta</a></li>
+      <li><a href="marca.html">Marca</a></li>
+    </ul>
+    <a class="btn line sm gh" href="https://github.com/javimilan/medjay"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>GitHub</a>
+  </div>
+</header>
+<main>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label red">14 pasos · 5 fases · nadie pilota</p>
+      <h1 style="margin-top:22px">Del aviso al cofre</h1>
+      <p class="lead">Todo lo que pasa desde que el monitor de un soldado detecta una hemorragia hasta que MedJay vuelve a la base. Cada paso está programado y probado.</p>
     </div>
-    <div class="chips" aria-label="Quién hace cada cosa">
-      <span class="chip c-vida"><span class="e">🟩</span><span>El herido y su compañero</span></span>
-      <span class="chip c-base"><span class="e">🟦</span><span>Base: QNX, mando y médico</span></span>
-      <span class="chip c-dron"><span class="e">🟧</span><span>MedJay, el dron</span></span>
-      <span class="chip c-ia"><span class="e">🟪</span><span>La IA</span></span>
+  </header>
+  <div class="wrap">
+    <section class="fase" aria-labelledby="f0">
+      <aside>
+        <span class="k">Fase 1 de 5</span>
+        <h2 id="f0">Aviso</h2>
+        
+      </aside>
+      <div>
+        <article class="paso rv"><span class="t">01 · Continuo</span><div><h3>Monitor</h3><p>Pulso, oxígeno, tensión, temperatura y movimiento. Combina señales: con frío o en shock no se fía solo del oxígeno.</p></div><span class="who herido">Herido</span></article>
+        <article class="paso rv"><span class="t">02 · 15 s</span><div><h3>Vibra antes de avisar</h3><p>Si es una falsa alarma, el soldado la cancela y no sale nada al aire.</p></div><span class="who herido">Herido</span></article>
+        <article class="paso rv"><span class="t">03 · 57 ms</span><div><h3>Aviso cifrado</h3><p>Una sola ráfaga LoRa de 20 bytes, firmada y con la posición cifrada. Quien la grabe no sabe dónde está.</p></div><span class="who herido">Herido</span></article>
+      </div>
+    </section>
+    <section class="fase" aria-labelledby="f1">
+      <aside>
+        <span class="k">Fase 2 de 5</span>
+        <h2 id="f1">Decisión</h2>
+        
+      </aside>
+      <div>
+        <article class="paso rv"><span class="t">04 · Al instante</span><div><h3>Verifica</h3><p>Comprueba la firma, descarta repeticiones y monitores revocados por si los han capturado para usarlos de cebo.</p></div><span class="who">QNX</span></article>
+        <article class="paso rv"><span class="t">05 · Al instante</span><div><h3>¿Llega y vuelve?</h3><p>Calcula la ida y la vuelta con un 20 % de reserva. Si no cabe, avisa a la evacuación por tierra.</p></div><span class="who">QNX</span></article>
+        <article class="paso rv"><span class="t">06 · 30 s</span><div><h3>Ventana de veto</h3><p>El puesto de mando puede pararlo. Si nadie lo veta, despega.</p></div><span class="who">Mando</span></article>
+      </div>
+    </section>
+    <section class="fase" aria-labelledby="f2">
+      <aside>
+        <span class="k">Fase 3 de 5</span>
+        <h2 id="f2">Vuelo</h2>
+        <img src="assets/img/renders/despegue.webp" alt="" loading="lazy" width="2400" height="1350">
+      </aside>
+      <div>
+        <article class="paso rv"><span class="t">07 · ≈ 1 min</span><div><h3>Despega</h3><p>Abre las lamas y sube con los cuatro ventiladores. QNX no deja girar uno con sus lamas cerradas.</p></div><span class="who">MedJay</span></article>
+        <article class="paso rv"><span class="t">08 · ≈ 10 min a 20 km</span><div><h3>Crucero</h3><p>Cierra las lamas y vuela a 120 km/h. Con el GPS falseado navega con la cámara; con la radio inhibida sigue con la misión cargada.</p></div><span class="who">MedJay</span></article>
+        <article class="paso rv"><span class="t">09 · ≈ 1 min</span><div><h3>Encuentra al herido</h3><p>Cámara térmica solo en los últimos metros y baliza UWB con un reto que no se repite. Sin baliza, modo humanitario.</p></div><span class="who">MedJay</span></article>
+      </div>
+    </section>
+    <section class="fase" aria-labelledby="f3">
+      <aside>
+        <span class="k">Fase 4 de 5</span>
+        <h2 id="f3">Entrega</h2>
+        <img src="assets/img/renders/cofre.webp" alt="" loading="lazy" width="2400" height="1350">
+      </aside>
+      <div>
+        <article class="paso rv"><span class="t">10 · ≈ 20 s</span><div><h3>Pregunta</h3><p>Por el altavoz: «¿Dónde está la herida?». Con la respuesta y las constantes propone el kit.</p></div><span class="who">IA</span></article>
+        <article class="paso rv"><span class="t">11 · ≤ 90 s</span><div><h3>Confirma</h3><p>El médico de la base lo confirma por radio. Si nadie contesta en 90 s, actúa solo.</p></div><span class="who">Médico</span></article>
+        <article class="paso rv"><span class="t">12 · ≈ 40 s</span><div><h3>Baja el cofre</h3><p>Con un cable de 20 m y sin aterrizar. Si el cable se engancha, lo libera o lo corta.</p></div><span class="who">MedJay</span></article>
+      </div>
+    </section>
+    <section class="fase" aria-labelledby="f4">
+      <aside>
+        <span class="k">Fase 5 de 5</span>
+        <h2 id="f4">Cuidado</h2>
+        <img src="assets/img/renders/kit.webp" alt="" loading="lazy" width="2400" height="1350">
+      </aside>
+      <div>
+        <article class="paso rv"><span class="t">13 · Hasta la evacuación</span><div><h3>Torniquete</h3><p>El compañero lo coloca y se infla solo hasta 229 mmHg en 7,6 s. Solo un sanitario autorizado puede aflojarlo.</p></div><span class="who herido">Herido</span></article>
+        <article class="paso rv"><span class="t">14 · ≈ 10 min</span><div><h3>Vuelve</h3><p>Aterriza con batería de sobra y entrega su caja negra firmada.</p></div><span class="who">MedJay</span></article>
+      </div>
+    </section>
+  </div>
+
+  <section class="sec reglas" aria-labelledby="h-reglas">
+    <div class="wrap">
+      <h2 id="h-reglas" class="rv">El orden no se salta</h2>
+      <p class="lead rv" style="margin-top:20px">QNX no pasa a la siguiente puerta sin cerrar la anterior.</p>
+      <ol>
+        <li class="rv"><b>Firma</b><span>Sin un aviso firmado y nuevo no hay misión.</span></li>
+        <li class="rv" style="--i:1"><b>Batería</b><span>Ida, vuelta y un 20 % de reserva.</span></li>
+        <li class="rv" style="--i:2"><b>Veto</b><span>30 s para que el mando lo pare.</span></li>
+        <li class="rv" style="--i:3"><b>Baliza</b><span>Solo baja el cofre a quien responde al reto.</span></li>
+        <li class="rv" style="--i:4"><b>Médico</b><span>Confirma el kit, o 90 s de espera.</span></li>
+      </ol>
+      <div class="grid-lines no">
+        <div class="rv"><h4>Nunca aterriza junto al herido</h4><p>Un dron en el suelo delata la posición. El cofre baja por cable.</p></div>
+        <div class="rv" style="--i:1"><h4>Sin enlace, sigue</h4><p>La misión va cargada a bordo. La radio informa, no manda.</p></div>
+        <div class="rv" style="--i:2"><h4>Si un proceso cae, vuelve</h4><p>HAM lo reinicia. El torniquete no depende de ningún otro.</p></div>
+      </div>
+      <div class="btns" style="margin-top:48px"><a class="btn line" href="simulacion.html">Ver una misión simulada <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></a></div>
     </div>
   </section>
-
-  <div class="mapa">
-    <div class="col" id="m1">
-      <div class="mundo"><span class="n">MUNDO 1</span><h2>Aviso <span class="e">📡</span></h2></div>
-      <div class="nivel vida"><div class="arriba"><span class="num">01</span><span class="ico">⌚</span><span class="quien">HERIDO</span></div><h3>Monitor</h3><p>Pulso, oxígeno, tensión, temperatura y movimiento. <b>Combina señales</b>: con frío o shock no se fía solo del oxígeno.</p><div class="abajo"><span class="t">continuo</span><span class="barra"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel vida"><div class="arriba"><span class="num">02</span><span class="ico">📳</span><span class="quien">HERIDO</span></div><h3>Vibra 15 s</h3><p>Antes de avisar, vibra. <b>Si es falsa alarma, la cancela</b> y no sale nada.</p><span class="salto">⏭️ ¿La cancela? Fin, nadie se entera</span><div class="abajo"><span class="t">15 s</span><span class="barra"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel vida"><div class="arriba"><span class="num">03</span><span class="ico">🔐</span><span class="quien">HERIDO</span></div><h3>Aviso cifrado</h3><p><b>Una sola ráfaga LoRa de 20 bytes</b> con la posición cifrada. Si el enemigo la graba, no sabe dónde está.</p><div class="abajo"><span class="t">57 ms</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-    </div>
-
-    <div class="col" id="m2">
-      <div class="mundo"><span class="n">MUNDO 2</span><h2>Despegue <span class="e">🛡️</span></h2></div>
-      <div class="nivel base"><span class="aviso">🔒 SIN FIRMA NO HAY MISIÓN</span><div class="arriba"><span class="num">04</span><span class="ico">🧾</span><span class="quien">QNX</span></div><h3>Verifica</h3><p>Firma, <b>repeticiones</b> y monitores revocados (por si lo han capturado y lo usan de cebo).</p><div class="abajo"><span class="t">al instante</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel base"><div class="arriba"><span class="num">05</span><span class="ico">🔋</span><span class="quien">QNX</span></div><h3>¿Cabe?</h3><p>Calcula la ida y la vuelta con <b>un 20 % de reserva</b>.</p><span class="salto">⏭️ ¿No cabe? Avisa a la evacuación por tierra</span><div class="abajo"><span class="t">al instante</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel base"><div class="arriba"><span class="num">06</span><span class="ico">⏱️</span><span class="quien">MANDO</span></div><h3>Veto</h3><p>El puesto de mando tiene <b>30 s para pararlo</b>. Si nadie lo veta, despega.</p><div class="abajo"><span class="t">30 s</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-    </div>
-
-    <div class="col" id="m3">
-      <div class="mundo"><span class="n">MUNDO 3</span><h2>Vuelo <span class="e">🎯</span></h2></div>
-      <div class="nivel dron"><div class="arriba"><span class="num">07</span><span class="ico">🛫</span><span class="quien">MEDJAY</span></div><h3>Despega</h3><p>Abre las lamas y sube con <b>4 ventiladores</b>. QNX no deja girar uno con sus lamas cerradas.</p><div class="abajo"><span class="t">~1 min</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel dron"><div class="arriba"><span class="num">08</span><span class="ico">🛩️</span><span class="quien">MEDJAY</span></div><h3>Crucero</h3><p>Cierra las lamas y vuela a <b>120 km/h</b>. ¿GPS falso? Pasa a la cámara. ¿Radio inhibida? Sigue con la misión cargada.</p><div class="abajo"><span class="t">~10 min a 20 km</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel dron"><span class="aviso opc">🕊️ SIN BALIZA: MODO HUMANITARIO</span><div class="arriba"><span class="num">09</span><span class="ico">🎯</span><span class="quien">MEDJAY</span></div><h3>Encuentra</h3><p>Térmica <b>solo en los últimos metros</b> y baliza UWB con un reto que no se repite.</p><div class="abajo"><span class="t">~1 min</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-    </div>
-
-    <div class="col" id="m4">
-      <div class="mundo"><span class="n">MUNDO 4</span><h2>Entrega <span class="e">📦</span></h2></div>
-      <div class="nivel ia"><div class="arriba"><span class="num">10</span><span class="ico">🧠</span><span class="quien">IA</span></div><h3>Pregunta</h3><p>Por el altavoz: <b>«¿Dónde está la herida?»</b>. Con eso propone el kit del cofre.</p><div class="abajo"><span class="t">~20 s</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel base"><div class="arriba"><span class="num">11</span><span class="ico">🩺</span><span class="quien">MÉDICO</span></div><h3>Confirma</h3><p>El médico de la base <b>lo confirma por radio</b>.</p><span class="salto">⏭️ ¿Nadie contesta en 90 s? Actúa solo</span><div class="abajo"><span class="t">≤ 90 s</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel dron"><div class="arriba"><span class="num">12</span><span class="ico">📦</span><span class="quien">MEDJAY</span></div><h3>Baja el cofre</h3><p>Con un cable de 20 m, <b>sin aterrizar</b>. Si el cable se engancha, lo corta.</p><div class="abajo"><span class="t">~40 s</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div></div>
-    </div>
-
-    <div class="col" id="m5">
-      <div class="mundo"><span class="n">MUNDO 5</span><h2>Boss final <span class="e">👾</span></h2></div>
-      <div class="nivel boss"><span class="aviso opc">👾 BOSS FINAL</span><div class="arriba"><span class="num">13</span><span class="ico">🩹</span><span class="quien">HERIDO</span></div><h3>Torniquete</h3><p>El compañero lo pone y se infla solo a <b>229 mmHg en 7,6 s</b>. Solo un sanitario autorizado puede aflojarlo.</p><div class="abajo"><span class="t">hasta la evacuación</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div></div>
-      <div class="nivel gg"><span class="aviso ok">🎉 GG</span><div class="arriba"><span class="num">14</span><span class="ico">🎉</span><span class="quien">MEDJAY</span></div><h3>Vuelve</h3><p>Aterriza con <b>batería de sobra</b> y deja su caja negra firmada.</p><div class="abajo"><span class="t">~10 min</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div></div>
-    </div>
-  </div>
-
-  <div class="reglas">
-    <h3><span class="e">⚠️</span> Reglas que no se rompen</h3>
-    <div class="orden"><span>🔐 Firma</span><em>➡️</em><span>🔋 Batería</span><em>➡️</em><span>⏱️ Veto</span><em>➡️</em><span>🎯 Baliza</span><em>➡️</em><span>🩺 Médico</span></div>
-    <div class="tip"><span class="e">🚫</span><span>Nunca aterriza <b>junto al herido</b></span></div>
-    <div class="tip"><span class="e">📴</span><span>Sin enlace, <b>la misión sigue</b> cargada</span></div>
-    <div class="tip"><span class="e">♻️</span><span>Si un proceso cae, <b>HAM lo levanta</b></span></div>
-  </div>
 </main>
-
-<footer class="mj-pie"><div class="envoltura">
-  <img src="assets/logos/medjay-logo.svg" alt="MedJay 2.0" width="400" height="100">
-  <span>Proyecto para el QNX Global Hackathon 2026 · Es un concepto, no un producto sanitario certificado.</span>
-</div></footer>
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <img src="assets/logos/medjay-logo.svg" alt="MedJay" width="196" height="70">
+      <p>Dron autónomo de reabastecimiento médico para heridos en combate. Proyecto del QNX Global Hackathon 2026, categoría Robotics &amp; Medical.</p>
+    </div>
+    <ul>
+      <li><a href="mision.html">Misión</a></li>
+      <li><a href="diseno.html">Sistema</a></li>
+      <li><a href="simulacion.html">Simulación</a></li>
+      <li><a href="plan.html">Hoja de ruta</a></li>
+      <li><a href="marca.html">Marca y prensa</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://github.com/javimilan/medjay">Código en GitHub</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/docs/CODELAB.md">Codelab</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/docs/ARCHITECTURE.md">Arquitectura</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/ETHICAL-USE.md">Uso ético</a></li>
+    </ul>
+    <div class="legal"><span>Apache 2.0</span><span>Concepto de investigación. No es un producto sanitario certificado.</span></div>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
 </body>
 </html>

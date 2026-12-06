@@ -1,0 +1,57 @@
+name: Bug report
+description: Something does not build, a test fails, or a scenario behaves wrongly.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. For security problems, do not use this form: follow SECURITY.md instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Flight software on the PC (GCC)
+        - Flight software on QNX (qcc, QEMU)
+        - Ground station (estacion/)
+        - Website (web/)
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands, scenario name and options (for example `medjay -x 20 matar-ia`).
+      placeholder: |
+        1. cd software
+        2. make sim
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Relevant console output or black box lines. It will be formatted as code.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: Output of `git rev-parse --short HEAD`.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, compiler and version (`gcc --version` or `qcc -V`), QNX SDP version, QEMU version and whether it uses KVM or WHPX.
+    validations:
+      required: true

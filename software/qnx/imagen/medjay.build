@@ -1,0 +1,105 @@
+###############################################################################
+# medjay.build: imagen de arranque de QNX 8.0 (x86_64) con todo MedJay dentro.
+#
+#   make QNX=1 imagen     ->  bin/qnx/x86_64/medjay.ifs
+#   make QNX=1 qemu       ->  arranca la imagen en QEMU, con la consola en el terminal
+#
+# Todo va en la imagen (sin disco): QNX, la consola, ksh, HAM y los programas
+# del dron en /proc/boot. Se ejecuta desde software/, así que las rutas de
+# nuestros programas son relativas a esa carpeta.
+###############################################################################
+
+[image=20m]
+[virtual=x86_64,multiboot] boot = {
+    startup-x86 -D8250..115200 -zz
+    PATH=/proc/boot
+    LD_LIBRARY_PATH=/proc/boot
+    [+keeplinked uid=0 gid=0 perms=0700] LDQNX=/proc/boot/ldqnx-64.so.2 procnto-smp-instr
+}
+
+[+script] startup-script = {
+    procmgr_symlink /proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
+    procmgr_symlink /proc/boot/ksh /bin/sh
+    display_msg "MedJay 2.0 sobre QNX 8.0: arrancando"
+    slogger2 &
+    waitfor /dev/slog2
+    devc-ser8250 -e -b115200 0x3f8,4 0x2f8,3 &
+    waitfor /dev/ser1
+    reopen /dev/ser1
+    pipe &
+    waitfor /dev/pipe
+    ham &
+    waitfor /proc/ham
+    TERM=qansi
+    HOME=/
+    PATH=/proc/boot
+    display_msg "Listo. Prueba: medjay -h"
+    [+session] ksh -l &
+}
+
+[uid=0 gid=0 perms=0555]
+
+# ---- librerías ----
+libc.so.6
+[type=link] libc.so=libc.so.6
+ldqnx-64.so.2=${QNX_TARGET}/x86_64/usr/lib/ldqnx-64.so.2
+libgcc_s.so.1
+libm.so.3
+libham.so.2
+libslog2.so.1
+libsecpol.so.1
+libjson.so.1
+libslog2shim.so.1
+libslog2parse.so.1
+libregex.so.1
+libfsnotify.so.1
+libz.so.2
+
+# ---- servicios y consola ----
+devc-ser8250
+slogger2
+pipe
+ham
+hamctrl
+ksh
+[type=link] sh=ksh
+pidin
+slay
+kill
+slog2info
+on
+[type=link] waitfor=on
+toybox=${QNX_TARGET}/x86_64/usr/bin/toybox
+[type=link] cat=toybox
+[type=link] ls=toybox
+[type=link] echo=toybox
+[type=link] sleep=toybox
+[type=link] grep=toybox
+[type=link] rm=toybox
+[type=link] cp=toybox
+[type=link] chmod=toybox
+[type=link] date=toybox
+[type=link] uname=toybox
+[type=link] head=toybox
+[type=link] tail=toybox
+[type=link] wc=toybox
+[type=link] ps=toybox
+
+# ---- MedJay ----
+[perms=0755] medjay=bin/qnx/x86_64/medjay
+[perms=0755] manguito=bin/qnx/x86_64/manguito
+[perms=0755] pixhawk=bin/qnx/x86_64/pixhawk
+[perms=0755] registro=bin/qnx/x86_64/registro
+[perms=0755] torniquete=bin/qnx/x86_64/torniquete
+[perms=0755] vuelo=bin/qnx/x86_64/vuelo
+[perms=0755] radio=bin/qnx/x86_64/radio
+[perms=0755] ia=bin/qnx/x86_64/ia
+[perms=0755] navegacion=bin/qnx/x86_64/navegacion
+[perms=0755] buscador=bin/qnx/x86_64/buscador
+[perms=0755] cofre=bin/qnx/x86_64/cofre
+[perms=0755] aviso=bin/qnx/x86_64/aviso
+[perms=0755] mision=bin/qnx/x86_64/mision
+[perms=0755] estacion=bin/qnx/x86_64/estacion
+[perms=0755] monitor=bin/qnx/x86_64/monitor
+[perms=0755] escena=bin/qnx/x86_64/escena
+[perms=0755] carga=bin/qnx/x86_64/carga

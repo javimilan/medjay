@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  software:
+    name: Flight software (GCC, Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compiler
+        run: gcc --version
+
+      - name: Build
+        run: make all
+
+      - name: Unit tests (58)
+        run: make test
+
+      - name: Mission scenarios (24)
+        run: make sim
+
+      - name: Show one mission
+        run: cd software && ./bin/sim_mision matar-ia
+
+      - name: Upload black boxes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: black-boxes
+          path: software/out/*.log
+          if-no-files-found: ignore
+
+  hygiene:
+    name: No binaries or personal paths
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No build outputs or QNX images are tracked
+        run: |
+          bad="$(git ls-files | grep -E '\.(ifs|o|obj|exe|sym)$|(^|/)(bin|obj)/' || true)"
+          if [ -n "$bad" ]; then echo "Tracked binaries:"; echo "$bad"; exit 1; fi
+
+      - name: No personal absolute paths in code and docs
+        run: |
+          if git grep -nIE 'C:[\\/]+Users[\\/]|/c/Users/|/home/[a-z]+/' -- ':!tools/sync-from-private.sh' ':!.github/workflows/ci.yml'; then
+            echo "Replace personal paths with relative ones."; exit 1
+          fi
+
+  web:
+    name: Website links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check local links in web/
+        run: node tools/check-links.mjs web

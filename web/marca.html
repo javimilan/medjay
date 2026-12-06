@@ -3,150 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Marca · MedJay 2.0</title>
-<meta name="description" content="Guía de marca de MedJay 2.0: logotipo, colores con su papel, tipos, voz y componentes.">
+<title>Marca y prensa · MedJay</title>
+<meta name="description" content="Logotipos, colores, tipografía, renders y normas de uso de la marca MedJay.">
+<meta name="theme-color" content="#0b0c0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Marca y prensa · MedJay">
+<meta property="og:description" content="Logotipos, colores, tipografía, renders y normas de uso de la marca MedJay.">
+<meta property="og:image" content="https://medjay-dron.pages.dev/assets/img/og/frente.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=DotGothic16&display=swap">
+<link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jetbrainsmono-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/medjay.css">
 <style>
-.logos { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-.logo { border-radius: var(--r-l); border: 2px solid rgba(255,255,255,.07); overflow: hidden; display: flex; flex-direction: column; background: var(--grafito); }
-.logo .lienzo { height: 170px; display: grid; place-items: center; padding: 24px; }
-.logo .lienzo img { max-height: 90px; width: auto; }
-.logo .pie { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; font-weight: 700; font-size: 14.5px; }
-.logo .pie a { font-family: var(--f-dato); font-weight: 400; font-size: 13px; }
-.hero-logo { display: grid; place-items: center; padding: 56px 24px; border-radius: var(--r-xl); background: radial-gradient(600px 300px at 50% 60%, rgba(255,181,71,.14), transparent 70%), var(--grafito); border: 2px solid rgba(255,255,255,.07); }
-.hero-logo img { width: min(640px, 100%); height: auto; }
-.colores { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
-.color { border-radius: var(--r-l); overflow: hidden; border: 2px solid rgba(255,255,255,.07); background: var(--grafito); }
-.color .m { height: 110px; display: flex; align-items: flex-end; padding: 10px 14px; font-family: var(--f-dato); font-size: 15px; }
-.color .d { padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 2px; }
-.color .d b { font-size: 17px; } .color .d span { color: var(--tenue); font-size: 14px; font-weight: 600; }
-.color.rol .m { box-shadow: inset 0 -40px 60px -30px rgba(0,0,0,.35); }
-.tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.tipo { background: linear-gradient(180deg, var(--grafito-2), var(--grafito)); border-radius: var(--r-l); padding: 20px; display: flex; flex-direction: column; gap: 10px; border: 2px solid rgba(255,255,255,.07); }
-.tipo .muestra { font-size: 44px; line-height: 1.05; }
-.tipo .uso { color: var(--tenue); font-weight: 600; font-size: 14.5px; }
-.voz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.caja { background: linear-gradient(180deg, var(--grafito-2), var(--grafito)); border-radius: var(--r-l); padding: 18px 20px; border: 2px solid rgba(255,255,255,.07); border-left: 6px solid var(--col, var(--ambar)); display: flex; flex-direction: column; gap: 10px; }
-.caja ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
-.caja.si { --col: var(--verde); } .caja.no { --col: var(--rojo); }
-.frase { font-family: var(--f-display); font-stretch: 125%; font-style: italic; font-weight: 900; text-transform: uppercase; font-size: clamp(30px, 4.6vw, 60px); line-height: 1; }
-@media (max-width: 900px) { .tipos, .voz { grid-template-columns: minmax(0, 1fr); } }
+.logos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 48px; }
+.logos figure { margin: 0; display: flex; flex-direction: column; }
+.logos .l { height: 200px; display: grid; place-items: center; padding: 36px; }
+.logos .l img { max-height: 64px; width: auto; }
+.logos figcaption { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-top: 1px solid var(--line); font: 500 11.5px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+.logos figcaption a { color: var(--text); text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
+.logos figcaption svg { width: 14px; height: 14px; }
+.sw { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1.6fr; margin-top: 48px; }
+.sw > div { min-height: 260px; padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+.sw b { font-weight: 700; font-stretch: 80%; text-transform: uppercase; font-size: 20px; }
+.sw code { background: none; padding: 0; font-size: 13px; }
+.sw p { font-size: 14px; opacity: .8; }
+.tipos { display: grid; grid-template-columns: 1.4fr 1fr; margin-top: 48px; }
+.tipos > div { padding: 32px; display: grid; gap: 18px; align-content: start; }
+.tipos .m1 { font-weight: 800; font-stretch: 72%; text-transform: uppercase; font-size: clamp(56px, 7vw, 120px); line-height: .9; }
+.tipos .m2 { font: 500 clamp(32px, 3.4vw, 52px)/1.1 var(--f-mono); letter-spacing: -.02em; }
+.reglas-m { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 48px; }
+.reglas-m > div { padding: 28px; }
+.reglas-m h4 { margin-bottom: 14px; }
+.reglas-m ul { margin: 0; padding-left: 18px; color: var(--muted); display: grid; gap: 8px; }
+.reglas-m .no h4 { color: var(--red-2); }
+.gal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 48px; background: var(--line); border: 1px solid var(--line); }
+.gal a { position: relative; display: block; background: var(--bg); }
+.gal a:first-child { grid-column: span 2; grid-row: span 2; }
+.gal img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 9; transition: opacity .3s var(--ease); }
+.gal a:hover img { opacity: .8; }
+@media (max-width: 900px) { .logos, .tipos, .reglas-m { grid-template-columns: 1fr; } .sw { grid-template-columns: 1fr 1fr; } .gal { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
-<header class="mj-nav"><div class="envoltura">
-  <a class="marca" href="index.html"><img src="assets/logos/medjay-logo.svg" alt="MedJay 2.0" width="400" height="100"></a>
-  <ul>
-    <li><a class="l" href="index.html">Inicio</a></li>
-    <li><a class="l" href="mision.html">Misión</a></li>
-    <li><a class="l" href="diseno.html">El dron</a></li>
-    <li><a class="l" href="simulacion.html">Simulación</a></li>
-    <li><a class="l" href="plan.html">Plan</a></li>
-    <li><a class="l" href="marca.html" aria-current="page">Marca</a></li>
-    <li><a class="l" href="https://github.com/javimilan/medjay">GitHub</a></li>
-  </ul>
-</div></header>
+<header class="nav always">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="MedJay, inicio"><img src="assets/logos/medjay-logo.svg" alt="MedJay" width="196" height="70"></a>
+    <button class="menu-btn" type="button" aria-expanded="false">Menú</button>
+    <ul>
+      <li><a href="mision.html">Misión</a></li>
+      <li><a href="diseno.html">Sistema</a></li>
+      <li><a href="simulacion.html">Simulación</a></li>
+      <li><a href="plan.html">Hoja de ruta</a></li>
+      <li><a href="marca.html" aria-current="page">Marca</a></li>
+    </ul>
+    <a class="btn line sm gh" href="https://github.com/javimilan/medjay"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>GitHub</a>
+  </div>
+</header>
+<main>
+  <header class="page-head"><div class="wrap">
+    <p class="label red">Marca y prensa</p>
+    <h1 style="margin-top:22px">Un ala que late</h1>
+    <p class="lead">El símbolo es la planta del ala de MedJay vista desde arriba, atravesada por un pulso. Dentro del ala el pulso se recorta; fuera, es rojo.</p>
+  </div></header>
 
-<main class="envoltura">
-  <section aria-labelledby="h-marca">
-    <div class="cab-seccion">
-      <div class="rec"><b>●</b> REC &nbsp;·&nbsp; guía de marca &nbsp;·&nbsp; <i>v1 · diciembre de 2026</i></div>
-      <h1 id="h-marca">La marca <span class="grad">MedJay</span> <span class="e">🎨</span></h1>
-      <p class="lede"><b>Noche con neones, como una partida.</b> Cada color es un papel, cada pantalla se lee de un vistazo y nadie tiene que leer párrafos para saber qué pasa.</p>
+  <section class="sec" style="border-top:0" aria-labelledby="h-logos"><div class="wrap">
+    <h2 id="h-logos" class="rv">Logotipos</h2>
+    <p class="lead rv" style="margin-top:20px">SVG con el texto en trazos: no necesitan la fuente instalada. Deja alrededor el alto de la «M» como margen.</p>
+    <div class="grid-lines logos">
+      <figure><div class="l" style="background:#0b0c0b"><img src="assets/logos/medjay-logo.svg" alt="Logotipo"></div><figcaption><span>Logotipo</span><a href="assets/logos/medjay-logo.svg" download><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>SVG</a></figcaption></figure>
+      <figure><div class="l" style="background:#0b0c0b"><img src="assets/logos/medjay-firma.svg" alt="Logotipo con descriptor"></div><figcaption><span>Logotipo con descriptor</span><a href="assets/logos/medjay-firma.svg" download><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>SVG</a></figcaption></figure>
+      <figure><div class="l" style="background:#e8e6e1"><img src="assets/logos/medjay-logo-negro.svg" alt="Logotipo sobre claro"></div><figcaption><span>Logotipo sobre claro</span><a href="assets/logos/medjay-logo-negro.svg" download><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>SVG</a></figcaption></figure>
+      <figure><div class="l" style="background:#0b0c0b"><img src="assets/logos/medjay-simbolo.svg" alt="Símbolo"></div><figcaption><span>Símbolo</span><a href="assets/logos/medjay-simbolo.svg" download><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>SVG</a></figcaption></figure>
+      <figure><div class="l" style="background:#0b0c0b"><img src="assets/logos/medjay-simbolo-rojo.svg" alt="Símbolo en rojo"></div><figcaption><span>Símbolo en rojo</span><a href="assets/logos/medjay-simbolo-rojo.svg" download><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>SVG</a></figcaption></figure>
+      <figure><div class="l" style="background:#e8e6e1"><img src="assets/logos/medjay-simbolo-negro.svg" alt="Símbolo sobre claro"></div><figcaption><span>Símbolo sobre claro</span><a href="assets/logos/medjay-simbolo-negro.svg" download><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>SVG</a></figcaption></figure>
     </div>
-    <div class="hero-logo"><img src="assets/logos/medjay-logo-neon.svg" alt="Logotipo de MedJay 2.0" width="640" height="160"></div>
-  </section>
+  </div></section>
 
-  <section aria-labelledby="h-simbolo">
-    <div class="cab-seccion"><div class="rec">● 01 · Símbolo</div><h2 id="h-simbolo">Un ala que late</h2>
-      <p class="tenue">La planta del ala volante de MedJay 2.0, vista desde arriba, con el borde de salida en sierra. La cruza un pulso: dentro del ala es un corte, fuera es verde. <b style="color:var(--tinta)">El dron lleva la vida dentro.</b></p></div>
-    <div class="logos">
-      <div class="logo"><div class="lienzo" style="background:#08090b"><img src="assets/logos/medjay-logo.svg" alt="Logotipo"></div><div class="pie"><span>Logotipo</span><a href="assets/logos/medjay-logo.svg" download>SVG ⬇</a></div></div>
-      <div class="logo"><div class="lienzo" style="background:#08090b"><img src="assets/logos/medjay-logo-neon.svg" alt="Logotipo neón"></div><div class="pie"><span>Logotipo neón</span><a href="assets/logos/medjay-logo-neon.svg" download>SVG ⬇</a></div></div>
-      <div class="logo"><div class="lienzo" style="background:#edebe3"><img src="assets/logos/medjay-logo-noche.svg" alt="Logotipo sobre claro"></div><div class="pie"><span>Logotipo sobre claro</span><a href="assets/logos/medjay-logo-noche.svg" download>SVG ⬇</a></div></div>
-      <div class="logo"><div class="lienzo" style="background:#08090b"><img src="assets/logos/medjay-simbolo.svg" alt="Símbolo"></div><div class="pie"><span>Símbolo</span><a href="assets/logos/medjay-simbolo.svg" download>SVG ⬇</a></div></div>
-      <div class="logo"><div class="lienzo" style="background:#08090b"><img src="assets/logos/medjay-simbolo-neon.svg" alt="Símbolo neón"></div><div class="pie"><span>Símbolo neón</span><a href="assets/logos/medjay-simbolo-neon.svg" download>SVG ⬇</a></div></div>
-      <div class="logo"><div class="lienzo" style="background:#16181c"><img src="assets/logos/medjay-simbolo-tinta.svg" alt="Símbolo a una tinta"></div><div class="pie"><span>Símbolo a una tinta</span><a href="assets/logos/medjay-simbolo-tinta.svg" download>SVG ⬇</a></div></div>
-      <div class="logo"><div class="lienzo" style="background:#ffb547"><img src="assets/logos/medjay-simbolo-noche.svg" alt="Símbolo sobre claro"></div><div class="pie"><span>Símbolo sobre claro</span><a href="assets/logos/medjay-simbolo-noche.svg" download>SVG ⬇</a></div></div>
+  <section class="sec" aria-labelledby="h-color"><div class="wrap">
+    <h2 id="h-color" class="rv">Color</h2>
+    <p class="lead rv" style="margin-top:20px">Cuatro neutros y un rojo. Si todo es rojo, nada lo es: el rojo se gana su sitio.</p>
+    <div class="grid-lines sw">
+      <div style="background:#0B0C0B;color:#e8e6e1"><b>Noche</b><code>#0B0C0B</code><p>Fondo. Una pantalla apagada, nunca negro puro.</p></div>
+      <div style="background:#151715;color:#e8e6e1"><b>Panel</b><code>#151715</code><p>Superficies y bloques de datos.</p></div>
+      <div style="background:#E8E6E1;color:#0b0c0b"><b>Hueso</b><code>#E8E6E1</code><p>Texto y símbolo.</p></div>
+      <div style="background:#9A9B95;color:#0b0c0b"><b>Gris</b><code>#9A9B95</code><p>Texto secundario y rótulos.</p></div>
+      <div style="background:#E5261C;color:#e8e6e1"><b>Rojo aviso</b><code>#E5261C</code><p>El único acento. El herido, las alarmas y la acción principal.</p></div>
     </div>
-    <div class="reglas">
-      <h3><span class="e">📐</span> Cómo se usa</h3>
-      <div class="tip"><span class="e">↔️</span><span>Aire alrededor: <b>la altura de la «M»</b></span></div>
-      <div class="tip"><span class="e">🔍</span><span>Tamaño mínimo: <b>24 px</b> el símbolo, <b>120 px</b> el logotipo</span></div>
-      <div class="tip"><span class="e">🌑</span><span>Siempre sobre <b>noche o grafito</b>; sobre claro, la versión oscura</span></div>
-    </div>
-  </section>
+  </div></section>
 
-  <section aria-labelledby="h-color">
-    <div class="cab-seccion"><div class="rec">● 02 · Color</div><h2 id="h-color">Cada color es alguien</h2>
-      <p class="tenue">En cualquier diagrama, tarjeta o diapositiva, el color dice <b style="color:var(--tinta)">quién hace cada cosa</b>. Si algo no es de nadie, va en tinta.</p></div>
-    <div class="colores">
-      <div class="color rol"><div class="m" style="background:#ffb547;color:#08090b">#ffb547</div><div class="d"><b><span class="e">🟧</span> Ámbar</b><span>MedJay, el dron. Botones y lo activo</span></div></div>
-      <div class="color rol"><div class="m" style="background:#39dcff;color:#08090b">#39dcff</div><div class="d"><b><span class="e">🟦</span> Cian</b><span>La base, el mando y QNX</span></div></div>
-      <div class="color rol"><div class="m" style="background:#3dff9a;color:#08090b">#3dff9a</div><div class="d"><b><span class="e">🟩</span> Verde</b><span>El herido, la vida, lo que sale bien</span></div></div>
-      <div class="color rol"><div class="m" style="background:#ff4fd8;color:#08090b">#ff4fd8</div><div class="d"><b><span class="e">🟪</span> Magenta</b><span>La IA. Lo opcional y el boss final</span></div></div>
-      <div class="color rol"><div class="m" style="background:#ff3b2f;color:#08090b">#ff3b2f</div><div class="d"><b><span class="e">🔴</span> Rojo</b><span>Solo alarmas y el punto de ● REC</span></div></div>
+  <section class="sec" aria-labelledby="h-tipo"><div class="wrap">
+    <h2 id="h-tipo" class="rv">Tipografía</h2>
+    <div class="grid-lines tipos">
+      <div><span class="label">Archivo · condensada 72 % · 800</span><span class="m1">Ningún herido espera solo</span><p class="muted">Titulares en mayúsculas, interlineado justo. El texto corrido va en Archivo normal.</p></div>
+      <div><span class="label">JetBrains Mono · 500</span><span class="m2">T+13:30<br>229 mmHg<br>120 km/h</span><p class="muted">Cifras, tiempos, rótulos y todo lo que viene de una máquina.</p></div>
     </div>
-    <div class="colores">
-      <div class="color"><div class="m" style="background:#08090b;color:var(--tinta);border-bottom:1px solid rgba(255,255,255,.08)">#08090b</div><div class="d"><b>Noche</b><span>Fondo de todo</span></div></div>
-      <div class="color"><div class="m" style="background:#16181c;color:var(--tinta);border-bottom:1px solid rgba(255,255,255,.08)">#16181c</div><div class="d"><b>Grafito</b><span>Tarjetas y superficies</span></div></div>
-      <div class="color"><div class="m" style="background:#22252b;color:var(--tinta);border-bottom:1px solid rgba(255,255,255,.08)">#22252b</div><div class="d"><b>Grafito 2</b><span>Tarjetas, parte alta</span></div></div>
-      <div class="color"><div class="m" style="background:#edebe3;color:var(--noche);border-bottom:1px solid rgba(255,255,255,.08)">#edebe3</div><div class="d"><b>Tinta</b><span>Texto</span></div></div>
-      <div class="color"><div class="m" style="background:#a9a69c;color:var(--noche);border-bottom:1px solid rgba(255,255,255,.08)">#a9a69c</div><div class="d"><b>Tenue</b><span>Texto secundario</span></div></div>
-    </div>
-    <div class="reglas">
-      <h3><span class="e">🚫</span> Nunca</h3>
-      <div class="tip"><span class="e">➕</span><span><b>Ninguna cruz</b>, ni roja ni de otro color: es un emblema protegido</span></div>
-      <div class="tip"><span class="e">🔴</span><span>El rojo <b>no decora</b>: solo alarma</span></div>
-      <div class="tip"><span class="e">🌈</span><span>El degradado, <b>solo en titulares</b> y en el logo neón</span></div>
-    </div>
-  </section>
+    <p class="muted rv" style="margin-top:20px;font-size:14px">Ambas son libres (SIL Open Font License) y van alojadas en la propia web.</p>
+  </div></section>
 
-  <section aria-labelledby="h-tipos">
-    <div class="cab-seccion"><div class="rec">● 03 · Tipos</div><h2 id="h-tipos">Tres voces, tres letras</h2>
-      <p class="tenue">Las tres son libres (Google Fonts, licencia OFL).</p></div>
-    <div class="tipos">
-      <div class="tipo"><span class="rec">Titulares</span><span class="muestra display">Ningún herido</span><span class="uso"><b style="color:var(--tinta)">Archivo Expanded Black Italic</b>, en mayúsculas. Anchura 125 %, peso 900.</span></div>
-      <div class="tipo"><span class="rec">Texto</span><span class="muestra" style="font-weight:700">Baja el cofre sin aterrizar.</span><span class="uso"><b style="color:var(--tinta)">Archivo</b>, de 500 a 800. Frases cortas; lo clave, en negrita.</span></div>
-      <div class="tipo"><span class="rec">Datos</span><span class="muestra dato" style="color:var(--ambar);text-shadow:0 0 16px var(--ambar)">229 mmHg</span><span class="uso"><b style="color:var(--tinta)">DotGothic16</b>: cifras, tiempos y rótulos «● REC», como una pantalla de radar.</span></div>
+  <section class="sec" aria-labelledby="h-img"><div class="wrap">
+    <h2 id="h-img" class="rv">Imágenes</h2>
+    <p class="lead rv" style="margin-top:20px">Renders del diseño vigente. Pulsa para descargar en 1920 × 1080.</p>
+    <div class="gal">
+      <a href="assets/img/press/frente.jpg" download><img src="assets/img/renders/frente.webp" alt="Render de MedJay: frente" loading="lazy" width="2400" height="1350"></a>
+      <a href="assets/img/press/tresq.jpg" download><img src="assets/img/renders/tresq.webp" alt="Render de MedJay: tresq" loading="lazy" width="2400" height="1350"></a>
+      <a href="assets/img/press/despegue.jpg" download><img src="assets/img/renders/despegue.webp" alt="Render de MedJay: despegue" loading="lazy" width="2400" height="1350"></a>
+      <a href="assets/img/press/cofre.jpg" download><img src="assets/img/renders/cofre.webp" alt="Render de MedJay: cofre" loading="lazy" width="2400" height="1350"></a>
+      <a href="assets/img/press/kit.jpg" download><img src="assets/img/renders/kit.webp" alt="Render de MedJay: kit" loading="lazy" width="2400" height="1350"></a>
+      <a href="assets/img/press/planta.jpg" download><img src="assets/img/renders/planta.webp" alt="Render de MedJay: planta" loading="lazy" width="2400" height="1350"></a>
+      <a href="assets/img/press/despiece.jpg" download><img src="assets/img/renders/despiece.webp" alt="Render de MedJay: despiece" loading="lazy" width="2400" height="1350"></a>
     </div>
-  </section>
+  </div></section>
 
-  <section aria-labelledby="h-voz">
-    <div class="cab-seccion"><div class="rec">● 04 · Voz</div><h2 id="h-voz">Cómo hablamos</h2></div>
-    <p class="frase">Ningún herido <span class="grad">espera solo.</span></p>
-    <p class="tenue">En inglés: <b style="color:var(--tinta)">No casualty waits alone.</b></p>
-    <div class="voz">
-      <div class="caja si"><h3>✅ Sí</h3><ul><li>Frases de una línea, con verbo de acción</li><li>Tutear y hablar claro: «baja el cofre», «no suelta»</li><li>Cifras de verdad, y decir cuándo son estimadas</li><li>Pasos como niveles numerados, con emoji y quién lo hace</li></ul></div>
-      <div class="caja no"><h3>⛔ No</h3><ul><li>Párrafos largos o jerga sin explicar</li><li>Prometer lo que no está probado: es un concepto</li><li>Imágenes de violencia o heridas explícitas</li><li>La cruz roja o cualquier emblema protegido</li></ul></div>
+  <section class="sec" aria-labelledby="h-uso"><div class="wrap">
+    <h2 id="h-uso" class="rv">Uso</h2>
+    <div class="grid-lines reglas-m">
+      <div class="rv"><h4>Sí</h4><ul><li>Fondos oscuros y mucho aire alrededor del logotipo.</li><li>Rojo solo para el herido, las alarmas y la acción principal.</li><li>Cifras reales, y decir cuándo son estimaciones.</li><li>Frases cortas y verbos concretos: baja, vuela, aprieta.</li></ul></div>
+      <div class="rv no" style="--i:1"><h4>Nunca</h4><ul><li>Una cruz roja o cualquier otro emblema protegido por los Convenios de Ginebra.</li><li>Imágenes de heridas o violencia explícita.</li><li>Presentarlo como producto sanitario certificado: es un concepto.</li><li>Deformar, girar o recolorear el símbolo.</li></ul></div>
     </div>
-  </section>
-
-  <section aria-labelledby="h-comp">
-    <div class="cab-seccion"><div class="rec">● 05 · Componentes</div><h2 id="h-comp">Piezas para montar cualquier cosa</h2>
-      <p class="tenue">Todo está en <a href="assets/medjay.css">assets/medjay.css</a>: enlázalo y usa las clases.</p></div>
-    <div class="chips">
-      <span class="chip c-dron"><span class="e">🟧</span><span>.chip.c-dron</span></span>
-      <span class="chip c-base"><span class="e">🟦</span><span>.chip.c-base</span></span>
-      <span class="chip c-vida"><span class="e">🟩</span><span>.chip.c-vida</span></span>
-      <span class="chip c-ia"><span class="e">🟪</span><span>.chip.c-ia</span></span>
-    </div>
-    <div class="rejilla">
-      <div class="nivel dron"><span class="aviso">🔒 AVISO ROJO</span><div class="arriba"><span class="num">01</span><span class="ico">🛫</span><span class="quien">MEDJAY</span></div><h3>.nivel.dron</h3><p>Una línea, <b>lo clave en negrita</b>.</p><div class="abajo"><span class="t">~1 min</span><span class="barra"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel base"><div class="arriba"><span class="num">02</span><span class="ico">🧾</span><span class="quien">QNX</span></div><h3>.nivel.base</h3><p>Decisión con <b>atajo</b>:</p><span class="salto">⏭️ ¿No? Salta al 04</span><div class="abajo"><span class="t">al instante</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div></div>
-      <div class="nivel boss"><span class="aviso opc">👾 BOSS FINAL</span><div class="arriba"><span class="num">03</span><span class="ico">🩹</span><span class="quien">HERIDO</span></div><h3>.nivel.boss</h3><p>El paso <b>más difícil</b>.</p><div class="abajo"><span class="t">—</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div></div>
-      <div class="nivel gg"><span class="aviso ok">🎉 GG</span><div class="arriba"><span class="num">04</span><span class="ico">🎉</span><span class="quien">MEDJAY</span></div><h3>.nivel.gg</h3><p>El cierre, <b>en verde</b>.</p><div class="abajo"><span class="t">fin</span><span class="barra"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div></div>
-    </div>
-    <div class="chips"><a class="btn" href="#h-comp"><span class="e">🎮</span> .btn</a><a class="btn sec" href="#h-comp">.btn.sec</a></div>
-  </section>
+  </div></section>
 </main>
-
-<footer class="mj-pie"><div class="envoltura">
-  <img src="assets/logos/medjay-logo.svg" alt="MedJay 2.0" width="400" height="100">
-  <span>Proyecto para el QNX Global Hackathon 2026 · Es un concepto, no un producto sanitario certificado.</span>
-</div></footer>
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <img src="assets/logos/medjay-logo.svg" alt="MedJay" width="196" height="70">
+      <p>Dron autónomo de reabastecimiento médico para heridos en combate. Proyecto del QNX Global Hackathon 2026, categoría Robotics &amp; Medical.</p>
+    </div>
+    <ul>
+      <li><a href="mision.html">Misión</a></li>
+      <li><a href="diseno.html">Sistema</a></li>
+      <li><a href="simulacion.html">Simulación</a></li>
+      <li><a href="plan.html">Hoja de ruta</a></li>
+      <li><a href="marca.html">Marca y prensa</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://github.com/javimilan/medjay">Código en GitHub</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/docs/CODELAB.md">Codelab</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/docs/ARCHITECTURE.md">Arquitectura</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/ETHICAL-USE.md">Uso ético</a></li>
+    </ul>
+    <div class="legal"><span>Apache 2.0</span><span>Concepto de investigación. No es un producto sanitario certificado.</span></div>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
 </body>
 </html>

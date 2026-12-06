@@ -3,177 +3,189 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Simulación · MedJay 2.0</title>
-<meta name="description" content="Una misión completa de MedJay 2.0 simulada por el software en C: vuelo, batería, constantes del herido y el lazo del torniquete. Y los 24 casos de prueba.">
+<title>Simulación · MedJay</title>
+<meta name="description" content="Una misión completa simulada por el software de MedJay y los 24 casos con los que intentamos romperlo.">
+<meta name="theme-color" content="#0b0c0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Simulación · MedJay">
+<meta property="og:description" content="Una misión completa simulada por el software de MedJay y los 24 casos con los que intentamos romperlo.">
+<meta property="og:image" content="https://medjay-dron.pages.dev/assets/img/og/frente.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=DotGothic16&display=swap">
+<link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jetbrainsmono-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/medjay.css">
 <style>
-.graficas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.grafica { background: linear-gradient(180deg, var(--grafito-2), var(--grafito)); border: 2px solid rgba(255, 255, 255, .07); border-left: 6px solid var(--col, var(--ambar)); border-radius: var(--r-l); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; box-shadow: 0 14px 40px -24px var(--col, var(--ambar)); }
-.grafica h3 { font-size: 19px; }
-.grafica canvas { width: 100%; height: 240px; display: block; }
-.leyenda { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--tenue); font-weight: 600; }
-.leyenda i { display: inline-block; width: 16px; height: 3px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
-ol.crono { list-style: none; margin: 0; padding: 0; border-radius: var(--r-l); border: 2px solid rgba(255, 255, 255, .06); background: var(--grafito); max-height: 520px; overflow: auto; }
-ol.crono li { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 12px; padding: 8px 16px; border-top: 1px solid var(--linea); font-size: 14.5px; }
-ol.crono li:first-child { border-top: 0; }
-ol.crono time { font-family: var(--f-dato); color: var(--ambar); }
-.res { font-weight: 800; white-space: nowrap; }
-.res.ok { color: var(--verde); } .res.no { color: var(--magenta); } .res.para { color: var(--cian); }
-@media (max-width: 900px) { .graficas { grid-template-columns: minmax(0, 1fr); } }
+.graf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 48px; }
+.graf > div { padding: 26px 26px 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.graf canvas { width: 100%; height: 240px; }
+.ley { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 11.5px/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ley i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 8px; }
+.ley i.d { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px) !important; }
+@media (max-width: 900px) { .graf { grid-template-columns: 1fr; } }
+.crono { list-style: none; margin: 40px 0 0; padding: 0; columns: 2; column-gap: 56px; }
+.crono li { break-inside: avoid; display: grid; grid-template-columns: 64px 1fr; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.crono time { font: 500 13px/1.6 var(--f-mono); color: var(--red-2); }
+@media (max-width: 900px) { .crono { columns: 1; } }
+.casos .table table { min-width: 880px; }
+.mas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 56px; }
+@media (max-width: 860px) { .mas { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<header class="mj-nav"><div class="envoltura">
-  <a class="marca" href="index.html"><img src="assets/logos/medjay-logo.svg" alt="MedJay 2.0" width="400" height="100"></a>
-  <ul>
-    <li><a class="l" href="index.html">Inicio</a></li>
-    <li><a class="l" href="mision.html">Misión</a></li>
-    <li><a class="l" href="diseno.html">El dron</a></li>
-    <li><a class="l" href="simulacion.html" aria-current="page">Simulación</a></li>
-    <li><a class="l" href="plan.html">Plan</a></li>
-    <li><a class="l" href="marca.html">Marca</a></li>
-    <li><a class="l" href="https://github.com/javimilan/medjay">GitHub</a></li>
-  </ul>
-</div></header>
-
-<main class="envoltura">
-  <section aria-labelledby="h-sim">
-    <div class="cab-seccion">
-      <div class="rec"><b>●</b> REC &nbsp;·&nbsp; software en C, 17 procesos de QNX &nbsp;·&nbsp; <i>misión simulada</i></div>
-      <h1 id="h-sim">Una misión, <span class="grad">segundo a segundo</span> <span class="e">📈</span></h1>
-      <p class="lede" id="caso">Hemorragia de muslo a 20 km.</p>
+<header class="nav always">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="MedJay, inicio"><img src="assets/logos/medjay-logo.svg" alt="MedJay" width="196" height="70"></a>
+    <button class="menu-btn" type="button" aria-expanded="false">Menú</button>
+    <ul>
+      <li><a href="mision.html">Misión</a></li>
+      <li><a href="diseno.html">Sistema</a></li>
+      <li><a href="simulacion.html" aria-current="page">Simulación</a></li>
+      <li><a href="plan.html">Hoja de ruta</a></li>
+      <li><a href="marca.html">Marca</a></li>
+    </ul>
+    <a class="btn line sm gh" href="https://github.com/javimilan/medjay"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>GitHub</a>
+  </div>
+</header>
+<main>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label red">Software en C · el mismo que corre en QNX</p>
+      <h1 style="margin-top:22px">Una misión, segundo a segundo</h1>
+      <p class="lead" id="caso">Hemorragia de muslo a 20 km.</p>
     </div>
-    <div class="cifras" id="cifras"></div>
+  </header>
+
+  <section class="sec" style="padding-top:0;border-top:0" aria-label="Resultado">
+    <div class="wrap" style="padding-inline:0">
+      <div class="figs" id="cifras" style="border-left:1px solid var(--line)"></div>
+    </div>
   </section>
 
-  <section aria-labelledby="h-graf">
-    <div class="cab-seccion">
-      <h2 id="h-graf">Lo que pasa por dentro</h2>
-      <p class="tenue">Las cuatro gráficas salen del mismo programa que corre en QNX. Aquí se ejecuta en el PC.</p>
+  <section class="sec" aria-labelledby="h-graf">
+    <div class="wrap">
+      <h2 id="h-graf" class="rv">Lo que pasa por dentro</h2>
+      <p class="lead rv" style="margin-top:20px">Cuatro señales de la misma ejecución: vuelo, energía, constantes del herido y el lazo del torniquete a 50 Hz.</p>
+      <div class="grid-lines graf">
+        <div><h4>Distancia y altura</h4><canvas id="c-mision" height="240"></canvas><div class="ley"><span><i style="background:var(--text)"></i>Distancia a la base, km</span><span><i style="background:var(--faint)"></i>Altura, m (derecha)</span></div></div>
+        <div><h4>Batería y potencia</h4><canvas id="c-bateria" height="240"></canvas><div class="ley"><span><i style="background:var(--text)"></i>Energía, Wh</span><span><i class="d" style="color:var(--red)"></i>Reserva del 20 %</span><span><i style="background:var(--faint)"></i>Potencia, kW (derecha)</span></div></div>
+        <div><h4>Constantes del herido</h4><canvas id="c-vitales" height="240"></canvas><div class="ley"><span><i style="background:var(--red)"></i>Pulso, lpm</span><span><i style="background:var(--text)"></i>Tensión sistólica, mmHg</span><span><i style="background:var(--faint)"></i>Saturación, %</span></div></div>
+        <div><h4>Torniquete</h4><canvas id="c-tq" height="240"></canvas><div class="ley"><span><i style="background:var(--text)"></i>Presión, mmHg</span><span><i style="background:rgba(232,230,225,.25)"></i>Objetivo ±10</span><span><i class="d" style="color:var(--red)"></i>Oclusión arterial</span></div></div>
+      </div>
+      <p class="muted" id="nota" style="margin-top:24px;max-width:90ch;font-size:15px"></p>
     </div>
-    <div class="graficas">
-      <div class="grafica dron"><h3>🛩️ Distancia y altura</h3><canvas id="c-mision" height="240"></canvas>
-        <div class="leyenda"><span><i style="background:var(--ambar)"></i>distancia a la base (km)</span><span><i style="background:var(--cian)"></i>altura (m, escala derecha)</span></div></div>
-      <div class="grafica base"><h3>🔋 Batería y potencia</h3><canvas id="c-bateria" height="240"></canvas>
-        <div class="leyenda"><span><i style="background:var(--verde)"></i>energía que queda (Wh)</span><span><i style="background:var(--rojo)"></i>reserva del 20 %</span><span><i style="background:var(--ambar)"></i>potencia (kW, escala derecha)</span></div></div>
-      <div class="grafica vida"><h3>🫀 Constantes del herido</h3><canvas id="c-vitales" height="240"></canvas>
-        <div class="leyenda"><span><i style="background:var(--magenta)"></i>pulso (lpm)</span><span><i style="background:var(--cian)"></i>tensión sistólica (mmHg)</span><span><i style="background:var(--verde)"></i>saturación (%)</span></div></div>
-      <div class="grafica ia"><h3>🩹 Torniquete: lazo a 50 Hz</h3><canvas id="c-tq" height="240"></canvas>
-        <div class="leyenda"><span><i style="background:var(--tinta)"></i>presión (mmHg)</span><span><i style="background:var(--verde)"></i>objetivo ±10</span><span><i style="background:var(--rojo)"></i>oclusión: por debajo sangra</span></div></div>
-    </div>
-    <p class="tenue" id="nota"></p>
   </section>
 
-  <section aria-labelledby="h-crono">
-    <h2 id="h-crono">Cronología</h2>
-    <ol class="crono" id="crono"></ol>
+  <section class="sec" aria-labelledby="h-crono">
+    <div class="wrap">
+      <h2 id="h-crono" class="rv">Cronología</h2>
+      <ol class="crono" id="crono"></ol>
+    </div>
   </section>
 
-  <section aria-labelledby="h-casos">
-    <div class="cab-seccion">
-      <div class="rec"><b>●</b> 24 casos &nbsp;·&nbsp; 58 pruebas automáticas en verde</div>
-      <h2 id="h-casos">Todo lo que intentamos romper</h2>
-      <p class="tenue">Cada caso es una misión entera. Los que acaban sin entregar lo hacen a propósito: es lo que tiene que pasar.</p>
-    </div>
-    <div class="tabla"><table>
-      <thead><tr><th>Caso</th><th>Resultado</th><th class="num">Cofre en el suelo</th><th class="num">Batería al volver</th><th>Qué se prueba</th></tr></thead>
-      <tbody>
-        <tr><td>Hemorragia a 20 km</td><td class="res ok">entregado</td><td class="num">13,5 min</td><td class="num">1.094 Wh · 58 %</td><td>Misión base, kit M1 M2 M3 M4 C7 H8, con fallos en el torniquete</td></tr>
-        <tr><td>Hemorragia a 40 km</td><td class="res ok">entregado</td><td class="num">23,5 min</td><td class="num">657 Wh · 35 %</td><td>Más lejos</td></tr>
-        <tr><td>Hemorragia a 50 km</td><td class="res ok">entregado</td><td class="num">28,5 min</td><td class="num">438 Wh · 23 %</td><td>Casi en el límite</td></tr>
-        <tr><td>Hemorragia a 55 km</td><td class="res para">rechazada</td><td class="num">—</td><td class="num">—</td><td>No cabe con la reserva: avisa a la evacuación por tierra</td></tr>
-        <tr><td>Viento de 10 m/s</td><td class="res ok">entregado</td><td class="num">32,1 min</td><td class="num">570 Wh · 30 %</td><td>Viento en contra</td></tr>
-        <tr><td>Neumotórax</td><td class="res ok">entregado</td><td class="num">11,0 min</td><td class="num">1.203 Wh · 64 %</td><td>La IA propone A5 R6 H8</td></tr>
-        <tr><td>Shock</td><td class="res ok">entregado</td><td class="num">18,5 min</td><td class="num">875 Wh · 46 %</td><td>Kit M3 M4 R6 C7 H8</td></tr>
-        <tr><td>Herida en el torso</td><td class="res ok">entregado</td><td class="num">13,5 min</td><td class="num">1.094 Wh</td><td>Sin torniquete: M4 C7 H8</td></tr>
-        <tr><td>Falsa alarma</td><td class="res para">sin aviso</td><td class="num">—</td><td class="num">—</td><td>El monitor no avisa por un susto</td></tr>
-        <tr><td>Cancelada</td><td class="res para">sin aviso</td><td class="num">—</td><td class="num">—</td><td>El soldado la cancela mientras vibra</td></tr>
-        <tr><td>Aviso falsificado</td><td class="res para">sin aviso</td><td class="num">—</td><td class="num">—</td><td>Firma mala: se descarta</td></tr>
-        <tr><td>Aviso repetido</td><td class="res ok">entregado</td><td class="num">8,4 min</td><td class="num">1.313 Wh · 70 %</td><td>La copia grabada por el enemigo se rechaza</td></tr>
-        <tr><td>Veto</td><td class="res para">vetada</td><td class="num">—</td><td class="num">—</td><td>El mando la para en los 30 s</td></tr>
-        <tr><td>Cebo</td><td class="res no">abortada</td><td class="num">—</td><td class="num">1.607 Wh · 85 %</td><td>Monitor capturado y revocado: no cae en la trampa</td></tr>
-        <tr><td>GPS falso</td><td class="res ok">entregado</td><td class="num">16,0 min</td><td class="num">985 Wh · 52 %</td><td>Lo detecta y sigue con la cámara</td></tr>
-        <tr><td>Noche sin GPS</td><td class="res no">abortada</td><td class="num">—</td><td class="num">1.328 Wh · 70 %</td><td>Sin forma segura de navegar: vuelve</td></tr>
-        <tr><td>Radio inhibida</td><td class="res ok">entregado</td><td class="num">14,8 min</td><td class="num">990 Wh · 52 %</td><td>Sigue con la misión cargada</td></tr>
-        <tr><td>Sin baliza</td><td class="res ok">humanitario</td><td class="num">—</td><td class="num">1.234 Wh · 65 %</td><td>Modo humanitario</td></tr>
-        <tr><td>Dos personas</td><td class="res ok">entregado</td><td class="num">11,0 min</td><td class="num">1.203 Wh</td><td>Elige al herido correcto</td></tr>
-        <tr><td>Cable enganchado</td><td class="res ok">entregado</td><td class="num">10,8 min</td><td class="num">1.239 Wh</td><td>Se engancha dos veces</td></tr>
-        <tr><td>Sin médico</td><td class="res ok">entregado</td><td class="num">12,3 min</td><td class="num">1.099 Wh</td><td>Nadie contesta en 90 s: actúa solo</td></tr>
-        <tr><td>Matar la IA</td><td class="res ok">entregado</td><td class="num">13,5 min</td><td class="num">1.094 Wh</td><td>HAM la reinicia en pleno vuelo</td></tr>
-        <tr><td>Matar la radio</td><td class="res ok">entregado</td><td class="num">13,5 min</td><td class="num">—</td><td>HAM la reinicia</td></tr>
-        <tr><td>Matar el vuelo</td><td class="res ok">entregado</td><td class="num">13,5 min</td><td class="num">—</td><td>HAM lo reinicia</td></tr>
-      </tbody>
-    </table></div>
-    <div class="reglas">
-      <h3><span class="e">📏</span> Más cifras</h3>
-      <div class="tip"><span class="e">🗺️</span><span>Radio máximo: <b>54,4 km</b> sin viento y <b>49,5 km</b> con 10 m/s</span></div>
-      <div class="tip"><span class="e">📡</span><span>Aviso LoRa de 20 bytes: <b>56,6 ms</b> en el aire</span></div>
+  <section class="sec casos" aria-labelledby="h-casos">
+    <div class="wrap">
+      <h2 id="h-casos" class="rv">24 casos, 58 pruebas</h2>
+      <p class="lead rv" style="margin-top:20px">Cada caso es una misión completa. Los que no entregan lo hacen a propósito: es lo que tiene que pasar.</p>
+      <div class="table rv" style="margin-top:40px"><table>
+        <thead><tr><th>Caso</th><th>Resultado</th><th class="num">Cofre en el suelo</th><th class="num">Batería al volver</th><th>Qué se prueba</th></tr></thead>
+        <tbody>
+          <tr><td>Hemorragia a 20 km</td><td class="st ok">Entregado</td><td class="num">13,5 min</td><td class="num">1.094 Wh · 58 %</td><td class="muted">Misión de referencia, con fallos provocados en el torniquete</td></tr>
+          <tr><td>Hemorragia a 40 km</td><td class="st ok">Entregado</td><td class="num">23,5 min</td><td class="num">657 Wh · 35 %</td><td class="muted">Más distancia</td></tr>
+          <tr><td>Hemorragia a 50 km</td><td class="st ok">Entregado</td><td class="num">28,5 min</td><td class="num">438 Wh · 23 %</td><td class="muted">Cerca del límite</td></tr>
+          <tr><td>Hemorragia a 55 km</td><td class="st hold">Rechazada</td><td class="num">-</td><td class="num">-</td><td class="muted">No cabe con la reserva: avisa a la evacuación por tierra</td></tr>
+          <tr><td>Viento de 10 m/s</td><td class="st ok">Entregado</td><td class="num">32,1 min</td><td class="num">570 Wh · 30 %</td><td class="muted">Viento en contra a la ida</td></tr>
+          <tr><td>Neumotórax</td><td class="st ok">Entregado</td><td class="num">11,0 min</td><td class="num">1.203 Wh · 64 %</td><td class="muted">La IA propone A5 R6 H8</td></tr>
+          <tr><td>Shock</td><td class="st ok">Entregado</td><td class="num">18,5 min</td><td class="num">875 Wh · 46 %</td><td class="muted">Kit M3 M4 R6 C7 H8</td></tr>
+          <tr><td>Herida en el torso</td><td class="st ok">Entregado</td><td class="num">13,5 min</td><td class="num">1.094 Wh</td><td class="muted">Sin torniquete: M4 C7 H8</td></tr>
+          <tr><td>Falsa alarma</td><td class="st hold">Sin aviso</td><td class="num">-</td><td class="num">-</td><td class="muted">El monitor no avisa por un susto</td></tr>
+          <tr><td>Cancelada</td><td class="st hold">Sin aviso</td><td class="num">-</td><td class="num">-</td><td class="muted">El soldado la cancela mientras vibra</td></tr>
+          <tr><td>Aviso falsificado</td><td class="st hold">Sin aviso</td><td class="num">-</td><td class="num">-</td><td class="muted">Firma incorrecta: se descarta</td></tr>
+          <tr><td>Aviso repetido</td><td class="st ok">Entregado</td><td class="num">8,4 min</td><td class="num">1.313 Wh · 70 %</td><td class="muted">La copia grabada por el enemigo se rechaza</td></tr>
+          <tr><td>Veto del mando</td><td class="st hold">Vetada</td><td class="num">-</td><td class="num">-</td><td class="muted">El mando la para en los 30 s</td></tr>
+          <tr><td>Cebo</td><td class="st stop">Abortada</td><td class="num">-</td><td class="num">1.607 Wh · 85 %</td><td class="muted">Monitor capturado y revocado</td></tr>
+          <tr><td>GPS falso</td><td class="st ok">Entregado</td><td class="num">16,0 min</td><td class="num">985 Wh · 52 %</td><td class="muted">Lo detecta y navega con la cámara</td></tr>
+          <tr><td>Noche sin GPS</td><td class="st stop">Abortada</td><td class="num">-</td><td class="num">1.328 Wh · 70 %</td><td class="muted">Sin forma segura de navegar: vuelve</td></tr>
+          <tr><td>Radio inhibida</td><td class="st ok">Entregado</td><td class="num">14,8 min</td><td class="num">990 Wh · 52 %</td><td class="muted">Sigue con la misión cargada</td></tr>
+          <tr><td>Sin baliza</td><td class="st ok">Humanitario</td><td class="num">-</td><td class="num">1.234 Wh · 65 %</td><td class="muted">Modo humanitario</td></tr>
+          <tr><td>Dos personas</td><td class="st ok">Entregado</td><td class="num">11,0 min</td><td class="num">1.203 Wh</td><td class="muted">Elige al herido correcto</td></tr>
+          <tr><td>Cable enganchado</td><td class="st ok">Entregado</td><td class="num">10,8 min</td><td class="num">1.239 Wh</td><td class="muted">Se engancha dos veces y lo libera</td></tr>
+          <tr><td>Sin médico</td><td class="st ok">Entregado</td><td class="num">12,3 min</td><td class="num">1.099 Wh</td><td class="muted">Nadie contesta en 90 s: actúa solo</td></tr>
+          <tr><td>Matar la IA</td><td class="st ok">Entregado</td><td class="num">13,5 min</td><td class="num">1.094 Wh</td><td class="muted">HAM la reinicia en pleno vuelo</td></tr>
+          <tr><td>Matar la radio</td><td class="st ok">Entregado</td><td class="num">13,5 min</td><td class="num">-</td><td class="muted">HAM la reinicia</td></tr>
+          <tr><td>Matar el vuelo</td><td class="st ok">Entregado</td><td class="num">13,5 min</td><td class="num">-</td><td class="muted">HAM lo reinicia</td></tr>
+        </tbody>
+      </table></div>
+      <div class="grid-lines mas">
+        <div class="fig"><span class="n">54,4<small>km</small></span><p>Radio máximo sin viento. Con 10 m/s en contra, 49,5 km.</p></div>
+        <div class="fig"><span class="n">56,6<small>ms</small></span><p>En el aire para el aviso LoRa de 20 bytes.</p></div>
+        <div class="fig"><span class="n">99,7<small>%</small></span><p>Del tiempo el torniquete está a ±10 mmHg del objetivo.</p></div>
+      </div>
+      <div class="btns" style="margin-top:48px"><a class="btn" href="https://github.com/javimilan/medjay/blob/main/docs/CODELAB.md">Ejecútalo tú <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></a></div>
     </div>
   </section>
 </main>
-
-<footer class="mj-pie"><div class="envoltura">
-  <img src="assets/logos/medjay-logo.svg" alt="MedJay 2.0" width="400" height="100">
-  <span>Proyecto para el QNX Global Hackathon 2026 · Es un concepto, no un producto sanitario certificado.</span>
-</div></footer>
-
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <img src="assets/logos/medjay-logo.svg" alt="MedJay" width="196" height="70">
+      <p>Dron autónomo de reabastecimiento médico para heridos en combate. Proyecto del QNX Global Hackathon 2026, categoría Robotics &amp; Medical.</p>
+    </div>
+    <ul>
+      <li><a href="mision.html">Misión</a></li>
+      <li><a href="diseno.html">Sistema</a></li>
+      <li><a href="simulacion.html">Simulación</a></li>
+      <li><a href="plan.html">Hoja de ruta</a></li>
+      <li><a href="marca.html">Marca y prensa</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://github.com/javimilan/medjay">Código en GitHub</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/docs/CODELAB.md">Codelab</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/docs/ARCHITECTURE.md">Arquitectura</a></li>
+      <li><a href="https://github.com/javimilan/medjay/blob/main/ETHICAL-USE.md">Uso ético</a></li>
+    </ul>
+    <div class="legal"><span>Apache 2.0</span><span>Concepto de investigación. No es un producto sanitario certificado.</span></div>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
 <script src="assets/sim/datos.js"></script>
 <script>
 (function () {
-  const S = window.SIM;
-  if (!S) return;
+  const S = window.SIM; if (!S) return;
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const mmss = (s) => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  const coma = (x, d) => x.toFixed(d).replace('.', ',');
+  const mmss = (s) => { s = Math.round(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  const coma = (x, d) => x.toFixed(d).replace(".", ",");
   const R = S.resumen;
-  document.getElementById('caso').innerHTML = `<b>${S.caso}.</b> Resultado: ${R.resultado}.`;
-  const kp = [
-    [coma(R.cofre_s / 60 + 1e-6, 1) + '′', 'del aviso al cofre en el suelo', '--ambar'],
-    [Math.round(R.energia_wh) + ' Wh', 'quedan al aterrizar (' + Math.round(100 * R.energia_wh / R.util_wh) + ' %)', '--cian'],
-    [R.kit.split(' ').length + ' piezas', 'del cofre: ' + R.kit, '--magenta'],
-    [coma(R.tq_alcanza_s, 1) + ' s', 'tarda el torniquete en llegar a 229 mmHg', '--verde'],
-    [coma(R.tq_dentro_pct, 1) + ' %', 'del tiempo a ±10 mmHg del objetivo', '--verde'],
-  ];
-  document.getElementById('cifras').innerHTML = kp.map(([b, s, c]) => `<div class="cifra" style="--col:var(${c})"><b>${b}</b><span>${s}</span></div>`).join('');
-  document.getElementById('crono').innerHTML = S.eventos.map(([t, x]) => `<li><time>${mmss(t)}</time><span>${x}</span></li>`).join('');
-  document.getElementById('nota').textContent = `Fallos provocados en el torniquete: un pinchazo (fuga ×10), un resbalón de 50 mmHg y la caída del proceso durante 0,4 s. Mínima: ${Math.round(R.tq_min)} mmHg; ${coma(R.tq_sangrando_s, 1)} s por debajo de la oclusión tras el resbalón. Eso no es el control, es la bomba: está apuntado para mejorarla.`;
-
-  function grafica(id, xs, series, opt) {
-    const cv = document.getElementById(id), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = 240;
-    cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
-    const L = 44, Rr = opt.y2 ? 44 : 12, T = 10, B = 26, pw = W - L - Rr, ph = H - T - B;
+  document.getElementById("caso").innerHTML = "<b>" + S.caso + ".</b> Resultado: " + R.resultado + ".";
+  const kp = [[coma(R.cofre_s / 60 + 1e-6, 1), "min", "Del aviso al cofre en el suelo."], [Math.round(R.energia_wh).toLocaleString("es-ES"), "Wh", "Quedan al aterrizar, el " + Math.round(100 * R.energia_wh / R.util_wh) + " %."], [coma(R.tq_alcanza_s, 1), "s", "Tarda el torniquete en llegar a 229 mmHg."], [R.kit.split(" ").length, "piezas", "Del cofre: " + R.kit + "."]];
+  document.getElementById("cifras").innerHTML = kp.map(([n, u, t]) => '<div class="fig" style="border-right:1px solid var(--line)"><span class="n">' + n + "<small>" + u + "</small></span><p>" + t + "</p></div>").join("");
+  document.getElementById("crono").innerHTML = S.eventos.map(([t, x]) => "<li><time>" + mmss(t) + "</time><span>" + x + "</span></li>").join("");
+  document.getElementById("nota").textContent = "Fallos provocados en el torniquete: un pinchazo (fuga ×10), un resbalón de 50 mmHg y la caída del proceso durante 0,4 s. Mínima: " + Math.round(R.tq_min) + " mmHg, con " + coma(R.tq_sangrando_s, 1) + " s por debajo de la oclusión tras el resbalón. No es el control, es la bomba: está en la hoja de ruta.";
+  function graf(id, xs, series, opt) {
+    const cv = document.getElementById(id), dpr = devicePixelRatio || 1, W = cv.clientWidth, H = 240;
+    cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext("2d"); g.scale(dpr, dpr);
+    const L = 44, Rr = opt.y2 ? 44 : 10, T = 8, B = 24, pw = W - L - Rr, ph = H - T - B;
     const x0 = xs[0], x1 = xs[xs.length - 1], X = (x) => L + (x - x0) / (x1 - x0 || 1) * pw;
-    const Y = (v, ax) => { const [a, b] = ax; return T + ph - (v - a) / (b - a) * ph; };
-    g.font = '12px "DotGothic16", monospace'; g.fillStyle = css('--tenue'); g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1;
-    const marcas = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
-    marcas(opt.y[0], opt.y[1], 4).forEach((v) => { const y = Y(v, opt.y); g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); g.textAlign = 'right'; g.fillText(Math.round(v), L - 6, y + 4); });
-    if (opt.y2) marcas(opt.y2[0], opt.y2[1], 4).forEach((v) => { g.textAlign = 'left'; g.fillText(opt.y2f ? opt.y2f(v) : Math.round(v), L + pw + 6, Y(v, opt.y2) + 4); });
-    marcas(x0, x1, 5).forEach((v) => { g.textAlign = 'center'; g.fillText(opt.xf(v), X(v), H - 8); });
-    (opt.bandas || []).forEach((b) => { g.fillStyle = b.c; g.globalAlpha = b.a || 0.15; const ya = Y(b.hi, opt.y), yb = Y(b.lo, opt.y); g.fillRect(L, ya, pw, yb - ya); g.globalAlpha = 1; });
-    series.forEach((s) => {
-      g.strokeStyle = s.c; g.lineWidth = s.w || 2; g.setLineDash(s.dash || []); g.shadowColor = s.c; g.shadowBlur = s.brillo === false ? 0 : 8; g.beginPath();
-      s.v.forEach((v, i) => { const x = X(xs[i]), y = Y(v, s.ax === 2 ? opt.y2 : opt.y); i ? g.lineTo(x, y) : g.moveTo(x, y); });
-      g.stroke(); g.setLineDash([]); g.shadowBlur = 0;
-    });
+    const Y = (v, ax) => T + ph - (v - ax[0]) / (ax[1] - ax[0]) * ph;
+    g.font = '500 11px "JetBrains Mono", monospace'; g.fillStyle = css("--faint"); g.strokeStyle = "rgba(232,230,225,.07)"; g.lineWidth = 1;
+    const m = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
+    m(opt.y[0], opt.y[1], 4).forEach((v) => { const y = Math.round(Y(v, opt.y)) + 0.5; g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); g.textAlign = "right"; g.fillText(Math.round(v), L - 8, y + 4); });
+    if (opt.y2) m(opt.y2[0], opt.y2[1], 4).forEach((v) => { g.textAlign = "left"; g.fillText(opt.y2f ? opt.y2f(v) : Math.round(v), L + pw + 8, Y(v, opt.y2) + 4); });
+    m(x0, x1, 5).forEach((v) => { g.textAlign = "center"; g.fillText(opt.xf(v), X(v), H - 6); });
+    (opt.bandas || []).forEach((b) => { g.fillStyle = b.c; const ya = Y(b.hi, opt.y), yb = Y(b.lo, opt.y); g.fillRect(L, ya, pw, yb - ya); });
+    series.forEach((s) => { g.strokeStyle = s.c; g.lineWidth = s.w || 1.6; g.setLineDash(s.dash || []); g.beginPath();
+      s.v.forEach((v, i) => { const x = X(xs[i]), y = Y(v, s.ax === 2 ? opt.y2 : opt.y); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]); });
   }
   function dibujar() {
-    const V = S.vuelo, t = V.map((r) => r[0]), tf = (v) => mmss(v);
-    const maxx = Math.max(1, ...V.map((r) => r[1]));
-    grafica('c-mision', t, [{ v: V.map((r) => r[1]), c: css('--ambar') }, { v: V.map((r) => r[2]), c: css('--cian'), ax: 2, w: 1.5 }],
-      { y: [0, Math.ceil(maxx / 5) * 5], y2: [0, 150], xf: tf });
-    grafica('c-bateria', t, [{ v: V.map((r) => r[3]), c: css('--verde') }, { v: V.map(() => R.reserva_wh), c: css('--rojo'), dash: [5, 4], w: 1.4, brillo: false }, { v: V.map((r) => r[4] / 1000), c: css('--ambar'), ax: 2, w: 1.3 }],
-      { y: [0, 2000], y2: [0, 6], y2f: (v) => v.toFixed(1), xf: tf });
-    grafica('c-vitales', t, [{ v: V.map((r) => r[6]), c: css('--magenta') }, { v: V.map((r) => r[7]), c: css('--cian') }, { v: V.map((r) => r[8]), c: css('--verde') }],
-      { y: [60, 160], xf: tf });
+    const V = S.vuelo, t = V.map((r) => r[0]), tf = mmss, maxx = Math.max(1, ...V.map((r) => r[1])), TX = css("--text"), FA = css("--faint"), RO = css("--red");
+    graf("c-mision", t, [{ v: V.map((r) => r[1]), c: TX }, { v: V.map((r) => r[2]), c: FA, ax: 2, w: 1.3 }], { y: [0, Math.ceil(maxx / 5) * 5], y2: [0, 150], xf: tf });
+    graf("c-bateria", t, [{ v: V.map((r) => r[3]), c: TX }, { v: V.map(() => R.reserva_wh), c: RO, dash: [4, 3], w: 1.3 }, { v: V.map((r) => r[4] / 1000), c: FA, ax: 2, w: 1.2 }], { y: [0, 2000], y2: [0, 6], y2f: (v) => v.toFixed(1), xf: tf });
+    graf("c-vitales", t, [{ v: V.map((r) => r[6]), c: RO }, { v: V.map((r) => r[7]), c: TX }, { v: V.map((r) => r[8]), c: FA }], { y: [60, 160], xf: tf });
     const Q = S.torniquete;
-    if (Q.length) grafica('c-tq', Q.map((r) => r[0]), [{ v: Q.map((r) => r[3]), c: css('--rojo'), dash: [5, 4], w: 1.4, brillo: false }, { v: Q.map((r) => r[1]), c: css('--tinta'), w: 1.5 }],
-      { y: [0, 280], bandas: [{ lo: 219, hi: 239, c: css('--verde'), a: 0.25 }], xf: (v) => mmss(v) });
+    if (Q.length) graf("c-tq", Q.map((r) => r[0]), [{ v: Q.map((r) => r[3]), c: RO, dash: [4, 3], w: 1.3 }, { v: Q.map((r) => r[1]), c: TX, w: 1.4 }], { y: [0, 280], bandas: [{ lo: 219, hi: 239, c: "rgba(232,230,225,.1)" }], xf: mmss });
   }
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(dibujar);
-  addEventListener('resize', dibujar);
+  addEventListener("resize", dibujar);
 })();
 </script>
 </body>

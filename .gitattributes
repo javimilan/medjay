@@ -1,0 +1,8 @@
+# Normalise line endings in the repository; shell scripts and Makefiles stay LF
+# on checkout so that they also run from Git Bash and on Linux.
+* text=auto
+*.sh text eol=lf
+Makefile text eol=lf
+*.jpg binary
+*.png binary
+*.woff2 binary
