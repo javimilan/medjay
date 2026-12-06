@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedJay · estación de tierra</title>
+<style>
+  :root {
+    --fondo: #f4f5f2; --carta: #ffffff; --texto: #1d211f; --suave: #66706a; --linea: #dfe3dd;
+    --bien: #1f7a4d; --aviso: #b06a00; --mal: #b3261e; --acento: #1f5d8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo: #121513; --carta: #1b1f1c; --texto: #e7ebe6; --suave: #9aa59d; --linea: #2c322e;
+            --bien: #4fbf86; --aviso: #e5a33a; --mal: #f0776e; --acento: #6fb0e0; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.45 system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; padding: 14px 16px; border-bottom: 1px solid var(--linea); }
+  header h1 { font-size: 18px; margin: 0; }
+  .suave { color: var(--suave); }
+  .punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--mal); margin-right: 6px; }
+  .punto.ok { background: var(--bien); }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; padding: 12px 16px 24px; }
+  section { background: var(--carta); border: 1px solid var(--linea); border-radius: 10px; padding: 12px 14px; }
+  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); margin: 0 0 8px; }
+  .grande { font-size: 22px; font-weight: 650; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; }
+  dt { color: var(--suave); } dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .bien { color: var(--bien); } .aviso { color: var(--aviso); } .mal { color: var(--mal); }
+  button { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--linea); background: var(--fondo); color: var(--texto); cursor: pointer; margin: 4px 6px 0 0; }
+  button:hover { border-color: var(--acento); }
+  button.armado { background: var(--mal); color: #fff; border-color: var(--mal); }
+  .barra { height: 8px; background: var(--linea); border-radius: 4px; overflow: hidden; margin: 6px 0; }
+  .barra > div { height: 100%; background: var(--acento); width: 0; transition: width .3s; }
+  canvas { width: 100%; height: 120px; display: block; }
+  #eventos { grid-column: 1 / -1; }
+  #lista { max-height: 340px; overflow: auto; font-size: 13.5px; }
+  #lista div { padding: 3px 0; border-bottom: 1px dashed var(--linea); }
+  #lista b { font-weight: 600; color: var(--suave); display: inline-block; min-width: 76px; }
+  #respuesta { min-height: 1.4em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MedJay · estación de tierra</h1>
+  <span><span id="punto" class="punto"></span><span id="linea">sin línea con el dron</span></span>
+  <span class="suave" id="caso"></span>
+</header>
+<main>
+  <section>
+    <h2>Misión</h2>
+    <div class="grande" id="fase">-</div>
+    <div class="barra"><div id="progreso"></div></div>
+    <dl>
+      <dt>Distancia a la base</dt><dd id="km">-</dd>
+      <dt>Altura</dt><dd id="alt">-</dd>
+      <dt>Batería</dt><dd id="wh">-</dd>
+      <dt>Potencia</dt><dd id="w">-</dd>
+      <dt>Reloj de la misión</dt><dd id="t">-</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Navegación y enlace</h2>
+    <dl>
+      <dt>Se sitúa con</dt><dd id="fuente">-</dd>
+      <dt>Incertidumbre</dt><dd id="inc">-</dd>
+      <dt>GPS</dt><dd id="gps">-</dd>
+      <dt>Enlace con el dron</dt><dd id="enlace">-</dd>
+      <dt>Aviso LoRa en el aire</dt><dd id="lora">-</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Soldado</h2>
+    <dl>
+      <dt>Aviso</dt><dd id="aviso">ninguno</dd>
+      <dt>Pulso</dt><dd id="fc">-</dd>
+      <dt>Tensión</dt><dd id="pas">-</dd>
+      <dt>Saturación</dt><dd id="spo2">-</dd>
+      <dt>Respiración</dt><dd id="fr">-</dd>
+      <dt>Temperatura</dt><dd id="temp">-</dd>
+      <dt>Reserva (IRC)</dt><dd id="irc">-</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Material (lo propone la IA)</h2>
+    <div class="grande" id="kit">-</div>
+    <div class="suave" id="motivo"></div>
+    <dl style="margin-top:8px">
+      <dt>Herida</dt><dd id="zona">-</dd>
+      <dt>Herido</dt><dd id="loc">-</dd>
+      <dt>Cofre</dt><dd id="cofre">-</dd>
+      <dt>Plasma</dt><dd id="plasma">-</dd>
+    </dl>
+    <button data-cmd="confirmar">Confirmar el kit (médico)</button>
+  </section>
+
+  <section>
+    <h2>Torniquete</h2>
+    <div class="grande" id="presion">-</div>
+    <canvas id="grafico" width="600" height="240"></canvas>
+    <div class="suave" id="alarma"></div>
+    <button data-cmd="aflojar" data-seguro="1">Autorizar aflojarlo (firma del médico)</button>
+  </section>
+
+  <section>
+    <h2>Puesto de mando</h2>
+    <p class="suave" style="margin:0 0 6px">Las órdenes viajan por la radio del dron: si la inhiben, esperan en cola.</p>
+    <button data-cmd="veto" data-seguro="1">Vetar el despegue</button>
+    <button data-cmd="revocar" data-seguro="1">Revocar el monitor del soldado 17</button>
+    <div id="respuesta" class="suave"></div>
+  </section>
+
+  <section id="eventos">
+    <h2>Lo que pasa</h2>
+    <div id="lista"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const FUENTE = ["GPS", "cámara (odometría visual)", "a estima (inercial)"];
+const ZONA = ["no se sabe", "pierna", "brazo", "ingle, axila o cuello", "tronco"];
+const COFRE = ["recogido", "bajando", "enganchado", "en el suelo", "subiendo el cable", "cable cortado"];
+const LOC = { 1: "verificado con la baliza UWB", 2: "sin verificar (humanitario)", 3: "no encontrado" };
+const URG = { 1: "inmediata", 2: "urgente", 3: "demorable" };
+const FASES = 11;
+let presion = [], util = 1887;
+
+function txt(id, v, clase) { const e = $(id); e.textContent = v; e.className = clase || ""; }
+
+function aplicar(m) {
+  switch (m.k) {
+    case "foto":
+      presion = m.presion || [];
+      linea(m.conectado);
+      Object.values(m.ultimo || {}).forEach(aplicar);
+      $("lista").textContent = "";
+      (m.eventos || []).forEach(aplicar);
+      dibujar();
+      break;
+    case "linea": linea(m.ok); break;
+    case "hola": txt("caso", "Caso: " + m.caso + " · misión ×" + m.velocidad); presion = []; $("lista").textContent = ""; break;
+    case "estado":
+      txt("fase", m.nombre);
+      $("progreso").style.width = Math.min(100, 100 * m.fase / FASES) + "%";
+      txt("t", m.t.toFixed(0) + " s");
+      break;
+    case "tel":
+      txt("km", (m.lat ? distancia(m) : 0).toFixed(2) + " km");
+      txt("alt", m.alt.toFixed(0) + " m");
+      txt("wh", m.wh.toFixed(0) + " Wh (" + (100 * m.wh / util).toFixed(0) + " %)", m.wh < 500 ? "aviso" : "");
+      txt("w", m.w.toFixed(0) + " W");
+      break;
+    case "nav":
+      txt("fuente", FUENTE[m.fuente] || "?", m.fuente === 0 ? "bien" : m.fuente === 1 ? "aviso" : "mal");
+      txt("inc", "±" + m.inc.toFixed(0) + " m", m.inc > 100 ? "mal" : "");
+      txt("gps", m.sospechoso ? "suplantado: no se fía de él (" + m.disc.toFixed(0) + " m de diferencia)" : "fiable", m.sospechoso ? "mal" : "bien");
+      break;
+    case "enlace":
+      txt("enlace", m.ok ? "bien" : "INHIBIDO desde hace " + m.caido.toFixed(0) + " s" + (m.cola ? " · " + m.cola + " órdenes en cola" : ""), m.ok ? "bien" : "mal");
+      txt("lora", m.lora_ms.toFixed(1) + " ms (20 bytes)");
+      break;
+    case "aviso": txt("aviso", "soldado " + m.soldado + " · gravedad " + m.grav + "/255", "mal"); break;
+    case "vit":
+      txt("fc", m.fc.toFixed(0) + " lpm", m.fc > 120 ? "mal" : "");
+      txt("pas", m.pas.toFixed(0) + " mmHg", m.pas < 90 ? "mal" : "");
+      txt("spo2", m.spo2.toFixed(0) + " %" + (m.fiable ? "" : " (no fiable)"), m.spo2 < 90 ? "mal" : "");
+      txt("fr", m.fr.toFixed(0) + " rpm");
+      txt("temp", m.temp.toFixed(1) + " °C");
+      txt("irc", m.irc.toFixed(2) + (m.tq ? " · con torniquete" : ""), m.irc < 0.4 ? "mal" : "");
+      break;
+    case "kit": txt("kit", m.kit); txt("motivo", "Urgencia " + (URG[m.urgencia] || "?") + ": " + m.motivo); break;
+    case "respuesta": txt("zona", ZONA[m.zona] || "?"); break;
+    case "loc": txt("loc", (LOC[m.resultado] || "?") + (m.error ? " · " + m.error.toFixed(0) + " m" : ""), m.resultado === 1 ? "bien" : "aviso"); break;
+    case "cofre":
+      txt("cofre", (COFRE[m.estado] || "?") + (m.cable ? " · cable " + m.cable.toFixed(1) + " m · " + m.tension.toFixed(0) + " N" : "") + (m.entregado ? " · entregado" : ""), m.estado === 2 ? "mal" : "");
+      txt("plasma", m.temp.toFixed(1) + " °C", m.alarma_temp ? "mal" : "bien");
+      break;
+    case "tq":
+      presion.push(m); if (presion.length > 600) presion.shift();
+      txt("presion", m.p.toFixed(0) + " mmHg (objetivo " + m.obj.toFixed(0) + ")", m.p < 195 ? "mal" : "bien");
+      txt("alarma", alarmas(m.alarma), m.alarma ? "mal" : "suave");
+      dibujar();
+      break;
+    case "ev": {
+      const d = document.createElement("div");
+      d.innerHTML = "<b></b> <span></span>";
+      d.firstChild.textContent = m.t.toFixed(0) + " s " + m.pieza;
+      d.lastChild.textContent = m.txt;
+      $("lista").prepend(d);
+      break; }
+  }
+}
+
+function alarmas(a) {
+  const n = [];
+  if (a & 1) n.push("riesgo de sangrado"); if (a & 2) n.push("fuga grave"); if (a & 4) n.push("sobrepresión");
+  if (a & 8) n.push("lleva más de 2 h: valorar aflojarlo"); if (a & 16) n.push("alguien intentó aflojarlo sin autorización");
+  return n.length ? "Alarma: " + n.join(", ") : "Sin alarmas";
+}
+
+const BASE = [48.5, 35.0];
+function distancia(m) {
+  const r = Math.PI / 180, dla = (m.lat - BASE[0]) * r, dlo = (m.lon - BASE[1]) * r;
+  const a = Math.sin(dla / 2) ** 2 + Math.cos(BASE[0] * r) * Math.cos(m.lat * r) * Math.sin(dlo / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(a));
+}
+
+function linea(ok) { $("punto").className = "punto" + (ok ? " ok" : ""); txt("linea", ok ? "línea con el dron" : "sin línea con el dron (¿está QEMU en marcha?)"); }
+
+function dibujar() {
+  const c = $("grafico"), g = c.getContext("2d"), W = c.width, H = c.height;
+  const css = getComputedStyle(document.documentElement);
+  g.clearRect(0, 0, W, H);
+  const y = p => H - (p / 300) * H;
+  g.strokeStyle = css.getPropertyValue("--mal"); g.setLineDash([6, 6]); g.beginPath(); g.moveTo(0, y(195)); g.lineTo(W, y(195)); g.stroke();
+  g.setLineDash([]);
+  if (!presion.length) return;
+  g.strokeStyle = css.getPropertyValue("--acento"); g.lineWidth = 2; g.beginPath();
+  presion.forEach((m, i) => { const x = (i / Math.max(1, presion.length - 1)) * W; i ? g.lineTo(x, y(m.p)) : g.moveTo(x, y(m.p)); });
+  g.stroke();
+}
+
+document.querySelectorAll("button[data-cmd]").forEach(b => {
+  const texto = b.textContent;
+  b.addEventListener("click", async () => {
+    if (b.dataset.seguro && !b.classList.contains("armado")) {
+      b.classList.add("armado"); b.textContent = "¿Seguro? Pulsa otra vez";
+      setTimeout(() => { b.classList.remove("armado"); b.textContent = texto; }, 4000);
+      return;
+    }
+    b.classList.remove("armado"); b.textContent = texto;
+    const orden = { cmd: b.dataset.cmd };
+    if (orden.cmd === "revocar") orden.soldado = 17;
+    try {
+      const r = await fetch("/orden", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(orden) });
+      const j = await r.json();
+      txt("respuesta", j.ok ? "Enviado: " + texto : "No se ha podido enviar: " + j.error, j.ok ? "bien" : "mal");
+    } catch (e) { txt("respuesta", "No hay conexión con el servidor de la estación", "mal"); }
+  });
+});
+
+const flujo = new EventSource("/flujo");
+flujo.onmessage = e => aplicar(JSON.parse(e.data));
+flujo.onerror = () => linea(false);
+</script>
+</body>
+</html>

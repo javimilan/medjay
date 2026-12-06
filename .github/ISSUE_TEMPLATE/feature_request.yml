@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest an improvement, a new scenario or a new use of QNX.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        MedJay is for humanitarian and defensive medical use only. Requests for weapons, targeting or surveillance features will be closed (see ETHICAL-USE.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem would this solve, and for whom (casualty, buddy, medic, command post, developer)?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change? If it is a new scenario, describe the setup and the expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I have searched the existing issues.
+          required: true
+        - label: This request is compatible with ETHICAL-USE.md.
+          required: true

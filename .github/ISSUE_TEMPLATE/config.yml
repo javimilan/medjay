@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/javimilan/medjay/security/advisories/new
+    about: Please report security problems privately, not in a public issue.
+  - name: Codelab and documentation
+    url: https://github.com/javimilan/medjay/blob/main/docs/CODELAB.md
+    about: Step-by-step guide to build, run and break the system on QNX 8.0.
+  - name: Project website
+    url: https://medjay-dron.pages.dev
+    about: Design, mission and simulation results.

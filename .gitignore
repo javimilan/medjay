@@ -6,3 +6,15 @@ node_modules/
 .dev.vars*
 !.dev.vars.example
 !.env.example
+
+# Flight software build outputs (also in software/.gitignore, which the sync
+# script overwrites). QNX boot images contain proprietary QNX binaries.
+software/bin/
+software/obj/
+software/out/
+*.o
+*.exe
+*.sym
+*.ifs
+*.errores
+__pycache__/
