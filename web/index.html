@@ -324,14 +324,18 @@ rcvid_t rcvid = <span class="k">MsgReceive</span>(adjunto->chid, &amp;r, <span c
 <script defer>
 addEventListener("DOMContentLoaded", () => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const N = 48, cv = document.getElementById("seq"), g = cv.getContext("2d"), frames = [];
+  const N = 165, cv = document.getElementById("seq"), g = cv.getContext("2d"), frames = [];
   let actual = -1;
-  function pintar(i) {
-    const im = frames[i]; if (!im || !im.complete || !im.naturalWidth) return;
+  // Dibuja la posición f (con decimales): el fotograma de abajo y, encima, el siguiente con la parte decimal de opacidad
+  function pintar(f) {
+    const i = Math.floor(f), k = f - i, a = frames[i], b = frames[Math.min(N - 1, i + 1)];
+    if (!a || !a.complete || !a.naturalWidth) return;
     const dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-    const s = Math.max(cv.width * 1.14 / im.naturalWidth, cv.height / im.naturalHeight), iw = im.naturalWidth * s, ih = im.naturalHeight * s;
-    g.fillStyle = "#0b0c0b"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, cv.width - iw + cv.width * 0.02, (cv.height - ih) / 2, iw, ih); actual = i;
+    const s = Math.max(cv.width * 1.14 / a.naturalWidth, cv.height / a.naturalHeight), iw = a.naturalWidth * s, ih = a.naturalHeight * s, x = cv.width - iw + cv.width * 0.02, y = (cv.height - ih) / 2;
+    g.globalAlpha = 1; g.fillStyle = "#0b0c0b"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(a, x, y, iw, ih);
+    if (k > 0.01 && b && b.complete && b.naturalWidth) { g.globalAlpha = k; g.drawImage(b, x, y, iw, ih); g.globalAlpha = 1; }
+    actual = f;
   }
   for (let i = 0; i < N; i++) { const im = new Image(); im.decoding = "async"; im.src = "assets/img/seq/f" + String(i).padStart(3, "0") + ".webp"; if (i === 0) im.onload = () => pintar(0); frames.push(im); }
   addEventListener("resize", () => pintar(Math.max(0, actual)));
@@ -351,8 +355,8 @@ addEventListener("DOMContentLoaded", () => {
   gsap.registerPlugin(ScrollTrigger);
   if (!reduce) {
     const st = { f: 0 };
-    gsap.to(st, { f: N - 1, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom bottom", scrub: 0.6,
-      onUpdate: (s) => hud(s.progress) }, onUpdate: () => { const i = Math.round(st.f); if (i !== actual) pintar(i); } });
+    gsap.to(st, { f: N - 1, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom bottom", scrub: 0.8,
+      onUpdate: (s) => hud(s.progress) }, onUpdate: () => { if (Math.abs(st.f - actual) > 0.003) pintar(st.f); } });
     gsap.from(".hero-copy > *", { y: 30, opacity: 0, duration: 1.1, ease: "power3.out", stagger: 0.09, delay: 0.15 });
     gsap.to(".hero-copy", { opacity: 0, y: -40, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "35% top", scrub: true } });
   }
