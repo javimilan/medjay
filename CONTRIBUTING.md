@@ -27,8 +27,8 @@ The team develops `software/` and `estacion/` in a private working repository an
 You need GCC and GNU Make. On Windows, use WinLibs GCC from Git Bash and type `mingw32-make` instead of `make`.
 
 ```sh
-make test        # build and run the 58 tests
-make sim         # run the 24 scenarios
+make test        # build and run the 65 tests
+make sim         # run the 27 scenarios
 make links       # check local links in web/ (needs Node.js)
 ```
 
@@ -43,7 +43,7 @@ The full walkthrough, including QEMU, is in [docs/CODELAB.md](docs/CODELAB.md).
 
 ## Rules for code changes
 
-1. **Tests must pass.** `make test` prints `58 bien, 0 mal` (or more, if you add tests). CI runs it on Ubuntu for every pull request.
+1. **Tests must pass.** `make test` prints `65 bien, 0 mal` (or more, if you add tests). CI runs it on Ubuntu for every pull request.
 2. **Add a test for every behaviour you change** in `software/test/pruebas.c`, with the `COMPRUEBA(condition, "description")` macro.
 3. **Keep pieces portable.** Code in `software/src/` must build with `gcc -std=c11` on the PC and with `qcc` on QNX. QNX-only calls go in `software/qnx/` or `src/bus_qnx.c`.
 4. **Pieces talk only through the bus.** No direct calls between pieces. New message types go in `include/mensajes.h` and their subscribers in `src/rutas.c`.

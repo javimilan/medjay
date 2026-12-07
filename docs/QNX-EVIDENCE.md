@@ -1,14 +1,15 @@
 # QNX evidence
 
-This page maps every QNX 8.0 feature MedJay uses to the exact lines that use it, and says how it was tested. All line numbers were checked with `grep -n` against this repository. To check them yourself:
+This page maps every QNX 8.0 feature MedJay uses to the exact lines that use it, and says how it was tested. All line numbers were checked with `grep -n` against this repository on 07-12-2026. To check them yourself:
 
 ```sh
 cd software
 grep -nE "MsgSend|MsgReceive|MsgReply|MsgError|name_attach|name_open" src/bus_qnx.c qnx/*.c
-grep -nE "resmgr_attach|iofunc_|dispatch_" qnx/pixhawk.c
+grep -nE "resmgr_attach|iofunc_|dispatch_" qnx/pixhawk.c qnx/lidar.c
 grep -nE "SCHED_SPORADIC|sched_ss_|SCHED_FIFO" qnx/*.c
 grep -nE "ham_" qnx/medjay.c
 grep -nE "shm_open|mmap|PTHREAD_PROCESS_SHARED|TimerTimeout|posix_spawn" qnx/*.c
+grep -nE "secpol" qnx/*.c Makefile qnx/imagen/*.build
 ```
 
 ## Status
@@ -16,10 +17,11 @@ grep -nE "shm_open|mmap|PTHREAD_PROCESS_SHARED|TimerTimeout|posix_spawn" qnx/*.c
 | Item | Status |
 |---|---|
 | Toolchain | QNX SDP 8.0, `qcc -Vgcc_ntox86_64` and `-Vgcc_ntoaarch64le`, with the High Availability Manager package |
-| Build | `make QNX=1 imagen` builds the 17 programs and the boot image without errors or warnings (30-11-2026 and 03-12-2026) |
+| Build | `make QNX=1 imagen` builds the 18 programs, the `intruso` test tool and the boot image without errors or warnings (30-11-2026, 03-12-2026 and 07-12-2026). `make QNX=1 imagen-segura` builds the same image with the enforced security policy (07-12-2026) |
 | Target | QNX 8.0 x86_64 in QEMU, booted from our own `mkifs` image with `-kernel` |
 | End-to-end runs in QEMU (03-12-2026) | Full mission with MAVLink; `matar-ia` (HAM restarts the AI in cruise); tourniquet incidents in `hemorragia20` (leak, slip, `SIGKILL` to the controller); `suplantacion` (GPS spoofing); `matar-vuelo`; `matar-radio`; `inhibicion` (jammed radio); ground station in manual mode (`medjay -m veto`) |
-| Real-time figures | Not valid yet. The QEMU host had hardware virtualisation disabled, so QEMU emulated the CPU (TCG). Loop wake-up delay was 8 ms mean and 17 ms maximum, which measures emulation, not QNX |
+| End-to-end runs in QEMU (07-12-2026) | Learning image (`secpolgenerate`): `hemorragia20`, `matar-ia`, `matar-vuelo`, `matar-radio`, `arbol` and `suplantacion`. Enforcing image: one type per process, `intruso` refused on 5 of 7 connections, then `matar-ia` and `hemorragia20` complete with HAM restarts. Logs in [`docs/qemu/`](qemu) |
+| Real-time figures | Not valid yet. The QEMU host had hardware virtualisation disabled, so QEMU emulated the CPU (TCG). Loop wake-up delay was 8 to 9 ms mean and about 17 ms maximum, which measures emulation, not QNX. A measurement with hardware virtualisation (`qemu.py --acel whpx` or `--acel kvm`) is planned |
 | Proprietary files | None in this repository. The boot image is built locally from the buildfile and the user's own SDP |
 
 ## Feature map
@@ -34,15 +36,17 @@ grep -nE "shm_open|mmap|PTHREAD_PROCESS_SHARED|TimerTimeout|posix_spawn" qnx/*.c
 | `MsgReply()` | [`src/bus_qnx.c:109`](../software/src/bus_qnx.c#L109), [`:114`](../software/src/bus_qnx.c#L114), [`:118`](../software/src/bus_qnx.c#L118) | Immediate reply, so senders are never held |
 | `MsgError()` | [`src/bus_qnx.c:110`](../software/src/bus_qnx.c#L110), [`:117`](../software/src/bus_qnx.c#L117), [`:119`](../software/src/bus_qnx.c#L119) | `ENOSYS`, `EINVAL`, `EAGAIN` (queue full) |
 | Pulses, `ConnectDetach()` | [`src/bus_qnx.c:106`](../software/src/bus_qnx.c#L106), [`qnx/manguito.c:99`](../software/qnx/manguito.c#L99) | Clean up after `_PULSE_CODE_DISCONNECT` |
-| `name_open()` | [`src/bus_qnx.c:184`](../software/src/bus_qnx.c#L184), [`qnx/comun.c:200`](../software/qnx/comun.c#L200), [`qnx/medjay.c:209`](../software/qnx/medjay.c#L209) | Open a connection by name, lazily |
+| `name_open()` | [`src/bus_qnx.c:184`](../software/src/bus_qnx.c#L184), [`qnx/comun.c:209`](../software/qnx/comun.c#L209), [`qnx/medjay.c:211`](../software/qnx/medjay.c#L211) | Open a connection by name, lazily |
 | `MsgSend()` | [`src/bus_qnx.c:202`](../software/src/bus_qnx.c#L202) | Publish one message to one subscriber |
 | Reconnect on restart | [`src/bus_qnx.c:204`](../software/src/bus_qnx.c#L204) | `name_close()` and retry once after a failed send |
-| `MsgSend()` with reply data | [`qnx/comun.c:203`](../software/qnx/comun.c#L203) | Controller to cuff every 20 ms (`MG_LEER`, `MG_ESCRIBIR`) |
-| Routing table | [`src/rutas.c`](../software/src/rutas.c) | Subscriber mask for each of the 28 message types |
+| `MsgSend()` with reply data | [`qnx/comun.c:212`](../software/qnx/comun.c#L212) | Controller to cuff every 20 ms (`MG_LEER`, `MG_ESCRIBIR`) |
+| Routing table | [`src/rutas.c`](../software/src/rutas.c) | Subscriber mask for each of the 30 message types |
 
-**Tested:** every scenario in QEMU depends on it. On the PC the same pieces run over [`src/bus.c`](../software/src/bus.c) and pass the 58 tests.
+**Tested:** every scenario in QEMU depends on it. On the PC the same pieces run over [`src/bus.c`](../software/src/bus.c) and pass the 65 tests.
 
-### Resource manager
+### Resource managers
+
+Two simulated devices are resource managers. The flight controller:
 
 | API | File:line | What it does |
 |---|---|---|
@@ -53,9 +57,31 @@ grep -nE "shm_open|mmap|PTHREAD_PROCESS_SHARED|TimerTimeout|posix_spawn" qnx/*.c
 | `iofunc_attr_init()` | [`qnx/pixhawk.c:224`](../software/qnx/pixhawk.c#L224) | Character device, mode 0666 |
 | `resmgr_attach()` | [`qnx/pixhawk.c:225`](../software/qnx/pixhawk.c#L225) | Registers `/dev/pixhawk` in the path space |
 | `dispatch_block()`, `dispatch_handler()` | [`qnx/pixhawk.c:231-236`](../software/qnx/pixhawk.c#L231-L236) | Server loop |
-| Client side | [`qnx/vuelo.c`](../software/qnx/vuelo.c) | Plain `open()`, `write()`, `read()` on `/dev/pixhawk`, as on a real serial port |
+| Client side | [`qnx/vuelo.c:216`](../software/qnx/vuelo.c#L216) | Plain `open()`, `write()`, `read()` on `/dev/pixhawk`, as on a real serial port |
 
-**Tested:** full missions in QEMU, `matar-vuelo` (the resource manager keeps running while the client is restarted). The MAVLink v2 encoder and decoder are checked byte for byte against `pymavlink` by 12 PC tests.
+The LiDAR (1535 nm altimeter and 905 nm scanner):
+
+| API | File:line | What it does |
+|---|---|---|
+| `dispatch_create()` | [`qnx/lidar.c:64`](../software/qnx/lidar.c#L64) | Dispatch structure |
+| `iofunc_func_init()` | [`qnx/lidar.c:70-72`](../software/qnx/lidar.c#L70-L72) | Default POSIX handlers, with our own `read` and `write` |
+| `io_read` handler | [`qnx/lidar.c:28-41`](../software/qnx/lidar.c#L28-L41) | `read()` returns one sample: the altimeter range, plus a scanner sweep if one was requested |
+| Broken sensor | [`qnx/lidar.c:34`](../software/qnx/lidar.c#L34) | `read()` fails with `EIO`. The client gets no invented value |
+| `io_write` handler | [`qnx/lidar.c:43-52`](../software/qnx/lidar.c#L43-L52) | `write("B")` requests a sweep for the next read |
+| `iofunc_attr_init()` | [`qnx/lidar.c:73`](../software/qnx/lidar.c#L73) | Character device, mode 0666 |
+| `resmgr_attach()` | [`qnx/lidar.c:74`](../software/qnx/lidar.c#L74) | Registers `/dev/lidar` |
+| `dispatch_block()`, `dispatch_handler()` | [`qnx/lidar.c:80-85`](../software/qnx/lidar.c#L80-L85) | Server loop |
+| Client side | [`qnx/buscador.c:14-22`](../software/qnx/buscador.c#L14-L22) | The LiDAR piece runs inside `buscador`: `open()`, `write("B")`, `read()` on `/dev/lidar` |
+
+**Tested:** full missions in QEMU, `matar-vuelo` (the resource manager keeps running while the client is restarted). The MAVLink v2 encoder and decoder are checked byte for byte against `pymavlink` by 12 PC tests. On 07-12-2026, with the enforced policy, the QEMU log shows the LiDAR resource manager start, sweep and stop:
+
+```text
+[lidar          0.8 s] Listo en /dev/lidar: altímetro de 1535 nm y escáner de 905 nm (simulados)
+[lidar        954.2 s] Barrido de 2 s a 905 nm: nada encima del herido, el cable baja limpio
+[lidar       2474.7 s] Fin: 84 lecturas, 1 barridos del escáner
+```
+
+([`docs/qemu/2026-12-07-secpol-segura.txt`](qemu/2026-12-07-secpol-segura.txt), lines 80, 134 and 275.) On the PC, 7 tests cover the LiDAR, and the scenarios `arbol`, `arbol-sin-lidar` and `zanja` use it.
 
 ### Real-time scheduling
 
@@ -69,7 +95,7 @@ grep -nE "shm_open|mmap|PTHREAD_PROCESS_SHARED|TimerTimeout|posix_spawn" qnx/*.c
 | `SCHED_FIFO` load | [`qnx/carga.c:51`](../software/qnx/carga.c#L51) | One spinning thread per CPU at priority 20, between normal (10) and the loop (50) |
 | Comparison switch | [`qnx/medjay.c`](../software/qnx/medjay.c) `-n` | Runs both loops without real-time scheduling, for the side-by-side test with `carga` |
 
-**Tested:** the threads are created with these parameters in QEMU (the log prints "con SCHED_SPORADIC: prioridad 50, 5 ms garantizados cada 20 ms"). The latency comparison under load still has to be done with KVM or on hardware.
+**Tested:** the threads are created with these parameters in QEMU (the log prints "con SCHED_SPORADIC: prioridad 50, 5 ms garantizados cada 20 ms"). The latency comparison under load still has to be done with hardware virtualisation or on hardware.
 
 ### High Availability Manager
 
@@ -80,21 +106,21 @@ grep -nE "shm_open|mmap|PTHREAD_PROCESS_SHARED|TimerTimeout|posix_spawn" qnx/*.c
 | `ham_condition(CONDDEATH)` | [`qnx/medjay.c:98`](../software/qnx/medjay.c#L98) | Condition: the process died |
 | `ham_action_restart()` | [`qnx/medjay.c:99`](../software/qnx/medjay.c#L99) | Action: restart with the full command line, re-armed after each restart |
 | `ham_detach()`, `ham_disconnect()` | [`qnx/medjay.c:110-115`](../software/qnx/medjay.c#L110-L115) | Detach before shutdown so nothing is restarted |
-| Fallback without HAM | [`qnx/medjay.c:234-249`](../software/qnx/medjay.c#L234-L249) | `waitpid()` loop respawns critical processes (`medjay -s`, or `make QNX=1 HAM=0`) |
-| Link with `libham` | [`Makefile:64`](../software/Makefile#L64) | `-DCON_HAM -lham` for `medjay` only |
+| Fallback without HAM | [`qnx/medjay.c:236-252`](../software/qnx/medjay.c#L236-L252) | `waitpid()` loop respawns critical processes (`medjay -s`, or `make QNX=1 HAM=0`) |
+| Link with `libham` | [`Makefile:68`](../software/Makefile#L68) | `-DCON_HAM -lham` for `medjay` only |
 | HAM in the image | [`qnx/imagen/medjay.build:31`](../software/qnx/imagen/medjay.build#L31), [`:48`](../software/qnx/imagen/medjay.build#L48) | `ham &` at boot, `libham.so.2` |
 | Real `SIGKILL` | [`qnx/escena.c:38`](../software/qnx/escena.c#L38) | The scene kills a process by name from the shared process table |
 
-**Tested in QEMU:** `matar-ia` prints "Reiniciada por HAM" and the summary line "Reinicios de ia: 1 (HAM)"; `matar-vuelo`, `matar-radio` and the tourniquet kill in `hemorragia20` behave the same way.
+**Tested in QEMU:** `matar-ia` prints "Reiniciada por HAM" and the summary line "Reinicios de ia: 1 (HAM)"; `matar-vuelo`, `matar-radio` and the tourniquet kill in `hemorragia20` behave the same way. On 07-12-2026 the same restarts worked under the enforced security policy: `pidin` shows the restarted `ia` with `ia_t`, and neither run logs a failed type switch.
 
 ### Shared memory and state that survives a restart
 
 | API | File:line | What it does |
 |---|---|---|
-| `shm_open()` + `mmap()` | [`qnx/comun.c:43-46`](../software/qnx/comun.c#L43-L46) | `/medjay_pids`: process table, start counts, mission clock |
-| `PTHREAD_PROCESS_SHARED` mutex | [`qnx/comun.c:62`](../software/qnx/comun.c#L62) | Lock for the process table |
-| `shm_open()` + `mmap()` | [`qnx/comun.c:115-118`](../software/qnx/comun.c#L115-L118) | `/medjay_mundo`: the simulated world, read only by simulated sensors |
-| `shm_open()` + `mmap()` | [`qnx/comun.c:182-190`](../software/qnx/comun.c#L182-L190) | `/medjay_torniquete`: controller state |
+| `shm_open()` + `mmap()` | [`qnx/comun.c:44-47`](../software/qnx/comun.c#L44-L47) | `/medjay_pids`: process table, start counts, mission clock |
+| `PTHREAD_PROCESS_SHARED` mutex | [`qnx/comun.c:63`](../software/qnx/comun.c#L63) | Lock for the process table |
+| `shm_open()` + `mmap()` | [`qnx/comun.c:116-119`](../software/qnx/comun.c#L116-L119) | `/medjay_mundo`: the simulated world, read only by simulated sensors |
+| `shm_open()` + `mmap()` | [`qnx/comun.c:193-196`](../software/qnx/comun.c#L193-L196) | `/medjay_torniquete`: controller state |
 | Restore after restart | [`qnx/torniquete.c:151-171`](../software/qnx/torniquete.c#L151-L171) | If the magic number is there and the cuff was active, keep the same target |
 | `shm_open()` + `mmap()` | [`qnx/vuelo.c:207-213`](../software/qnx/vuelo.c#L207-L213) | `/medjay_vuelo`: last order sent to the Pixhawk |
 
@@ -109,23 +135,74 @@ grep -nE "shm_open|mmap|PTHREAD_PROCESS_SHARED|TimerTimeout|posix_spawn" qnx/*.c
 
 **Tested:** `hemorragia20` in QEMU logs "El control lleva 100 ms sin hablar: paro la bomba y cierro la válvula" when the controller is killed.
 
+### Security policies (secpol)
+
+Each process runs with its own type. The policy only lets it connect to the processes it sends messages to in [`src/rutas.c`](../software/src/rutas.c). A compromised AI process cannot reach the flight process, the Pixhawk or the tourniquet.
+
+| Item | File:line | What it does |
+|---|---|---|
+| `secpol_transition_type()` | [`qnx/comun.c:140`](../software/qnx/comun.c#L140) | Every program switches to its own type at start, before it opens channels or shared memory. Without a policy the call does nothing |
+| Link with `libsecpol` | [`Makefile:87`](../software/Makefile#L87) | `-lsecpol` for every QNX program |
+| Policy file | [`qnx/imagen/medjay.secpol`](../software/qnx/imagen/medjay.secpol) | Reviewed by hand from the learned policy. Each rule says why it exists; rules the learning runs did not need are marked "añadido" |
+| Types | [`medjay.secpol:33-38`](../software/qnx/imagen/medjay.secpol#L33-L38) | `medjay_t` and one type per piece: `torniquete_t`, `vuelo_t`, `ia_t`, `lidar_t`... |
+| `derive_type` from the supervisor | [`medjay.secpol:102-117`](../software/qnx/imagen/medjay.secpol#L102-L117) | `medjay` spawning `torniquete` gives `torniquete_t` |
+| `derive_type` from HAM | [`medjay.secpol:74-78`](../software/qnx/imagen/medjay.secpol#L74-L78) | A process restarted by HAM gets the same type as the first time |
+| `channel_connect` per type | [`medjay.secpol:158-162`](../software/qnx/imagen/medjay.secpol#L158-L162) | Example: `ia_t` may connect to `registro`, `mision`, `estacion` and `escena` only |
+| `allow_attach` | [`medjay.secpol:121-125`](../software/qnx/imagen/medjay.secpol#L121-L125) | Only `pixhawk_t` may register `/dev/pixhawk`, and only `lidar_t` `/dev/lidar` |
+| Learning image | [`qnx/imagen/arranque-generar.build:16`](../software/qnx/imagen/arranque-generar.build#L16) | `secpolgenerate` starts first, forbids nothing and records what each type does. `make QNX=1 imagen-generar` |
+| Enforcing image | [`qnx/imagen/arranque-segura.build:13`](../software/qnx/imagen/arranque-segura.build#L13) | `secpolpush` is the first command of the startup script. `make QNX=1 imagen-segura` |
+| `on -T` | [`qnx/imagen/arranque-segura.build:17-30`](../software/qnx/imagen/arranque-segura.build#L17-L30) | System services start with their own types: `slogger_t`, `devc_ser_t`, `pipe_t`, `ham_t`, `console_t` |
+| Buildfile variants | [`Makefile:94-96`](../software/Makefile#L94-L96) | Both secpol images come from `medjay.build` with only the startup script replaced |
+| `secpolcompile` | [`Makefile:99-101`](../software/Makefile#L99-L101) | Compiles the policy on the PC, without `-m`: once loaded it cannot change until reboot |
+| `intruso` | [`qnx/intruso.c:36-50`](../software/qnx/intruso.c#L36-L50) | Test tool, not part of the mission. Switches to `ia_t` like the AI and tries to open 7 connections |
+
+**Tested in QEMU (07-12-2026):**
+
+- Learning image: six missions. The raw output of `cat /dev/secpolgenerate/policy` is in [`2026-12-07-politica-aprendida.txt`](qemu/2026-12-07-politica-aprendida.txt). It gave each piece two types, one when spawned by `medjay` and one when restarted by HAM. The reviewed policy has one.
+- Enforcing image, [`2026-12-07-secpol-segura.txt`](qemu/2026-12-07-secpol-segura.txt). `pidin -f an_` shows one type per process (lines 22-48), including the `ia` restarted by HAM:
+
+  ```text
+     36877 proc/boot/torniquete      torniquete_t
+     36878 proc/boot/vuelo           vuelo_t
+     40986 proc/boot/ia              ia_t
+  ```
+
+  `intruso` is refused where the AI has no business (lines 49-58):
+
+  ```text
+  intruso: ahora soy ia_t, el tipo de la IA
+    medjay_mision      la usa     abierta                  bien
+    medjay_registro    la usa     abierta                  bien
+    medjay_vuelo       no la usa  Operation not permitted  bien
+    /dev/pixhawk       no la usa  Operation not permitted  bien
+    medjay_torniquete  no la usa  Operation not permitted  bien
+    medjay_manguito    no la usa  Operation not permitted  bien
+    medjay_radio       no la usa  Operation not permitted  bien
+  intruso: la IA solo llega a lo que necesita
+  ```
+
+  Then `matar-ia` ends with "Reinicios de ia: 1 (HAM)" (line 72) and `hemorragia20` with "Reinicios de torniquete: 1 (HAM)" (line 281).
+- Normal image without a policy, [`2026-12-07-intruso-sin-politica.txt`](qemu/2026-12-07-intruso-sin-politica.txt): `intruso` opens all 7 connections and reports "la IA llega a sitios que no necesita".
+
+The `pidin` lines above are shortened: the log pads the name column.
+
 ### Processes and boot
 
 | Item | File:line | What it does |
 |---|---|---|
 | `posix_spawn()` / `posix_spawnp()` | [`qnx/medjay.c:54-55`](../software/qnx/medjay.c#L54-L55) | Supervisor starts every process |
-| Boot image | [`qnx/imagen/medjay.build`](../software/qnx/imagen/medjay.build) | `startup-x86`, `procnto-smp-instr` ([line 17](../software/qnx/imagen/medjay.build#L17)), `slogger2`, `devc-ser8250`, `pipe`, `ham`, `ksh` and the 17 programs in `/proc/boot` |
-| `mkifs` | [`Makefile:86`](../software/Makefile#L86) | `make QNX=1 imagen` |
+| Boot image | [`qnx/imagen/medjay.build`](../software/qnx/imagen/medjay.build) | `startup-x86`, `procnto-smp-instr` ([line 17](../software/qnx/imagen/medjay.build#L17)), `slogger2`, `devc-ser8250`, `pipe`, `ham`, `ksh`, the 18 programs and `intruso` in `/proc/boot` ([lines 89-109](../software/qnx/imagen/medjay.build#L89-L109)) |
+| `mkifs` | [`Makefile:90`](../software/Makefile#L90) | `make QNX=1 imagen` |
 | Serial driver | [`qnx/imagen/medjay.build:26`](../software/qnx/imagen/medjay.build#L26) | Two 8250 UARTs: `/dev/ser1` console, `/dev/ser2` ground link |
-| Raw serial line | [`qnx/estacion.c:178-181`](../software/qnx/estacion.c#L178-L181) | `open()`, `cfmakeraw()`, 115200 baud |
-| QEMU launcher | [`qnx/imagen/qemu.py:58-61`](../software/qnx/imagen/qemu.py#L58-L61) | `-kernel medjay.ifs`, both serial ports on local TCP |
+| Raw serial line | [`qnx/estacion.c:183-186`](../software/qnx/estacion.c#L183-L186) | `open()`, `cfmakeraw()`, 115200 baud |
+| QEMU launcher | [`qnx/imagen/qemu.py:62-65`](../software/qnx/imagen/qemu.py#L62-L65) | `-kernel medjay.ifs`, both serial ports on local TCP |
+| QEMU acceleration | [`qnx/imagen/qemu.py:55-61`](../software/qnx/imagen/qemu.py#L55-L61) | `--acel tcg` (default, emulated CPU), `whpx` (Windows) or `kvm` (Linux) |
 
-**Tested:** booted in QEMU on 03-12-2026; `medjay -h` lists the 24 scenarios; ground station veto travelled from the browser through `/dev/ser2` and the drone's radio process to the mission.
+**Tested:** booted in QEMU on 03-12-2026 and 07-12-2026; `medjay -h` lists every scenario in `src/casos.c`; ground station veto travelled from the browser through `/dev/ser2` and the drone's radio process to the mission.
 
 ## Not used yet
 
 | Feature | Plan |
 |---|---|
-| Security policies (`secpol`) | `libsecpol.so.1` is in the image ([line 50](../software/qnx/imagen/medjay.build#L50)) but no policy is compiled. Plan: one type per process, allowed to reach only the channels in `src/rutas.c` |
 | Adaptive partitioning | Not available in QNX 8.0; `SCHED_SPORADIC` is used instead |
-| Kernel event tracing | Plan: `tracelogger` during the loop to publish a latency histogram on KVM or hardware |
+| Kernel event tracing | Plan: `tracelogger` during the loop to publish a latency histogram with hardware virtualisation or on hardware |

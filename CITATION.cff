@@ -5,10 +5,10 @@ title: "MedJay 2.0: an autonomous medical drone on QNX 8.0"
 abstract: >-
   Concept and flight software of a VTOL flying-wing drone that lowers a MARCH
   medical kit to a wounded soldier and runs an inflatable tourniquet with a
-  real-time control loop. The software is written in C11 and runs as 17
+  real-time control loop. The software is written in C11 and runs as 18
   processes on QNX 8.0 using message passing, a resource manager,
   SCHED_SPORADIC scheduling and the High Availability Manager. The same code
-  simulates 24 mission scenarios on a PC. Built for the QNX Global
+  simulates 27 mission scenarios on a PC. Built for the QNX Global
   Hackathon 2026, category Robotics and Medical.
 authors:
   - family-names: "Milán"
