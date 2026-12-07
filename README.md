@@ -29,20 +29,20 @@
 
 ## Overview
 
-MedJay 2.0 is an autonomous medical drone concept for front-line casualty care. A soldier's wrist monitor detects a life-threatening bleed and sends a short signed and encrypted alert. The command post has 30 seconds to veto; if nobody does, the drone takes off on its own, finds the casualty with GPS, a thermal camera and a UWB beacon, and lowers a 2.3 kg MARCH medical kit on a 20 m winch without landing. Inside the kit, an inflatable tourniquet is held at 229 mmHg by a real-time control loop that only a medic's signature can loosen.
+MedJay 2.0 is an autonomous medical drone concept for front-line casualty care. A soldier's wrist monitor detects a life-threatening bleed and sends a short signed and encrypted alert. The command post has 30 seconds to veto; if nobody does, the drone takes off on its own, finds the casualty with GPS, a thermal camera and a UWB beacon, and lowers a 2.3 kg MARCH medical kit on a 20 m winch without landing. Before it lowers the kit, a LiDAR measures the real height and looks for a gap clear of branches and wires. Inside the kit, an inflatable tourniquet is held at 229 mmHg by a real-time control loop that only a medic's signature can loosen.
 
 The airframe is a 3.2 m VTOL flying wing with four lift fans hidden inside the wing behind louvers that close in cruise. It cruises at 120 km/h and has a radius of about 54 km with a 20 % energy reserve.
 
-The mission computer runs **QNX 8.0**. The flight software is written in C11 and split into 17 programs that talk only through QNX message passing. The same C modules also build with plain GCC on a PC, where they run as one program and simulate all 24 mission scenarios.
+The mission computer runs **QNX 8.0**. The flight software is written in C11 and split into 18 programs that talk only through QNX message passing. A QNX security policy gives each process its own type and lets it reach only the processes it talks to. The same C modules also build with plain GCC on a PC, where they run as one program and simulate all 27 mission scenarios.
 
 | Key figure | Value | Source |
 |---|---|---|
-| Alert to kit on the ground, casualty at 20 km | 13.5 min | simulation (`hemorragia20`) |
+| Alert to kit on the ground, casualty at 20 km | 13.6 min | simulation (`hemorragia20`) |
 | Radius with 20 % reserve | 54.4 km in still air, 49.5 km with 10 m/s wind | simulation (`sim_mision radio`) |
 | Tourniquet to 229 mmHg | 7.6 s, then 99.7 % of the time within ±10 mmHg | simulation (`hemorragia20`) |
-| QNX programs | 17 (16 per mission plus the `carga` load generator) | [`software/qnx/`](software/qnx) |
-| Automated tests | 58, all passing | [`software/test/pruebas.c`](software/test/pruebas.c) |
-| Mission scenarios | 24 | [`software/src/casos.c`](software/src/casos.c) |
+| QNX programs | 18 (17 per mission, supervisor included, plus the `carga` load generator) | [`software/qnx/`](software/qnx) |
+| Automated tests | 65, all passing | [`software/test/pruebas.c`](software/test/pruebas.c) |
+| Mission scenarios | 27 | [`software/src/casos.c`](software/src/casos.c) |
 
 Airframe figures come from design calculations and the simulator. There is no thrust bench data or flight test yet.
 
@@ -62,22 +62,27 @@ make demo                # Linux and macOS
 mingw32-make demo        # Windows (Git Bash)
 ```
 
-`make demo` builds the software, runs the 58 tests, runs the 24 scenarios and then prints every event of one mission. Choose the mission with `make demo SCENARIO=matar-ia`. The programs print in Spanish, the team's working language. Trimmed output, with translations after `#`:
+`make demo` builds the software, runs the 65 tests, runs the 27 scenarios and then prints every event of one mission. Choose the mission with `make demo SCENARIO=matar-ia`. The programs print in Spanish, the team's working language. Trimmed output, with translations after `#`:
 
 ```text
-58 bien, 0 mal                                                   # 58 passed, 0 failed
+65 bien, 0 mal                                                   # 65 passed, 0 failed
 
-Caso           Resultado    Cofre en (min)  Batería al aterrizar  Kit
-hemorragia20   entregado              13.5  1094 Wh (58%)         M1 M2 M3 M4 C7 H8
-hemorragia55   rechazada                 -  -                     -
-suplantacion   entregado              16.0   985 Wh (52%)         M1 M2 M3 M4 C7 H8
+Caso           Resultado                   Cofre en      Batería Kit
+                                              (min)  al aterrizar
+hemorragia20   entregado                       13.6 1086 Wh (58%) M1 M2 M3 M4 C7 H8
+...
+hemorragia55   rechazada                          -             - -
+...
+arbol          entregado                       11.1 1195 Wh (63%) M1 M2 M3 M4 C7 H8
+arbol-sin-lidar no entregado                       - 1206 Wh (64%) M1 M2 M3 M4 C7 H8
 ...
 Radio máximo con reserva del 20 %: 54.4 km sin viento, 49.5 km con 10 m/s.
 
-     425.8 s  [escena] Se mata el proceso «ia» en pleno vuelo     # the AI process is killed in cruise
-     955.3 s  La IA propone M1 M2 M3 M4 C7 H8 (urgencia inmediata) # it is back and proposes the kit
-    1008.2 s  Cofre en el suelo junto al herido; recoge el cable  # kit on the ground
-Resultado: entregado                                             # result: delivered
+     425.8 s  [escena] Se mata el proceso «ia» en pleno vuelo        # the AI process is killed in cruise
+     955.3 s  La IA propone M1 M2 M3 M4 C7 H8 (urgencia inmediata)    # it is back and proposes the kit
+     955.3 s  Por qué: hemorragia; shock; pierna; FC 142, PAS 78, SpO2 94%   # and says why
+    1014.2 s  Cofre en el suelo junto al herido; recoge el cable     # kit on the ground
+Resultado: entregado                                                # result: delivered
 ```
 
 Each scenario also writes a tamper-evident black box to `software/out/caja_negra_<scenario>.log`.
@@ -110,6 +115,7 @@ flowchart LR
     end
     subgraph HW[Simulated hardware]
         pixhawk["pixhawk<br/>resource manager /dev/pixhawk"]
+        lidar["lidar<br/>resource manager /dev/lidar"]
         manguito["manguito<br/>cuff, 100 ms watchdog"]
     end
     subgraph WORLD[Simulated world]
@@ -128,6 +134,7 @@ flowchart LR
     ia -- kit proposal --> mision
     mision -- search --> buscador
     buscador -- "UWB challenge" --> monitor
+    buscador -- "height and gap, read/write" --> lidar
     mision -- winch --> cofre
     escena -- inflate --> torniquete
     torniquete -- "MsgSend every 20 ms" --> manguito
@@ -136,7 +143,7 @@ flowchart LR
     mision -- events --> registro
 ```
 
-Processes, all 28 message types, timing and failure handling: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Processes, all 30 message types, the LiDAR, the security policy, timing and failure handling: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Why QNX
 
@@ -144,27 +151,28 @@ Every row links to the code that uses the feature. The full list, with how each 
 
 | QNX feature | Where | What it gives the drone |
 |---|---|---|
-| Native message passing (`MsgSend`, `MsgReceive`, `MsgReply`) | [`src/bus_qnx.c`](software/src/bus_qnx.c#L95-L123), [`src/bus_qnx.c`](software/src/bus_qnx.c#L190-L208) | 28 message types between isolated processes, synchronous and copy-based, no shared mutable state |
+| Native message passing (`MsgSend`, `MsgReceive`, `MsgReply`) | [`src/bus_qnx.c`](software/src/bus_qnx.c#L95-L123), [`src/bus_qnx.c`](software/src/bus_qnx.c#L190-L208) | 30 message types between isolated processes, synchronous and copy-based, no shared mutable state |
 | Name service (`name_attach`, `name_open`) | [`src/bus_qnx.c`](software/src/bus_qnx.c#L141), [`qnx/manguito.c`](software/qnx/manguito.c#L76) | Processes find each other by name and reconnect after a restart |
-| Resource manager | [`qnx/pixhawk.c`](software/qnx/pixhawk.c#L215-L226) | The flight controller appears as `/dev/pixhawk` and speaks MAVLink v2, like a real serial port |
+| Resource manager | [`qnx/pixhawk.c`](software/qnx/pixhawk.c#L215-L226), [`qnx/lidar.c`](software/qnx/lidar.c#L64-L77) | The flight controller appears as `/dev/pixhawk` and speaks MAVLink v2, like a real serial port. The LiDAR appears as `/dev/lidar` |
 | `SCHED_SPORADIC` | [`qnx/torniquete.c`](software/qnx/torniquete.c#L119-L137), [`qnx/vuelo.c`](software/qnx/vuelo.c#L180-L192) | The tourniquet loop has 5 ms of CPU guaranteed every 20 ms, and drops to priority 8 if it overruns |
 | High Availability Manager | [`qnx/medjay.c`](software/qnx/medjay.c#L92-L108) | `torniquete`, `vuelo`, `radio`, `ia` and `navegacion` are restarted when they die |
-| Shared memory (`shm_open`, `mmap`) | [`qnx/comun.c`](software/qnx/comun.c#L182-L190), [`qnx/torniquete.c`](software/qnx/torniquete.c#L151-L171) | A restarted tourniquet controller reads its last state and keeps squeezing |
+| Shared memory (`shm_open`, `mmap`) | [`qnx/comun.c`](software/qnx/comun.c#L191-L199), [`qnx/torniquete.c`](software/qnx/torniquete.c#L151-L171) | A restarted tourniquet controller reads its last state and keeps squeezing |
 | Kernel timeouts (`TimerTimeout`) | [`qnx/manguito.c`](software/qnx/manguito.c#L84-L85) | The cuff closes its valve if the controller is silent for 100 ms |
 | Process spawning (`posix_spawn`) | [`qnx/medjay.c`](software/qnx/medjay.c#L49-L58) | One supervisor starts and stops all mission processes |
-| Custom boot image (`mkifs`) | [`qnx/imagen/medjay.build`](software/qnx/imagen/medjay.build) | Kernel, drivers, HAM and the 17 programs in one image, no disk |
-| Serial driver (`devc-ser8250`) | [`qnx/imagen/medjay.build`](software/qnx/imagen/medjay.build#L26), [`qnx/estacion.c`](software/qnx/estacion.c#L178-L181) | Ground station link over `/dev/ser2`, like a telemetry modem |
+| Custom boot image (`mkifs`) | [`qnx/imagen/medjay.build`](software/qnx/imagen/medjay.build) | Kernel, drivers, HAM and the 18 programs in one image, no disk |
+| Serial driver (`devc-ser8250`) | [`qnx/imagen/medjay.build`](software/qnx/imagen/medjay.build#L26), [`qnx/estacion.c`](software/qnx/estacion.c#L183-L186) | Ground station link over `/dev/ser2`, like a telemetry modem |
 | `SCHED_FIFO` load | [`qnx/carga.c`](software/qnx/carga.c#L51) | Saturates the CPU to show that the real-time loop still runs |
+| Security policies (`secpol`) | [`qnx/comun.c`](software/qnx/comun.c#L140), [`qnx/imagen/medjay.secpol`](software/qnx/imagen/medjay.secpol) | Each process has its own type and can only connect to the processes it sends to. A hijacked AI process cannot reach the flight controller or the tourniquet |
 
 ## Scenarios
 
-All 24 run on the PC with `make sim` and on QNX with `medjay -x 20 <scenario>`. Results below are from the PC simulation. Each one is described in [docs/SCENARIOS.md](docs/SCENARIOS.md).
+All 27 run on the PC with `make sim` and on QNX with `medjay -x 20 <scenario>`. Results below are from the PC simulation. Each one is described in [docs/SCENARIOS.md](docs/SCENARIOS.md).
 
 | Scenario | What happens | Result |
 |---|---|---|
-| `hemorragia20` | Thigh bleed at 20 km; the cuff leaks and slips after it is applied | Delivered at 13.5 min, lands with 58 % |
-| `hemorragia40` | Thigh bleed at 40 km | Delivered at 23.5 min, 35 % |
-| `hemorragia50` | Thigh bleed at 50 km | Delivered at 28.5 min, 23 % |
+| `hemorragia20` | Thigh bleed at 20 km; the cuff leaks and slips after it is applied | Delivered at 13.6 min, lands with 58 % |
+| `hemorragia40` | Thigh bleed at 40 km | Delivered at 23.6 min, 34 % |
+| `hemorragia50` | Thigh bleed at 50 km | Delivered at 28.6 min, 23 % |
 | `hemorragia55` | Bleed at 55 km, beyond the battery | Rejected before take-off |
 | `viento` | Bleed at 40 km with 10 m/s wind | Delivered at 32.1 min, 30 % |
 | `neumotorax` | Tension pneumothorax at 15 km | Delivered, kit A5 R6 H8 |
@@ -183,6 +191,9 @@ All 24 run on the PC with `make sim` and on QNX with `medjay -x 20 <scenario>`. 
 | `dos-personas` | Another person next to the casualty | The beacon identifies the right one |
 | `enganche` | Winch cable snags | Retries, delivered |
 | `sin-medico` | Nobody confirms the kit | Acts on its own after 90 s |
+| `arbol` | Casualty under a tree | The LiDAR finds a clear gap 6 m away, delivered |
+| `arbol-sin-lidar` | The same tree, LiDAR broken | The cable snags 3 times, the winch retracts: not delivered |
+| `zanja` | Casualty in a 1.5 m ditch | The altimeter reads 21.5 m, not 20; delivered |
 | `matar-ia` | `SIGKILL` to the AI process in cruise | Restarted, asks again, delivered |
 | `matar-radio` | `SIGKILL` to the radio process | Restarted by HAM on QNX, delivered |
 | `matar-vuelo` | `SIGKILL` to the flight process | The Pixhawk keeps flying, HAM restarts the process, delivered |
@@ -193,9 +204,9 @@ All 24 run on the PC with `make sim` and on QNX with `medjay -x 20 <scenario>`. 
 make test               # or: mingw32-make test
 ```
 
-[`software/test/pruebas.c`](software/test/pruebas.c) holds 58 checks in 16 groups: SHA-256 and HMAC against official vectors (FIPS 180, RFC 4231), the 20-byte alert (replay, forgery, bit flips, encryption), triage, energy, the tourniquet loop (including a 0.4 s controller crash), MAVLink v2 frames compared byte for byte with `pymavlink`, the simulated Pixhawk, GPS spoofing, radio jamming, the UWB beacon, the winch and the black box. The [CI workflow](.github/workflows/ci.yml) builds and runs them on Ubuntu on every push.
+[`software/test/pruebas.c`](software/test/pruebas.c) holds 65 checks in 17 groups: SHA-256 and HMAC against official vectors (FIPS 180, RFC 4231), the 20-byte alert (replay, forgery, bit flips, encryption), triage, energy, the tourniquet loop (including a 0.4 s controller crash), MAVLink v2 frames compared byte for byte with `pymavlink`, the simulated Pixhawk, GPS spoofing, radio jamming, the UWB beacon, the winch, the LiDAR and the black box. The [CI workflow](.github/workflows/ci.yml) builds and runs them on Ubuntu on every push.
 
-The QNX build (`make QNX=1 imagen`) needs the QNX SDP and cannot run in public CI. It was built with `qcc` without warnings and run end to end in QEMU on 03-12-2026; see [docs/QNX-EVIDENCE.md](docs/QNX-EVIDENCE.md).
+The QNX build (`make QNX=1 imagen`) needs the QNX SDP and cannot run in public CI. It was built with `qcc` without warnings and run end to end in QEMU on 03-12-2026 and 07-12-2026, the second time also with the enforced security policy; see [docs/QNX-EVIDENCE.md](docs/QNX-EVIDENCE.md).
 
 ## Repository layout
 
@@ -207,13 +218,13 @@ medjay/
 │   │   ├── bus.c           in-memory bus for the PC simulation
 │   │   └── bus_qnx.c       the same bus over MsgSend/MsgReceive on QNX
 │   ├── qnx/                one main() per QNX process: supervisor, cuff, Pixhawk...
-│   │   └── imagen/         mkifs buildfile and QEMU launcher
-│   ├── test/pruebas.c      the 58 tests
+│   │   └── imagen/         mkifs buildfiles, security policy and QEMU launcher
+│   ├── test/pruebas.c      the 65 tests
 │   ├── ver/ver.html        plots of the first scenario (reads out/datos.js)
 │   └── Makefile            PC build, tests, simulation and QNX targets
 ├── estacion/               ground station: Python bridge and web page
 ├── web/                    public website (static, Cloudflare Pages)
-├── docs/                   architecture, QNX evidence, codelab, scenarios, renders
+├── docs/                   architecture, QNX evidence, codelab, scenarios, QEMU logs, renders
 ├── tools/                  link checker and the team's sync script
 ├── .github/                CI, issue and pull request templates
 └── Makefile                shortcuts: make demo, make test, make sim
@@ -225,26 +236,26 @@ Source identifiers and comments are in Spanish. [docs/ARCHITECTURE.md](docs/ARCH
 
 | Part | Status |
 |---|---|
-| QNX processes, message passing, HAM, `SCHED_SPORADIC`, resource manager, boot image | **Real**: runs on QNX 8.0 in QEMU (x86_64) |
+| QNX processes, message passing, HAM, `SCHED_SPORADIC`, resource managers, security policy, boot image | **Real**: runs on QNX 8.0 in QEMU (x86_64) |
 | Mission logic, alert crypto, MAVLink v2 encoder and decoder, black box | **Real code**, tested on the PC and run on QNX |
 | Flight controller | Simulated Pixhawk (`pixhawk`) with an energy model of the wing; PX4 SITL is the next step |
+| LiDAR | Simulated (`lidar`, resource manager on `/dev/lidar`): 1535 nm altimeter and a 905 nm scanner modelled on the LightWare SF45/B |
 | Cuff, pump, valve and pressure sensor | Simulated (`manguito`); simplified physiology, pending medical review |
 | Soldier, vital signs, GPS, camera, radio, enemy, weather | Simulated (`monitor`, `escena`, shared world in `/dev/shmem/medjay_mundo`) |
-| Real-time latency figures | Not valid yet: QEMU ran without hardware virtualisation (TCG), so the measured 8 ms mean wake-up delay is emulation overhead |
+| Real-time latency figures | Not valid yet: QEMU ran without hardware virtualisation (TCG), so the measured 8 to 9 ms mean wake-up delay is emulation overhead. A measurement with hardware virtualisation is planned |
 | Airframe | Design and renders only. No thrust bench, scale model or prototype |
 | Keys | Fixed demo keys in [`src/claves.c`](software/src/claves.c), for reproducible tests only |
 
 ## Roadmap
 
-Done for the hackathon: the 17 QNX programs, HAM restarts, sporadic scheduling, the Pixhawk resource manager, the boot image, 24 scenarios, 58 tests and a working ground station page.
+Done for the hackathon: the 18 QNX programs, HAM restarts, sporadic scheduling, the Pixhawk and LiDAR resource managers, the boot image, the enforced security policy, 27 scenarios, 65 tests and a redesigned ground station page with a LiDAR panel for the last metres.
 
 Next, not promised:
 
-- Measure loop latency with KVM or on a Raspberry Pi 4 (`make QNX=1 ARCH=aarch64le procesos`), with and without `carga`.
-- QNX security policies (`secpol`) so that each process can only reach the channels it needs.
+- Measure loop latency with hardware virtualisation (`qemu.py --acel kvm` or `--acel whpx`) or on a Raspberry Pi 4 (`make QNX=1 ARCH=aarch64le procesos`), with and without `carga`.
 - Replace the simulated Pixhawk with PX4 SITL; `vuelo` already speaks MAVLink and does not change.
 - Medical review of the vital-sign and cuff models.
-- Ground station design, tactical map and MEDEVAC report.
+- Tactical map and MEDEVAC report in the ground station.
 - Thrust bench, 1:2 scale model and prototype of the airframe.
 
 ## Team

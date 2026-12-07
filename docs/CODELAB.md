@@ -2,14 +2,14 @@
 
 **Kill a process in the middle of a drone mission and watch QNX bring it back.**
 
-In this codelab you take a medical drone's mission software, run it on your PC, rebuild it as 17 QNX 8.0 processes, boot it in QEMU from your own boot image, and then kill processes in mid-flight. The High Availability Manager (HAM) restarts them, a hardware watchdog holds a tourniquet while its controller is dead, and the restarted controller picks up where it left off from shared memory.
+In this codelab you take a medical drone's mission software, run it on your PC, rebuild it as 18 QNX 8.0 programs, boot it in QEMU from your own boot image, and then kill processes in mid-flight. The High Availability Manager (HAM) restarts them, a hardware watchdog holds a tourniquet while its controller is dead, and the restarted controller picks up where it left off from shared memory. An optional last step locks every process down with a security policy.
 
 | | |
 |---|---|
 | Time | about 60 minutes (15 without QNX) |
 | Level | intermediate C, basic shell |
-| You will use | message passing, `name_attach`, a resource manager, `SCHED_SPORADIC`, HAM, shared memory, `TimerTimeout`, `mkifs`, QEMU |
-| Tested on | Windows 11 with Git Bash, QNX SDP 8.0, QEMU from MSYS2 (03-12-2026). The PC part also runs in CI on Ubuntu |
+| You will use | message passing, `name_attach`, resource managers, `SCHED_SPORADIC`, HAM, shared memory, `TimerTimeout`, `mkifs`, QEMU and, optionally, `secpol` |
+| Tested on | Windows 11 with Git Bash, QNX SDP 8.0, QEMU from MSYS2 (03-12-2026 and 07-12-2026). The PC part also runs in CI on Ubuntu |
 
 ## What you will learn
 
@@ -19,6 +19,7 @@ In this codelab you take a medical drone's mission software, run it on your PC, 
 4. How to give a control loop a guaranteed CPU budget with `SCHED_SPORADIC`.
 5. How to make processes restart themselves with HAM, and how to keep state across the restart.
 6. How to build a minimal QNX boot image with `mkifs` and run it in QEMU.
+7. Optional: how to give each process its own security type, so it can only reach the channels it needs.
 
 ## Step 0. Prerequisites
 
@@ -29,7 +30,7 @@ For steps 1 to 3 (PC only):
   - macOS: `xcode-select --install`
   - Windows: [Git for Windows](https://git-scm.com/download/win) and WinLibs GCC: `winget install BrechtSanders.WinLibs.POSIX.UCRT`. Run every command from **Git Bash**, and type `mingw32-make` wherever this guide says `make`.
 
-For steps 4 to 10 (QNX):
+For steps 4 to 11 (QNX):
 
 - QNX SDP 8.0 with the **QNX SDP 8.0 High Availability Manager** package, installed from the QNX Software Center (it is a separate package; without it the link fails on `-lham`). QNX offers free non-commercial licences.
 - QEMU for x86_64.
@@ -45,19 +46,19 @@ cd medjay/software
 make prueba
 ```
 
-`prueba` means "test". The output lists 58 checks in 16 groups and ends with:
+`prueba` means "test". The output lists 65 checks in 17 groups and ends with:
 
 ```text
 Caja negra
   bien  la cadena de hashes cuadra
   bien  si alguien cambia una línea, se nota
 
-58 bien, 0 mal
+65 bien, 0 mal
 ```
 
 `bien` is "pass", `mal` is "fail". The program exits with status 1 if any check fails, which is how CI catches regressions.
 
-## Step 2. Fly the 24 missions on the PC
+## Step 2. Fly the 27 missions on the PC
 
 ```sh
 make sim
@@ -72,8 +73,9 @@ You get one line per scenario: result, minutes from the alert to the kit on the 
 ```text
      231.0 s  Nadie veta en 30 s: despega
      425.8 s  [escena] Se mata el proceso «ia» en pleno vuelo
-     955.3 s  La IA propone M1 M2 M3 M4 C7 H8 (urgencia inmediata): hemorragia; shock; pierna; ...
-    1008.2 s  Cofre en el suelo junto al herido; recoge el cable
+     955.3 s  La IA propone M1 M2 M3 M4 C7 H8 (urgencia inmediata)
+     955.3 s  Por qué: hemorragia; shock; pierna; FC 142, PAS 78, SpO2 94%
+    1014.2 s  Cofre en el suelo junto al herido; recoge el cable
 Resultado: entregado · ... · IA reiniciada
 ```
 
@@ -117,7 +119,7 @@ else { name_close(coid); dest[p].coid = -1; dest[p].reintento = 0; }   /* restar
 
 Each file in [`qnx/`](../software/qnx) is then a short `main()` that opens the bus and runs one piece. Compare [`qnx/ia.c`](../software/qnx/ia.c) with [`src/ia.c`](../software/src/ia.c).
 
-## Step 4. Build the 17 QNX programs and the boot image
+## Step 4. Build the 18 QNX programs and the boot image
 
 Load the SDP environment and build:
 
@@ -134,7 +136,7 @@ make QNX=1 imagen
 2. Links one program per file in `qnx/` into `bin/qnx/x86_64/`. Only `medjay` links `-lham`.
 3. Runs `mkifs qnx/imagen/medjay.build bin/qnx/x86_64/medjay.ifs`.
 
-Open [`qnx/imagen/medjay.build`](../software/qnx/imagen/medjay.build). It is the whole operating system: the startup program and the microkernel `procnto-smp-instr`, a startup script that starts the system logger, two serial ports with `devc-ser8250`, `pipe` and `ham`, a shell, a few utilities and our 17 programs. No disk is needed: everything lives in `/proc/boot`.
+Open [`qnx/imagen/medjay.build`](../software/qnx/imagen/medjay.build). It is the whole operating system: the startup program and the microkernel `procnto-smp-instr`, a startup script that starts the system logger, two serial ports with `devc-ser8250`, `pipe` and `ham`, a shell, a few utilities, our 18 programs and the `intruso` test tool. No disk is needed: everything lives in `/proc/boot`.
 
 > **Windows tip.** With the SDP environment loaded, `head` and `tail` in Git Bash pipes may fail. Use `/usr/bin/tail` if you need them.
 >
@@ -157,7 +159,7 @@ Listo. Prueba: medjay -h
 Try a few commands at the `#` prompt:
 
 ```sh
-medjay -h          # the 24 scenarios
+medjay -h          # the 27 scenarios
 pidin              # the processes running right now: procnto, slogger2, devc-ser8250, ham, ksh...
 ls /proc/boot      # everything that is in the image
 ```
@@ -166,7 +168,7 @@ Press `Ctrl+]` to leave the console.
 
 > Without hardware virtualisation QEMU emulates the CPU (TCG). Everything works, only slower, and timing numbers are not meaningful.
 
-## Step 6. Run a mission as 16 processes
+## Step 6. Run a mission as 17 processes
 
 ```sh
 medjay -x 20 hemorragia40
@@ -295,18 +297,71 @@ medjay -n -x 20 hemorragia20        # the same loops without real-time schedulin
 
 At ×20 the cuff goes on about 55 s into the run, so `carga` saturates the CPU for 20 s while the tourniquet is working. Note that `manguito` runs at normal priority, yet the 50 Hz exchange keeps going: a QNX server thread receives at the priority of the client that sent the message (priority inheritance through message passing).
 
-Compare the tourniquet's wake-up delay reports ("despierta con ... µs de retraso"). **This comparison is only meaningful with hardware virtualisation (KVM or WHPX) or on real hardware**; under TCG emulation the delays measure QEMU, not QNX.
+Compare the tourniquet's wake-up delay reports ("despierta con ... µs de retraso"). **This comparison is only meaningful with hardware virtualisation (KVM or WHPX) or on real hardware**; under TCG emulation the delays measure QEMU, not QNX. If your PC has virtualisation enabled, start QEMU with `python qnx/imagen/qemu.py --acel whpx` (Windows) or `--acel kvm` (Linux).
 
 **Raspberry Pi 4.** `make QNX=1 ARCH=aarch64le procesos` builds the same programs for 64-bit ARM.
 
+## Step 11. Optional: lock it down with a security policy
+
+So far any process can open a connection to any other. If someone took over the AI process, it could send orders to the flight process or the tourniquet. A QNX security policy (`secpol`) gives each process a type and lets each type connect only to what it needs.
+
+Build the image with the policy and boot it:
+
+```sh
+make QNX=1 imagen-segura                                       # from software/
+python qnx/imagen/qemu.py -i bin/qnx/x86_64/medjay-segura.ifs
+```
+
+```text
+MedJay 2.0 sobre QNX 8.0: arrancando (secpol: política obligatoria)
+Listo. Prueba: medjay -h. Tipos: pidin -f an_
+#
+```
+
+Start a mission in the background, list the types and run the intruder:
+
+```sh
+medjay -x 20 matar-ia > /dev/shmem/m.log 2>&1 &
+sleep 25                     # by now the AI has been killed and restarted
+pidin -f an_                 # every process with its own type: torniquete_t, vuelo_t, ia_t...
+intruso
+```
+
+`intruso` is a test tool, not part of the mission. It switches to the AI's type `ia_t` and tries to open seven connections:
+
+```text
+intruso: ahora soy ia_t, el tipo de la IA
+  medjay_mision      la usa     abierta                  bien
+  medjay_registro    la usa     abierta                  bien
+  medjay_vuelo       no la usa  Operation not permitted  bien
+  /dev/pixhawk       no la usa  Operation not permitted  bien
+  medjay_torniquete  no la usa  Operation not permitted  bien
+  medjay_manguito    no la usa  Operation not permitted  bien
+  medjay_radio       no la usa  Operation not permitted  bien
+intruso: la IA solo llega a lo que necesita
+```
+
+The AI reaches the mission and the black box, which it really uses. The kernel refuses the rest. In the `pidin` list, the `ia` restarted by HAM already has `ia_t` again. Run `wait`, then `tail -n 12 /dev/shmem/m.log`: the mission ends as before, with "Reinicios de ia: 1 (HAM)".
+
+Three pieces make this work:
+
+1. **Each program picks its type.** At start every program calls `secpol_transition_type(NULL, "<name>", 0)` ([`qnx/comun.c:140`](../software/qnx/comun.c#L140)). Without a policy the call does nothing, so the normal image is unchanged.
+2. **The policy.** [`qnx/imagen/medjay.secpol`](../software/qnx/imagen/medjay.secpol) has one type per process. `derive_type` rules give `torniquete` the type `torniquete_t` whether `medjay` spawned it or HAM restarted it. `channel_connect` lists the types each one may reach, taken from the routing table in `src/rutas.c`.
+3. **The image.** `make QNX=1 imagen-segura` compiles the policy on the PC with `secpolcompile` and swaps the startup script for [`arranque-segura.build`](../software/qnx/imagen/arranque-segura.build). Its first command is `secpolpush`; the system services then start with `on -T <type>`. The policy cannot change until the next boot.
+
+The policy was not written from scratch. `make QNX=1 imagen-generar` builds an image with `secpolgenerate`, which forbids nothing and records what each type does. We flew six missions on it, read `cat /dev/secpolgenerate/policy` and reviewed the result by hand.
+
+**Compare with no policy.** Boot the normal image (`python qnx/imagen/qemu.py`) and run the same commands. `intruso` now opens every connection and reports `MAL` on five lines. The logs of both runs are in [`docs/qemu/`](qemu).
+
 ## What you built
 
-- 17 programs on QNX 8.0 that share no mutable memory and talk only through messages.
-- A device driver-style resource manager that makes a simulated flight controller look like a serial port.
+- 18 programs on QNX 8.0 that share no mutable memory and talk only through messages.
+- Two device driver-style resource managers: a simulated flight controller that looks like a serial port, and a LiDAR.
 - Two control loops with a guaranteed CPU budget.
 - Automatic restart of critical processes with HAM, and state that survives the restart.
 - A hardware-style watchdog that fails safe.
 - A bootable QNX image of your own, built with `mkifs`.
+- Optionally, a security policy that keeps each process to the channels it needs.
 
 ## Troubleshooting
 

@@ -2,8 +2,8 @@
 # The real build lives in software/Makefile. On Windows run these from Git Bash
 # with mingw32-make instead of make.
 #
-#   make test        build and run the 58 unit tests
-#   make sim         run the 24 mission scenarios and print the summary table
+#   make test        build and run the 65 unit tests
+#   make sim         run the 27 mission scenarios and print the summary table
 #   make demo        tests, then the scenario table, then every event of one
 #                    scenario (SCENARIO=hemorragia20 by default)
 #   make links       check that every local link in web/ points to a file

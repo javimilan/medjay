@@ -22,10 +22,10 @@ jobs:
       - name: Build
         run: make all
 
-      - name: Unit tests (58)
+      - name: Unit tests (65)
         run: make test
 
-      - name: Mission scenarios (24)
+      - name: Mission scenarios (27)
         run: make sim
 
       - name: Show one mission

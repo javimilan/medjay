@@ -11,7 +11,7 @@
  *           una persona desde la estación de tierra (estacion/servidor.py)
  *
  * Procesos (cada uno aislado, se hablan por paso de mensajes):
- *   hardware simulado  manguito, pixhawk (/dev/pixhawk)
+ *   hardware simulado  manguito, pixhawk (/dev/pixhawk), lidar (/dev/lidar)
  *   vigilados por HAM  torniquete, vuelo, radio, ia, navegacion
  *   resto              registro, buscador, cofre, aviso, mision, escena, monitor
  * Los demás programas tienen que estar en la misma carpeta que medjay o en
