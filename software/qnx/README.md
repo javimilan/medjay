@@ -2,7 +2,7 @@
 
 > **Estado (07-12-2026):** compila con `qcc` (SDP 8.0) sin errores ni avisos y **funciona en QNX 8.0 dentro de QEMU**. La imagen de arranque es nuestra y se hace con `mkifs`. Probado de principio a fin: la misión completa con MAVLink, matar la IA en pleno vuelo (HAM la levanta), las incidencias del torniquete, el GPS falso, matar el vuelo y la radio, la radio inhibida, el LiDAR bajo un árbol, la estación de tierra y **la política de seguridad obligatoria** (`secpol`, ver abajo). Las piezas son las mismas que pasan las 65 pruebas en el PC.
 >
-> **Ojo con las cifras de tiempo real:** en el sobremesa la virtualización está desactivada en la BIOS, así que QEMU emula la CPU (TCG). El retraso del lazo que sale (8 ms de media y 17 ms de máximo) es el de la emulación, no el de QNX. Para medirlo de verdad hay que activar la virtualización (KVM o WHPX) o usar una Raspberry Pi 4.
+> **Tiempo real, medido con WHPX (07-12-2026):** con las dos CPU saturadas 20 s por `carga`, el torniquete con `SCHED_SPORADIC` no pierde ningún ciclo de 8260 y despierta como mucho 7,3 ms tarde (1 ms de media, que es el tic del reloj de QNX). Sin tiempo real (`medjay -n`) se congela 19,98 s. Ver «Medir el tiempo real» abajo. Sin aceleración (TCG) las cifras son las de la emulación (8 ms de media, 17 ms de máximo) y no valen.
 
 ## Los procesos
 
@@ -87,6 +87,24 @@ registro -v                  # comprueba la caja negra
    - `noche-sin-gps`: no sabe dónde está y vuelve.
 4. **Por qué tiempo real:** `carga -s 20` en otra consola mientras el torniquete aprieta, con `medjay` y con `medjay -n`. **Solo tiene sentido con la virtualización activada o en hardware.**
 
+## Medir el tiempo real
+
+```
+make QNX=1 imagen-whpx      # en Windows; en Linux basta la imagen normal
+qnx/imagen/medir.sh whpx    # o: qnx/imagen/medir.sh kvm
+```
+
+Lanza `hemorragia40` (torniquete sin incidencias), espera a que el manguito apriete y satura las dos CPU 20 s con `carga` (hilos `SCHED_FIFO` a prioridad 20). Luego repite con `medjay -n`.
+
+| Lazo del torniquete, con 20 s de carga | Ciclos | Perdidos | Retraso al despertar |
+|---|---|---|---|
+| `SCHED_SPORADIC`, prioridad 50 | 8260 | 0 | 1 ms de media, 7,3 ms de máximo |
+| Prioridad normal (`medjay -n`) | 7260 | 1 | se congela 19,98 s, toda la carga |
+
+Medido en QEMU con WHPX en el sobremesa (Ryzen 5 5600X, Windows 11). El log está en `docs/qemu/2026-12-07-tiempo-real-whpx.txt`. Un hipervisor sobre Windows no es un sistema de tiempo real: en el dron habrá que repetirlo en el hardware.
+
+**Por qué hace falta `imagen-whpx`:** dentro de WHPX el arranque de QNX se para en «No system clock», porque no consigue medir sus relojes. La imagen le pasa las frecuencias a `startup-x86` (`-f 3700M,3700M,1193182H`; 3700M es la frecuencia base de la CPU, se cambia con `FREQ=`). Con eso, un `sleep 60` de QNX dura 59,99 s en el reloj de Windows. `qemu.py --acel whpx` usa `-cpu max`; con la CPU por defecto no arranca.
+
 ## Política de seguridad (`secpol`)
 
 Cada proceso corre con su propio tipo y **solo puede abrir conexión con los procesos a los que manda mensajes** según `src/rutas.c`. Si alguien toma la IA, no llega al vuelo, a la Pixhawk ni al torniquete: QNX le cierra la puerta.
@@ -121,5 +139,5 @@ Con la política obligatoria, `matar-ia` y `hemorragia20` terminan igual que sin
 
 ## Pendiente
 
-- Activar la virtualización en la BIOS (o usar una Raspberry Pi) y medir de verdad el retraso del lazo, con y sin `carga`.
+- Repetir la medida del tiempo real en hardware (Raspberry Pi 4 con QNX 8.0).
 - Cambiar la Pixhawk simulada por PX4 SITL cuando haya Linux. `vuelo` no cambia: ya habla MAVLink.

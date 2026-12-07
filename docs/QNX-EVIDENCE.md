@@ -21,7 +21,7 @@ grep -nE "secpol" qnx/*.c Makefile qnx/imagen/*.build
 | Target | QNX 8.0 x86_64 in QEMU, booted from our own `mkifs` image with `-kernel` |
 | End-to-end runs in QEMU (03-12-2026) | Full mission with MAVLink; `matar-ia` (HAM restarts the AI in cruise); tourniquet incidents in `hemorragia20` (leak, slip, `SIGKILL` to the controller); `suplantacion` (GPS spoofing); `matar-vuelo`; `matar-radio`; `inhibicion` (jammed radio); ground station in manual mode (`medjay -m veto`) |
 | End-to-end runs in QEMU (07-12-2026) | Learning image (`secpolgenerate`): `hemorragia20`, `matar-ia`, `matar-vuelo`, `matar-radio`, `arbol` and `suplantacion`. Enforcing image: one type per process, `intruso` refused on 5 of 7 connections, then `matar-ia` and `hemorragia20` complete with HAM restarts. Logs in [`docs/qemu/`](qemu) |
-| Real-time figures | Not valid yet. The QEMU host had hardware virtualisation disabled, so QEMU emulated the CPU (TCG). Loop wake-up delay was 8 to 9 ms mean and about 17 ms maximum, which measures emulation, not QNX. A measurement with hardware virtualisation (`qemu.py --acel whpx` or `--acel kvm`) is planned |
+| Real-time figures | Measured with hardware virtualisation (WHPX, 07-12-2026): with both CPUs saturated for 20 s, the `SCHED_SPORADIC` tourniquet loop missed 0 of 8,260 cycles, 7.3 ms worst wake-up delay; at normal priority it froze for 19.98 s. See [Real-time scheduling](#real-time-scheduling). Earlier TCG figures (8 ms mean, 17 ms max) measured the emulator |
 | Proprietary files | None in this repository. The boot image is built locally from the buildfile and the user's own SDP |
 
 ## Feature map
@@ -95,7 +95,21 @@ The LiDAR (1535 nm altimeter and 905 nm scanner):
 | `SCHED_FIFO` load | [`qnx/carga.c:51`](../software/qnx/carga.c#L51) | One spinning thread per CPU at priority 20, between normal (10) and the loop (50) |
 | Comparison switch | [`qnx/medjay.c`](../software/qnx/medjay.c) `-n` | Runs both loops without real-time scheduling, for the side-by-side test with `carga` |
 
-**Tested:** the threads are created with these parameters in QEMU (the log prints "con SCHED_SPORADIC: prioridad 50, 5 ms garantizados cada 20 ms"). The latency comparison under load still has to be done with hardware virtualisation or on hardware.
+**Tested:** the threads are created with these parameters in QEMU (the log prints "con SCHED_SPORADIC: prioridad 50, 5 ms garantizados cada 20 ms"). Load test with hardware virtualisation (WHPX), [`qnx/imagen/medir.sh`](../software/qnx/imagen/medir.sh), log in [`2026-12-07-tiempo-real-whpx.txt`](qemu/2026-12-07-tiempo-real-whpx.txt):
+
+| Tourniquet loop, both CPUs saturated for 20 s by `carga` | Cycles | Missed | Wake-up delay |
+|---|---|---|---|
+| `SCHED_SPORADIC`, priority 50 | 8,260 | 0 | about 1 ms mean, 7.3 ms max |
+| Normal priority (`medjay -n`) | 7,260 | 1 | froze for 19.98 s, the whole load |
+
+The last line of each run, as the controller prints it:
+
+```text
+Fin. Retraso al despertar en 8260 ciclos: <50 µs 0 · <200 µs 0 · <1 ms 2213 · <5 ms 6046 · más 1. Máximo 7279 µs; perdidos 0
+Fin. Retraso al despertar en 7260 ciclos: <50 µs 0 · <200 µs 0 · <1 ms 7081 · <5 ms 160 · más 19. Máximo 19983030 µs; perdidos 1
+```
+
+QNX would not boot under WHPX at first ("No system clock"). `make QNX=1 imagen-whpx` passes the clock frequencies to `startup-x86` with `-f`; a `sleep 60` in QNX then lasts 59.99 s on the host clock.
 
 ### High Availability Manager
 
@@ -196,7 +210,7 @@ The `pidin` lines above are shortened: the log pads the name column.
 | Serial driver | [`qnx/imagen/medjay.build:26`](../software/qnx/imagen/medjay.build#L26) | Two 8250 UARTs: `/dev/ser1` console, `/dev/ser2` ground link |
 | Raw serial line | [`qnx/estacion.c:183-186`](../software/qnx/estacion.c#L183-L186) | `open()`, `cfmakeraw()`, 115200 baud |
 | QEMU launcher | [`qnx/imagen/qemu.py:62-65`](../software/qnx/imagen/qemu.py#L62-L65) | `-kernel medjay.ifs`, both serial ports on local TCP |
-| QEMU acceleration | [`qnx/imagen/qemu.py:55-61`](../software/qnx/imagen/qemu.py#L55-L61) | `--acel tcg` (default, emulated CPU), `whpx` (Windows) or `kvm` (Linux) |
+| QEMU acceleration | [`qnx/imagen/qemu.py:55-64`](../software/qnx/imagen/qemu.py#L55-L64) | `--acel tcg` (default, emulated CPU), `whpx` (Windows, with the `imagen-whpx` image) or `kvm` (Linux) |
 
 **Tested:** booted in QEMU on 03-12-2026 and 07-12-2026; `medjay -h` lists every scenario in `src/casos.c`; ground station veto travelled from the browser through `/dev/ser2` and the drone's radio process to the mission.
 

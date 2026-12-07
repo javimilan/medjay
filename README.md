@@ -242,7 +242,7 @@ Source identifiers and comments are in Spanish. [docs/ARCHITECTURE.md](docs/ARCH
 | LiDAR | Simulated (`lidar`, resource manager on `/dev/lidar`): 1535 nm altimeter and a 905 nm scanner modelled on the LightWare SF45/B |
 | Cuff, pump, valve and pressure sensor | Simulated (`manguito`); simplified physiology, pending medical review |
 | Soldier, vital signs, GPS, camera, radio, enemy, weather | Simulated (`monitor`, `escena`, shared world in `/dev/shmem/medjay_mundo`) |
-| Real-time latency figures | Not valid yet: QEMU ran without hardware virtualisation (TCG), so the measured 8 to 9 ms mean wake-up delay is emulation overhead. A measurement with hardware virtualisation is planned |
+| Real-time latency figures | Measured in QEMU with hardware virtualisation (WHPX) on a desktop PC, not on the drone's computer. With both CPUs saturated for 20 s, the `SCHED_SPORADIC` tourniquet loop missed 0 of 8,260 cycles (7.3 ms worst wake-up delay); at normal priority it froze for 19.98 s. [Log](docs/qemu/2026-12-07-tiempo-real-whpx.txt) |
 | Airframe | Design and renders only. No thrust bench, scale model or prototype |
 | Keys | Fixed demo keys in [`src/claves.c`](software/src/claves.c), for reproducible tests only |
 
@@ -252,7 +252,7 @@ Done for the hackathon: the 18 QNX programs, HAM restarts, sporadic scheduling, 
 
 Next, not promised:
 
-- Measure loop latency with hardware virtualisation (`qemu.py --acel kvm` or `--acel whpx`) or on a Raspberry Pi 4 (`make QNX=1 ARCH=aarch64le procesos`), with and without `carga`.
+- Repeat the loop latency measurement on real hardware, a Raspberry Pi 4 (`make QNX=1 ARCH=aarch64le procesos`), with and without `carga`.
 - Replace the simulated Pixhawk with PX4 SITL; `vuelo` already speaks MAVLink and does not change.
 - Medical review of the vital-sign and cuff models.
 - Tactical map and MEDEVAC report in the ground station.
