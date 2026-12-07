@@ -242,7 +242,7 @@ medjay/
 | LiDAR | Simulado (`lidar`, resource manager en `/dev/lidar`): altímetro de 1535 nm y un escáner de 905 nm basado en el LightWare SF45/B |
 | Manguito, bomba, válvula y sensor de presión | Simulados (`manguito`); fisiología simplificada, pendiente de revisión médica |
 | Soldado, constantes, GPS, cámara, radio, enemigo, tiempo | Simulados (`monitor`, `escena` y el mundo compartido en `/dev/shmem/medjay_mundo`) |
-| Cifras de tiempo real | Aún no valen: QEMU iba sin virtualización (TCG), así que los 8 a 9 ms de retraso medio son de la emulación. Está prevista una medida con virtualización por hardware |
+| Cifras de tiempo real | Medidas en QEMU con virtualización por hardware (WHPX) en un PC de sobremesa, no en el ordenador del dron. Con las dos CPU saturadas 20 s, el lazo del torniquete con `SCHED_SPORADIC` no perdió ninguno de 8260 ciclos (7,3 ms de retraso máximo); con prioridad normal se congeló 19,98 s. [Log](docs/qemu/2026-12-07-tiempo-real-whpx.txt) |
 | Dron | Solo diseño y renders. Faltan banco de empuje, maqueta y prototipo |
 | Claves | Claves fijas de demostración en [`src/claves.c`](software/src/claves.c), solo para que las pruebas den siempre lo mismo |
 
@@ -252,7 +252,7 @@ Hecho para el hackathon: los 18 programas de QNX, los reinicios con HAM, la plan
 
 Después, sin prometerlo:
 
-- Medir el retraso del lazo con virtualización por hardware (`qemu.py --acel kvm` o `--acel whpx`) o en una Raspberry Pi 4 (`make QNX=1 ARCH=aarch64le procesos`), con y sin `carga`.
+- Repetir la medida del retraso del lazo en hardware de verdad, una Raspberry Pi 4 (`make QNX=1 ARCH=aarch64le procesos`), con y sin `carga`.
 - Cambiar la Pixhawk simulada por PX4 SITL; `vuelo` ya habla MAVLink y no cambia.
 - Revisión médica de los modelos de constantes y del manguito.
 - Mapa táctico e informe MEDEVAC en la estación de tierra.

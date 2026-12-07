@@ -297,7 +297,7 @@ medjay -n -x 20 hemorragia20        # the same loops without real-time schedulin
 
 At ×20 the cuff goes on about 55 s into the run, so `carga` saturates the CPU for 20 s while the tourniquet is working. Note that `manguito` runs at normal priority, yet the 50 Hz exchange keeps going: a QNX server thread receives at the priority of the client that sent the message (priority inheritance through message passing).
 
-Compare the tourniquet's wake-up delay reports ("despierta con ... µs de retraso"). **This comparison is only meaningful with hardware virtualisation (KVM or WHPX) or on real hardware**; under TCG emulation the delays measure QEMU, not QNX. If your PC has virtualisation enabled, start QEMU with `python qnx/imagen/qemu.py --acel whpx` (Windows) or `--acel kvm` (Linux).
+Compare the tourniquet's wake-up delay reports ("despierta con ... µs de retraso"). **This comparison is only meaningful with hardware virtualisation (KVM or WHPX) or on real hardware**; under TCG emulation the delays measure QEMU, not QNX. If your PC has virtualisation enabled, run `qnx/imagen/medir.sh kvm` on Linux, or `make QNX=1 imagen-whpx` and then `qnx/imagen/medir.sh whpx` on Windows. On our desktop with WHPX, the real-time loop missed 0 of 8,260 cycles under load and the normal-priority loop froze for 19.98 s.
 
 **Raspberry Pi 4.** `make QNX=1 ARCH=aarch64le procesos` builds the same programs for 64-bit ARM.
 

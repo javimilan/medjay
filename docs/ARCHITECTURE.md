@@ -214,7 +214,14 @@ Scenarios: `arbol`, `arbol-sin-lidar` and `zanja` in [SCENARIOS.md](SCENARIOS.md
 
 All processes share the mission start time and speed through `MEDJAY_T0_NS` and `MEDJAY_VELOCIDAD`, so event times agree across processes. A process restarted by HAM does not inherit that environment; it reads the clock back from the process table in shared memory (`/medjay_pids`).
 
-**Measured latency.** On the development PC, QEMU ran without hardware virtualisation (TCG), so the loop wake-up delay measured there (8 to 9 ms mean, about 17 ms maximum) is the cost of CPU emulation, not of QNX. These figures are not valid yet. A measurement with hardware virtualisation (`qemu.py --acel whpx` or `--acel kvm`) or on a Raspberry Pi 4 is planned.
+**Measured latency (07-12-2026).** QNX 8.0 in QEMU with hardware virtualisation (WHPX) on a Ryzen 5 5600X desktop. [`qnx/imagen/medir.sh`](../software/qnx/imagen/medir.sh) runs `hemorragia40`, waits for the cuff to be inflated and saturates both CPUs for 20 s with `carga` (`SCHED_FIFO` threads at priority 20), then repeats with `medjay -n`.
+
+| Tourniquet loop, both CPUs saturated for 20 s by `carga` | Cycles | Missed | Wake-up delay |
+|---|---|---|---|
+| `SCHED_SPORADIC`, priority 50 | 8,260 | 0 | about 1 ms mean, 7.3 ms max |
+| Normal priority (`medjay -n`) | 7,260 | 1 | froze for 19.98 s, the whole load |
+
+The mean of about 1 ms matches QNX's default 1 ms clock tick. A Windows host with a hypervisor is not a real-time platform, so the worst case has to be measured again on the drone's hardware. Under CPU emulation (TCG) the delays were 8 to 9 ms mean and 17 ms max: that is QEMU, not QNX. [Log](qemu/2026-12-07-tiempo-real-whpx.txt).
 
 ## Mission state machine
 

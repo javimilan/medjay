@@ -58,7 +58,9 @@ def main():
     a = ap.parse_args()
 
     qemu = buscar_qemu()
-    acel = ["-accel", a.acel] + (["-cpu", "max"] if a.acel == "tcg" else ["-cpu", "host"] if a.acel == "kvm" else [])
+    # WHPX: con la CPU por defecto QNX no arranca; con «max» sí (y la imagen
+    # necesita las frecuencias a mano, ver make QNX=1 imagen-whpx).
+    acel = ["-accel", a.acel] + (["-cpu", "host"] if a.acel.startswith("kvm") else ["-cpu", "max"])
     args = [qemu, "-kernel", a.imagen, "-m", a.ram, "-smp", a.cpus, *acel,
             "-display", "none", "-no-reboot",
             "-serial", f"tcp:127.0.0.1:{a.puerto},server=on,wait=on",

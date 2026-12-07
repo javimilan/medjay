@@ -106,6 +106,19 @@ imagen-generar: procesos obj/medjay-generar.build
 imagen-segura: procesos obj/medjay-segura.build obj/secpol.bin
 	mkifs obj/medjay-segura.build $(BIN_QNX)/medjay-segura.ifs
 
+# Imagen para QEMU con WHPX (Windows con la Plataforma del hipervisor). Dentro
+# de WHPX el arranque de QNX no consigue medir sus relojes («No system clock»):
+# se los damos a mano. FREQ es la frecuencia base de la CPU del PC (la del TSC);
+# 3700M es la del Ryzen 5 5600X del sobremesa. Comprobado: un sleep 60 de QNX
+# dura 59,99 s en el reloj de Windows.
+FREQ ?= 3700M
+obj/whpx.build: qnx/imagen/medjay.build
+	@$(call MKDIR,obj)
+	sed 's/startup-x86 -D8250..115200 -zz/startup-x86 -D8250..115200 -z -f $(FREQ),$(FREQ),1193182H/' $< > $@
+
+imagen-whpx: procesos obj/whpx.build
+	mkifs obj/whpx.build $(BIN_QNX)/medjay-whpx.ifs
+
 # Arranca la imagen en QEMU con la consola en este terminal (ver qnx/imagen/qemu.py)
 qemu: imagen
 	python qnx/imagen/qemu.py -i $(BIN_QNX)/medjay.ifs

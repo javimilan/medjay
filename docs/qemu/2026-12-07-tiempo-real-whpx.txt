@@ -1,0 +1,52 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+MedJay 2.0 sobre QNX 8.0: arrancando
+Listo. Prueba: medjay -h
+# medjay -x 20 hemorragia40 > /dev/shmem/rt.log 2>&1 &
+[1] 8
+# sleep 80
+# carga -s 20
+[carga       1624.9 s] 2 hilos a prioridad 20 ocupan toda la CPU durante 20 s
+[carga       2024.9 s] Fin de la carga
+# wait
+[1] + Done                 medjay -x 20 hemorragia40 > /dev/shmem/rt.log 2
+# grep -E 'Lazo 50 Hz|Retraso al despertar|carga' /dev/shmem/rt.log
+[torniquete  2125.1 s] Lazo 50 Hz · despierta con 1034 µs de retraso de media y 1235 de máximo · trabajo máx. 426 µs · 0 ciclos perdidos de 5311
+[torniquete  2225.3 s] Lazo 50 Hz · despierta con 1036 µs de retraso de media y 1133 de máximo · trabajo máx. 141 µs · 0 ciclos perdidos de 5562
+[torniquete  2325.5 s] Lazo 50 Hz · despierta con 1036 µs de retraso de media y 1143 de máximo · trabajo máx. 166 µs · 0 ciclos perdidos de 5812
+[torniquete  2425.7 s] Lazo 50 Hz · despierta con 1058 µs de retraso de media y 7279 de máximo · trabajo máx. 271 µs · 0 ciclos perdidos de 6063
+[torniquete  2525.9 s] Lazo 50 Hz · despierta con 1032 µs de retraso de media y 1124 de máximo · trabajo máx. 125 µs · 0 ciclos perdidos de 6313
+[torniquete  2626.1 s] Lazo 50 Hz · despierta con 1037 µs de retraso de media y 1165 de máximo · trabajo máx. 160 µs · 0 ciclos perdidos de 6564
+[torniquete  2726.3 s] Lazo 50 Hz · despierta con 1029 µs de retraso de media y 1123 de máximo · trabajo máx. 122 µs · 0 ciclos perdidos de 6814
+[torniquete  2826.5 s] Lazo 50 Hz · despierta con 1094 µs de retraso de media y 3861 de máximo · trabajo máx. 3408 µs · 0 ciclos perdidos de 7065
+[torniquete  2926.7 s] Lazo 50 Hz · despierta con 1039 µs de retraso de media y 2375 de máximo · trabajo máx. 226 µs · 0 ciclos perdidos de 7315
+[torniquete  3026.9 s] Lazo 50 Hz · despierta con 1033 µs de retraso de media y 1139 de máximo · trabajo máx. 156 µs · 0 ciclos perdidos de 7566
+[torniquete  3127.1 s] Lazo 50 Hz · despierta con 1038 µs de retraso de media y 1809 de máximo · trabajo máx. 475 µs · 0 ciclos perdidos de 7816
+[torniquete  3227.3 s] Lazo 50 Hz · despierta con 1030 µs de retraso de media y 1109 de máximo · trabajo máx. 153 µs · 0 ciclos perdidos de 8067
+[torniquete  3307.5 s] Fin. Retraso al despertar en 8260 ciclos: <50 µs 0 · <200 µs 0 · <1 ms 2213 · <5 ms 6046 · más 1. Máximo 7279 µs; perdidos 0
+# medjay -n -x 20 hemorragia40 > /dev/shmem/nort.log 2>&1 &
+[1] 98312
+# sleep 80
+# carga -s 20
+[carga       1625.1 s] 2 hilos a prioridad 20 ocupan toda la CPU durante 20 s
+[carga       2025.2 s] Fin de la carga
+# wait
+[1] + Done                 medjay -n -x 20 hemorragia40 > /dev/shmem/nort.
+# grep -E 'Lazo 50 Hz|Retraso al despertar|carga' /dev/shmem/nort.log
+[torniquete  2125.4 s] Lazo 50 Hz · despierta con 80197 µs de retraso de media y 19983030 de máximo · trabajo máx. 19999544 µs · 1 ciclos perdidos de 4311
+[torniquete  2225.6 s] Lazo 50 Hz · despierta con 893 µs de retraso de media y 1008 de máximo · trabajo máx. 134 µs · 1 ciclos perdidos de 4561
+[torniquete  2325.8 s] Lazo 50 Hz · despierta con 896 µs de retraso de media y 990 de máximo · trabajo máx. 281 µs · 1 ciclos perdidos de 4812
+[torniquete  2426.0 s] Lazo 50 Hz · despierta con 1019 µs de retraso de media y 6937 de máximo · trabajo máx. 10413 µs · 1 ciclos perdidos de 5062
+[torniquete  2526.2 s] Lazo 50 Hz · despierta con 922 µs de retraso de media y 7360 de máximo · trabajo máx. 161 µs · 1 ciclos perdidos de 5313
+[torniquete  2626.4 s] Lazo 50 Hz · despierta con 896 µs de retraso de media y 1031 de máximo · trabajo máx. 113 µs · 1 ciclos perdidos de 5563
+[torniquete  2726.6 s] Lazo 50 Hz · despierta con 902 µs de retraso de media y 2622 de máximo · trabajo máx. 128 µs · 1 ciclos perdidos de 5814
+[torniquete  2826.8 s] Lazo 50 Hz · despierta con 891 µs de retraso de media y 992 de máximo · trabajo máx. 168 µs · 1 ciclos perdidos de 6064
+[torniquete  2927.0 s] Lazo 50 Hz · despierta con 947 µs de retraso de media y 7424 de máximo · trabajo máx. 468 µs · 1 ciclos perdidos de 6315
+[torniquete  3027.2 s] Lazo 50 Hz · despierta con 966 µs de retraso de media y 6325 de máximo · trabajo máx. 1987 µs · 1 ciclos perdidos de 6566
+[torniquete  3127.4 s] Lazo 50 Hz · despierta con 958 µs de retraso de media y 5193 de máximo · trabajo máx. 631 µs · 1 ciclos perdidos de 6816
+[torniquete  3227.6 s] Lazo 50 Hz · despierta con 963 µs de retraso de media y 6760 de máximo · trabajo máx. 4051 µs · 1 ciclos perdidos de 7066
+[torniquete  3307.8 s] Fin. Retraso al despertar en 7260 ciclos: <50 µs 0 · <200 µs 0 · <1 ms 7081 · <5 ms 160 · más 19. Máximo 19983030 µs; perdidos 1
+# 
