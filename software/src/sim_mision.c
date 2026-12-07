@@ -43,6 +43,7 @@ static cofre_t cof;
 static ia_t ia;
 static registro_t caja;
 static escena_t esc;
+static lidar_t lid;
 static int ia_caida_hasta_i;            /* «matar» la IA en el PC: deja de existir unos pasos */
 static int a_estima;                    /* navegó a estima con el dron en el aire */
 
@@ -84,6 +85,7 @@ static resumen_t correr(const caso_t *c, int registrar)
     enlace_iniciar(&enl);
     buscador_iniciar(&bus_, CLAVE_EQUIPO);
     cofre_iniciar(&cof);
+    lidar_iniciar(&lid, lidar_medir, NULL);
     ia_iniciar(&ia);
     torniquete_iniciar(&tq, 195.0);
     tq.clave_medico = CLAVE_MEDICO;
@@ -95,7 +97,7 @@ static resumen_t correr(const caso_t *c, int registrar)
 
     aviso_conectar(&av); mision_conectar(&m); monitor_conectar(&mon); torniquete_conectar(&tq);
     piloto_conectar(&pil); navegacion_conectar(&nav); enlace_conectar(&enl); buscador_conectar(&bus_);
-    cofre_conectar(&cof); ia_conectar(&ia); registro_conectar(&caja); escena_conectar(&esc);
+    cofre_conectar(&cof); lidar_conectar(&lid); ia_conectar(&ia); registro_conectar(&caja); escena_conectar(&esc);
 
     int ia_suscrita = 1, impresos = 0, fase_pub = -1;
     a_estima = 0;
@@ -117,6 +119,7 @@ static resumen_t correr(const caso_t *c, int registrar)
         enlace_paso(&enl, t);
         buscador_paso(&bus_, t);
         cofre_paso(&cof, t, DT);
+        lidar_paso(&lid, t, DT);
         if (ia_caida_hasta_i > 0) { if (--ia_caida_hasta_i == 0) r.reinicios_ia++; }
         else ia_paso(&ia, t);
         (void)ia_suscrita;
@@ -194,6 +197,9 @@ static void notas(const resumen_t *r, char *s, size_t n)
     if (a_estima) strncat(s, "navegó a estima; ", n - strlen(s) - 1);
     if (enl.t_caida > 0) strncat(s, "radio inhibida; ", n - strlen(s) - 1);
     if (m.localizado) { snprintf(b, sizeof b, "%s %.0f m; ", m.loc.resultado == LOC_VERIFICADO ? "baliza UWB," : m.loc.resultado == LOC_HUMANITARIO ? "térmica sin baliza," : "nadie,", m.loc.error_m); strncat(s, b, n - strlen(s) - 1); }
+    if (lid.hueco == HUECO_AL_LADO) { snprintf(b, sizeof b, "LiDAR: ramas encima, baja a %.0f m; ", lid.aparte); strncat(s, b, n - strlen(s) - 1); }
+    if (lid.avisado_roto) strncat(s, "LiDAR averiado; ", n - strlen(s) - 1);
+    if (cof.golpe > 0 && cof.golpe < 1) { snprintf(b, sizeof b, "cofre toca a %.1f m/s; ", cof.golpe); strncat(s, b, n - strlen(s) - 1); }
     if (cof.enganches) { snprintf(b, sizeof b, "cable enganchado %d veces; ", cof.enganches); strncat(s, b, n - strlen(s) - 1); }
     if (m.kit_confirmado) { snprintf(b, sizeof b, "confirma %s; ", m.confirmado_por); strncat(s, b, n - strlen(s) - 1); }
     else if (m.fase >= F_ENTREGA && m.cofre_pedido) strncat(s, "nadie confirma: actúa; ", n - strlen(s) - 1);

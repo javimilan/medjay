@@ -40,6 +40,8 @@ typedef enum {
     MSG_COFRE,             /* cofre     -> misión, estación                   */
     MSG_EVENTO,            /* cualquiera -> caja negra, estación              */
     MSG_IFF,               /* radio     -> defensa aérea amiga                */
+    MSG_HUECO_PEDIR,       /* misión    -> lidar: busca dónde bajar el cofre   */
+    MSG_LIDAR,             /* lidar     -> misión, cofre, estación             */
     MSG__TOTAL
 } tipo_msg_t;
 
@@ -181,11 +183,25 @@ typedef struct {
     uint8_t estado;           /* estado_cofre_t                              */
     uint8_t entregado;        /* 1 cuando el cofre ya está en el suelo y suelto */
     uint8_t alarma_temp;      /* plasma fuera de 2..25 °C                    */
+    uint8_t fallo;            /* no ha podido bajarlo: lo ha recogido         */
     float cable_m, tension_n, temp_c, golpe_g;
 } msg_cofre_t;
 
 typedef struct { float t; char pieza[12]; char texto[100]; } msg_evento_t;
 typedef struct { uint16_t codigo; double lat, lon; float alt_m; } msg_iff_t;
+
+/* LiDAR: altímetro láser hacia abajo y escáner para buscar un hueco limpio. */
+typedef struct { double lat, lon; } msg_hueco_pedir_t;      /* dónde está el herido  */
+typedef enum { HUECO_NADA = 0, HUECO_ENCIMA, HUECO_AL_LADO, HUECO_NINGUNO } hueco_t;
+typedef struct {
+    float t;
+    float agl_m;              /* altura real sobre lo que hay debajo (suelo o ramas) */
+    uint8_t agl_ok;           /* el altímetro está midiendo                  */
+    uint8_t hueco;            /* hueco_t: resultado de la última búsqueda     */
+    double lat, lon;          /* dónde bajar el cofre                        */
+    float aparte_m;           /* a cuántos metros del herido queda ese punto  */
+    float emision_s;          /* segundos que lleva emitiendo el escáner (905 nm) */
+} msg_lidar_t;
 
 typedef struct {
     tipo_msg_t tipo;
@@ -216,6 +232,8 @@ typedef struct {
         msg_cofre_t cofre;
         msg_evento_t evento;
         msg_iff_t iff;
+        msg_hueco_pedir_t hueco;
+        msg_lidar_t lidar;
     } u;
 } mensaje_t;
 

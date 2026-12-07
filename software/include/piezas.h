@@ -162,12 +162,27 @@ void buscador_paso(buscador_t *b, double t);
 /* ---------- cofre: cabrestante y registro de la carga ---------- */
 typedef struct {
     uint8_t estado;               /* estado_cofre_t                              */
-    int bajar, cortar, entregado, enganches, alarma_avisada;
-    double t, t_estado, t_pub, cable, tension, alt, temp, golpe;
+    int bajar, cortar, entregado, enganches, alarma_avisada, fallo, hay_agl;
+    double t, t_estado, t_pub, cable, tension, alt, temp, golpe, agl;
 } cofre_t;
 void cofre_iniciar(cofre_t *c);
 void cofre_conectar(cofre_t *c);
 void cofre_paso(cofre_t *c, double t, double dt);
+
+/* ---------- lidar: altímetro láser y escáner de huecos ---------- */
+#include "lidar.h"
+typedef struct {
+    lidar_leer_t leer;            /* de dónde salen las medidas (PC: el mundo; QNX: /dev/lidar) */
+    void *ctx;
+    msg_telemetria_t tel;
+    msg_hueco_pedir_t pedido;
+    int hay_tel, pedido_pendiente, fase, avisado_roto;
+    uint8_t hueco;
+    double t, t_pub, emision_s, emision_alt_s, hueco_lat, hueco_lon, aparte;
+} lidar_t;
+void lidar_iniciar(lidar_t *l, lidar_leer_t leer, void *ctx);
+void lidar_conectar(lidar_t *l);
+void lidar_paso(lidar_t *l, double t, double dt);
 
 /* ---------- ia: propone el kit y pregunta dónde está la herida ---------- */
 typedef struct {
@@ -201,7 +216,7 @@ extern const char *NOMBRE_FASE[F__TOTAL];
 #define EVENTOS_MAX 96
 typedef enum {
     RES_EN_CURSO = 0, RES_ENTREGADO, RES_VETADA, RES_RECHAZADA, RES_ABORTADA_ENERGIA,
-    RES_ABORTADA_NAV, RES_REVOCADA, RES_HUMANITARIO, RES_NO_ENCONTRADO, RES__TOTAL
+    RES_ABORTADA_NAV, RES_REVOCADA, RES_HUMANITARIO, RES_NO_ENCONTRADO, RES_NO_ENTREGADO, RES__TOTAL
 } resultado_t;
 extern const char *NOMBRE_RESULTADO[RES__TOTAL];
 
@@ -218,6 +233,9 @@ typedef struct {
     msg_kit_t kit;
     msg_constantes_t ultimas;
     int hay_tel, kit_listo, kit_confirmado, enlace_ok, recolocando, localizado, cofre_pedido, cofre_avisado;
+    int hueco_paso;               /* 0 sin pedir, 1 esperando al LiDAR, 2 yendo al hueco, 3 listo */
+    double t_hueco;
+    msg_lidar_t lidar;
     char confirmado_por[32];
     double t_aviso, t_cofre_suelo, energia_aterrizaje_wh, t_sin_enlace;
     struct { double t; char txt[120]; } ev[EVENTOS_MAX];

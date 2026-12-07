@@ -55,6 +55,16 @@ void escena_iniciar(escena_t *e, const caso_t *c, escena_ops_t ops, double base_
     mundo->otra_lat = mundo->herido_lat;
     mundo->otra_lon = base_lon + 15.0 / (M_POR_GRADO * 0.66);
     mundo->enganche = c->enganche;
+    mundo->suelo_herido = -c->zanja_m;
+    mundo->lidar_roto = c->sin_lidar;
+    mundo->nobst = 0;
+    if (c->arbol) {                                        /* copa de 5 m de radio y 12 m de alto, 1 m al sur del herido */
+        mundo->obst[0].lat = mundo->herido_lat - 1.0 / M_POR_GRADO;
+        mundo->obst[0].lon = mundo->herido_lon;
+        mundo->obst[0].radio = 5;
+        mundo->obst[0].altura = 12;
+        mundo->nobst = 1;
+    }
     mundo->soldado_cancela = c->cancela;
     mundo->visual_ok = !c->de_noche;
 }

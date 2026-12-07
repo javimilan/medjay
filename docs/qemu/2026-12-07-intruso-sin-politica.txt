@@ -1,0 +1,24 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+MedJay 2.0 sobre QNX 8.0: arrancando
+Listo. Prueba: medjay -h
+# medjay -x 20 matar-ia > /dev/shmem/m.log 2>&1 &
+[1] 8
+# sleep 25
+[ia           429.5 s] Reiniciada por HAM (arranque 2): vuelve a pedir lo que le falte
+# intruso
+intruso: sin política de seguridad: sigo con el tipo del terminal
+  medjay_mision      la usa     abierta                  bien
+  medjay_registro    la usa     abierta                  bien
+  medjay_vuelo       no la usa  abierta                  MAL
+  /dev/pixhawk       no la usa  abierta                  MAL
+  medjay_torniquete  no la usa  abierta                  MAL
+  medjay_manguito    no la usa  abierta                  MAL
+  medjay_radio       no la usa  abierta                  MAL
+intruso: la IA llega a sitios que no necesita
+# wait
+[1] + Done                 medjay -x 20 matar-ia > /dev/shmem/m.log 2>&1 
+# 

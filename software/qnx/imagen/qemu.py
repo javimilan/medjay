@@ -52,10 +52,14 @@ def main():
     ap.add_argument("--cpus", default="2")
     ap.add_argument("--ram", default="1G")
     ap.add_argument("--puerto", type=int, default=5555)
+    ap.add_argument("--acel", default="tcg",
+                    help="tcg (CPU emulada, vale en cualquier PC), whpx (Windows con la Plataforma del hipervisor) "
+                         "o kvm (Linux). Las cifras de tiempo real solo valen con whpx o kvm")
     a = ap.parse_args()
 
     qemu = buscar_qemu()
-    args = [qemu, "-kernel", a.imagen, "-m", a.ram, "-smp", a.cpus, "-cpu", "max",
+    acel = ["-accel", a.acel] + (["-cpu", "max"] if a.acel == "tcg" else ["-cpu", "host"] if a.acel == "kvm" else [])
+    args = [qemu, "-kernel", a.imagen, "-m", a.ram, "-smp", a.cpus, *acel,
             "-display", "none", "-no-reboot",
             "-serial", f"tcp:127.0.0.1:{a.puerto},server=on,wait=on",
             "-serial", f"tcp:127.0.0.1:{a.puerto + 1},server=on,wait=off"]
@@ -69,12 +73,19 @@ def main():
     def leer(hasta, limite):
         """Lee y enseña lo que sale hasta ver `hasta` al final, o hasta el límite."""
         fin = time.time() + limite
+        visto = None        # cuándo pareció llegar el prompt
         while time.time() < fin:
             if proc.poll() is not None:
                 return False
             try:
                 d = s.recv(4096)
             except socket.timeout:
+                # Un «#» al final también puede ser un comentario de lo que
+                # imprime el comando (una política de secpol, por ejemplo):
+                # solo es el prompt si después no llega nada en medio segundo.
+                if visto is not None and time.time() - visto > 0.5:
+                    buf.clear()
+                    return True
                 continue
             if not d:
                 return False
@@ -85,8 +96,9 @@ def main():
                 log.flush()
             buf.extend(d)
             if hasta and buf.rstrip(b"\r\n").endswith(hasta.rstrip()):
-                buf.clear()
-                return True
+                visto = time.time()
+            elif b"\n" in d:            # siguió saliendo texto: no era el prompt
+                visto = None
         return False
 
     try:

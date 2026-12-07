@@ -6,3 +6,5 @@ Makefile text eol=lf
 *.jpg binary
 *.png binary
 *.woff2 binary
+*.build text eol=lf
+*.secpol text eol=lf

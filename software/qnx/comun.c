@@ -12,6 +12,7 @@
 #include <sys/dispatch.h>
 #include <sys/mman.h>
 #include <sys/neutrino.h>
+#include <secpol/secpol.h>
 
 const caso_t *caso;
 
@@ -132,6 +133,12 @@ int mundo_compartido_crear(void)
 
 void comun_iniciar(const char *p)
 {
+    /* Con política de seguridad, cada programa pasa a su tipo («torniquete»
+     * da torniquete_t) antes de abrir canales o memoria compartida. Lo deciden
+     * las reglas derive_type de qnx/imagen/medjay.secpol, así que vale igual si
+     * lo lanzó medjay o si lo reinició HAM. Sin política no hace nada. */
+    int tipo = secpol_transition_type(NULL, p, 0);
+    int err_tipo = errno;
     pieza = p;
     pid_apuntar(p);
     mundo_t *mu = abrir_mundo(0);
@@ -151,6 +158,8 @@ void comun_iniciar(const char *p)
         vel = tp->velocidad;
         if (!caso) caso = caso_por_nombre(tp->caso);
     }
+    if (tipo != 0 && err_tipo != ENOTSUP)
+        registro("secpol: no puedo pasar a mi tipo (%s); sigo con el del padre", strerror(err_tipo));
 }
 
 static void vregistro(double t, const char *fmt, va_list ap)

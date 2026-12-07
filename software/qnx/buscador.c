@@ -1,20 +1,47 @@
-/* buscador: cámara térmica y baliza UWB (src/buscador.c) en su propio proceso. */
+/* buscador: los últimos metros, en su propio proceso.
+ *   - cámara térmica y baliza UWB (src/buscador.c): encontrar al herido correcto;
+ *   - LiDAR (src/lidar.c): altura real y hueco limpio para el cable. Las
+ *     medidas las lee de /dev/lidar, el driver del sensor. */
 #include "bus.h"
 #include "comun.h"
 #include "piezas.h"
+#include <fcntl.h>
+#include <unistd.h>
+
+static int fd_lidar = -1;
+
+/* lee una muestra de /dev/lidar; con barrido, pide antes el del escáner */
+static int leer_lidar(void *ctx, int barrido, lidar_muestra_t *m)
+{
+    (void)ctx;
+    if (fd_lidar == -1) fd_lidar = open("/dev/lidar", O_RDWR);
+    if (fd_lidar == -1) return -1;
+    if (barrido && write(fd_lidar, "B", 1) != 1) return -1;
+    if (read(fd_lidar, m, sizeof *m) != (ssize_t)sizeof *m) return -1;
+    return 0;
+}
 
 int main(void)
 {
     static buscador_t b;
+    static lidar_t l;
     comun_iniciar("buscador");
     buscador_iniciar(&b, CLAVE_EQUIPO);
+    lidar_iniciar(&l, leer_lidar, NULL);
     if (bus_abrir("buscador") != 0) return 1;
     buscador_conectar(&b);
-    registro("Listo: térmica a 8,5 Hz solo en los últimos metros; baliza UWB con reto de un solo uso");
+    lidar_conectar(&l);
+    registro("Listo: térmica a 8,5 Hz y baliza UWB para el herido; LiDAR en /dev/lidar para el hueco del cable");
+    double t_prev = reloj_sim();
     while (!bus_salida_pedida()) {
         bus_esperar(0.05);
-        buscador_paso(&b, reloj_sim());
+        double t = reloj_sim();
+        buscador_paso(&b, t);
+        if (t > t_prev) lidar_paso(&l, t, t - t_prev);
+        t_prev = t;
     }
+    if (l.emision_s > 0) registro("El escáner de 905 nm ha emitido %.0f s en toda la misión", l.emision_s);
+    if (fd_lidar != -1) close(fd_lidar);
     bus_cerrar();
     return 0;
 }

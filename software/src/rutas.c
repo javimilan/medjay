@@ -20,7 +20,7 @@ const unsigned RUTAS[MSG__TOTAL] = {
     [MSG_COFRE_EN_SUELO]     = A(P_ESCENA) | EST,
     [MSG_ORDEN_TORNIQUETE]   = A(P_TORNIQUETE) | A(P_MONITOR) | EST,
     [MSG_PRESION]            = EST,
-    [MSG_ESTADO_MISION]      = A(P_ESCENA) | A(P_RADIO) | A(P_IA) | EST,
+    [MSG_ESTADO_MISION]      = A(P_ESCENA) | A(P_RADIO) | A(P_IA) | A(P_BUSCADOR) | EST,
     [MSG_ORDEN_VUELO]        = A(P_VUELO),
     [MSG_TELEMETRIA]         = A(P_MISION) | A(P_NAVEGACION) | A(P_RADIO) | A(P_BUSCADOR) | A(P_COFRE) | EST,
     [MSG_SENSORES_NAV]       = A(P_NAVEGACION),
@@ -39,6 +39,8 @@ const unsigned RUTAS[MSG__TOTAL] = {
     [MSG_COFRE]              = A(P_MISION) | EST,
     [MSG_EVENTO]             = A(P_REGISTRO) | EST,
     [MSG_IFF]                = A(P_ESCENA),
+    [MSG_HUECO_PEDIR]        = A(P_BUSCADOR),                    /* el LiDAR va en el proceso buscador */
+    [MSG_LIDAR]              = A(P_MISION) | A(P_COFRE) | EST,
 };
 
 int pieza_por_nombre(const char *nombre)

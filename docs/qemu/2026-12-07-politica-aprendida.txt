@@ -1,0 +1,351 @@
+# This represents a policy that should allow a system to perform all the
+# same actions as have been observed since the policy generator has been
+# running.
+
+# There have been one or more uses of secpol_resmgr_attach() that can have
+# permissions set for them in the policy. See the mount_point entries at
+# the end.
+
+# Don't want any default abilities
+type default_rules;
+allow default_rules self:ability {};
+
+type console_t;
+type console_t__medjay;
+type console_t__medjay__aviso;
+type console_t__medjay__buscador;
+type console_t__medjay__cofre;
+type console_t__medjay__escena;
+type console_t__medjay__estacion;
+type console_t__medjay__ia;
+type console_t__medjay__lidar;
+type console_t__medjay__manguito;
+type console_t__medjay__mision;
+type console_t__medjay__monitor;
+type console_t__medjay__navegacion;
+type console_t__medjay__pixhawk;
+type console_t__medjay__radio;
+type console_t__medjay__registro;
+type console_t__medjay__torniquete;
+type console_t__medjay__vuelo;
+type devc_ser_t;
+type devc_ser_t__run;
+type ham_t;
+type ham_t__run;
+type ham_t__run__ia;
+type ham_t__run__radio;
+type ham_t__run__torniquete;
+type ham_t__run__vuelo;
+type pipe_t;
+type pipe_t__run;
+type slogger_t;
+type slogger_t__run;
+
+ability iofunc/dup allow { root };
+
+# === Rules for type console_t ============
+allow console_t self:ability {
+    spawn
+    fork
+    prot_exec
+    pgrp
+    map_fixed
+    settypeid:console_t__medjay
+};
+derive_type console_t medjay console_t__medjay;
+
+# === Rules for type console_t__medjay ============
+allow console_t__medjay self:ability {
+    spawn
+    prot_exec
+    map_fixed
+    channel_connect:ham_t,console_t__medjay__manguito,console_t__medjay__pixhawk,console_t__medjay__registro,console_t__medjay__torniquete,console_t__medjay__vuelo,console_t__medjay__radio,console_t__medjay__ia,console_t__medjay__navegacion,console_t__medjay__buscador,console_t__medjay__cofre,console_t__medjay__aviso,console_t__medjay__mision,console_t__medjay__estacion,console_t__medjay__monitor,ham_t__run__torniquete,ham_t__run__ia,ham_t__run__vuelo,ham_t__run__radio
+    settypeid:console_t__medjay__manguito,console_t__medjay__pixhawk,console_t__medjay__lidar,console_t__medjay__registro,console_t__medjay__torniquete,console_t__medjay__vuelo,console_t__medjay__radio,console_t__medjay__ia,console_t__medjay__navegacion,console_t__medjay__buscador,console_t__medjay__cofre,console_t__medjay__aviso,console_t__medjay__mision,console_t__medjay__estacion,console_t__medjay__escena,console_t__medjay__monitor
+};
+derive_type console_t__medjay manguito console_t__medjay__manguito;
+derive_type console_t__medjay pixhawk console_t__medjay__pixhawk;
+derive_type console_t__medjay lidar console_t__medjay__lidar;
+derive_type console_t__medjay registro console_t__medjay__registro;
+derive_type console_t__medjay torniquete console_t__medjay__torniquete;
+derive_type console_t__medjay vuelo console_t__medjay__vuelo;
+derive_type console_t__medjay radio console_t__medjay__radio;
+derive_type console_t__medjay ia console_t__medjay__ia;
+derive_type console_t__medjay navegacion console_t__medjay__navegacion;
+derive_type console_t__medjay buscador console_t__medjay__buscador;
+derive_type console_t__medjay cofre console_t__medjay__cofre;
+derive_type console_t__medjay aviso console_t__medjay__aviso;
+derive_type console_t__medjay mision console_t__medjay__mision;
+derive_type console_t__medjay estacion console_t__medjay__estacion;
+derive_type console_t__medjay escena console_t__medjay__escena;
+derive_type console_t__medjay monitor console_t__medjay__monitor;
+
+# === Rules for type console_t__medjay__aviso ============
+allow_attach console_t__medjay__aviso {
+    /dev/name/local/medjay_aviso
+};
+allow console_t__medjay__aviso self:ability {
+    public_channel
+    channel_connect:console_t__medjay__ia,console_t__medjay__mision,console_t__medjay__estacion,console_t__medjay__escena
+};
+
+# === Rules for type console_t__medjay__buscador ============
+allow_attach console_t__medjay__buscador {
+    /dev/name/local/medjay_buscador
+};
+allow console_t__medjay__buscador self:ability {
+    public_channel
+    channel_connect:console_t__medjay__lidar,console_t__medjay__registro,console_t__medjay__cofre,console_t__medjay__mision,console_t__medjay__estacion,console_t__medjay__monitor
+};
+
+# === Rules for type console_t__medjay__cofre ============
+allow_attach console_t__medjay__cofre {
+    /dev/name/local/medjay_cofre
+};
+allow console_t__medjay__cofre self:ability {
+    public_channel
+    channel_connect:console_t__medjay__registro,console_t__medjay__mision,console_t__medjay__estacion
+};
+
+# === Rules for type console_t__medjay__escena ============
+allow_attach console_t__medjay__escena {
+    /dev/name/local/medjay_escena
+};
+allow console_t__medjay__escena self:ability {
+    public_channel
+    channel_connect:console_t__medjay__manguito,console_t__medjay__registro,console_t__medjay__torniquete,console_t__medjay__radio,console_t__medjay__ia,console_t__medjay__mision,console_t__medjay__estacion,console_t__medjay__monitor,ham_t__run__ia,ham_t__run__radio
+};
+
+# === Rules for type console_t__medjay__estacion ============
+allow_attach console_t__medjay__estacion {
+    /dev/name/local/medjay_estacion
+};
+allow console_t__medjay__estacion self:ability {
+    public_channel
+};
+
+# === Rules for type console_t__medjay__ia ============
+allow_attach console_t__medjay__ia {
+    /dev/name/local/medjay_ia
+};
+allow console_t__medjay__ia self:ability {
+    public_channel
+    channel_connect:console_t__medjay__registro,console_t__medjay__mision,console_t__medjay__estacion,console_t__medjay__escena
+};
+
+# === Rules for type console_t__medjay__lidar ============
+allow_attach console_t__medjay__lidar {
+    /dev/lidar
+};
+allow console_t__medjay__lidar self:ability {
+    pathspace
+    public_channel
+};
+
+# === Rules for type console_t__medjay__manguito ============
+allow_attach console_t__medjay__manguito {
+    /dev/name/local/medjay_manguito
+};
+allow console_t__medjay__manguito self:ability {
+    public_channel
+};
+
+# === Rules for type console_t__medjay__mision ============
+allow_attach console_t__medjay__mision {
+    /dev/name/local/medjay_mision
+};
+allow console_t__medjay__mision self:ability {
+    public_channel
+    channel_connect:console_t__medjay__registro,console_t__medjay__vuelo,console_t__medjay__radio,console_t__medjay__ia,console_t__medjay__buscador,console_t__medjay__cofre,console_t__medjay__estacion,console_t__medjay__escena,ham_t__run__ia,ham_t__run__vuelo,ham_t__run__radio
+};
+
+# === Rules for type console_t__medjay__monitor ============
+allow_attach console_t__medjay__monitor {
+    /dev/name/local/medjay_monitor
+};
+allow console_t__medjay__monitor self:ability {
+    public_channel
+    channel_connect:console_t__medjay__ia,console_t__medjay__buscador,console_t__medjay__aviso,console_t__medjay__mision,console_t__medjay__estacion,console_t__medjay__escena,ham_t__run__ia
+};
+
+# === Rules for type console_t__medjay__navegacion ============
+allow_attach console_t__medjay__navegacion {
+    /dev/name/local/medjay_navegacion
+};
+allow console_t__medjay__navegacion self:ability {
+    public_channel
+    channel_connect:console_t__medjay__registro,console_t__medjay__vuelo,console_t__medjay__mision,console_t__medjay__estacion
+};
+
+# === Rules for type console_t__medjay__pixhawk ============
+allow_attach console_t__medjay__pixhawk {
+    /dev/pixhawk
+};
+allow console_t__medjay__pixhawk self:ability {
+    pathspace
+    public_channel
+};
+
+# === Rules for type console_t__medjay__radio ============
+allow_attach console_t__medjay__radio {
+    /dev/name/local/medjay_radio
+};
+allow console_t__medjay__radio self:ability {
+    public_channel
+    channel_connect:console_t__medjay__mision,console_t__medjay__estacion,console_t__medjay__escena
+};
+
+# === Rules for type console_t__medjay__registro ============
+allow_attach console_t__medjay__registro {
+    /dev/name/local/medjay_registro
+};
+allow console_t__medjay__registro self:ability {
+    public_channel
+};
+
+# === Rules for type console_t__medjay__torniquete ============
+allow_attach console_t__medjay__torniquete {
+    /dev/name/local/medjay_torniquete
+};
+allow console_t__medjay__torniquete self:ability {
+    public_channel
+    channel_connect:console_t__medjay__manguito,console_t__medjay__estacion
+};
+
+# === Rules for type console_t__medjay__vuelo ============
+allow_attach console_t__medjay__vuelo {
+    /dev/name/local/medjay_vuelo
+};
+allow console_t__medjay__vuelo self:ability {
+    public_channel
+    channel_connect:console_t__medjay__pixhawk,console_t__medjay__radio,console_t__medjay__navegacion,console_t__medjay__buscador,console_t__medjay__cofre,console_t__medjay__mision,console_t__medjay__estacion,ham_t__run__radio
+};
+
+# === Rules for type devc_ser_t ============
+allow_attach devc_ser_t {
+    /dev/ser1
+    /dev/ser2
+};
+allow devc_ser_t self:ability {
+    pathspace
+    rsrcdbmgr
+    session
+    prot_exec
+    interrupt:3-4
+    io:0
+    map_fixed
+    public_channel
+    settypeid:devc_ser_t__run
+};
+derive_type devc_ser_t run devc_ser_t__run;
+
+# === Rules for type devc_ser_t__run ============
+allow devc_ser_t__run self:ability {
+    session
+};
+
+# === Rules for type ham_t ============
+allow_attach ham_t {
+    /proc/ham
+    /proc/ham/.ctl
+};
+allow ham_t self:ability {
+    pathspace
+    mem_lock
+    spawn
+    prot_exec
+    priority:0-253
+    map_fixed
+    public_channel
+    channel_connect:ham_t
+    settypeid:ham_t__run,ham_t__run__torniquete,ham_t__run__ia,ham_t__run__vuelo,ham_t__run__radio
+};
+derive_type ham_t run ham_t__run;
+
+# === Rules for type ham_t__run ============
+allow ham_t__run self:ability {
+    spawn
+    prot_exec
+    priority:0-253
+    map_fixed
+    settypeid:ham_t__run__torniquete,ham_t__run__ia,ham_t__run__vuelo,ham_t__run__radio
+};
+derive_type ham_t__run torniquete ham_t__run__torniquete;
+derive_type ham_t__run ia ham_t__run__ia;
+derive_type ham_t__run vuelo ham_t__run__vuelo;
+derive_type ham_t__run radio ham_t__run__radio;
+
+# === Rules for type ham_t__run__ia ============
+allow_attach ham_t__run__ia {
+    /dev/name/local/medjay_ia
+};
+allow ham_t__run__ia self:ability {
+    public_channel
+    channel_connect:console_t__medjay__registro,console_t__medjay__mision,console_t__medjay__estacion,console_t__medjay__escena
+};
+
+# === Rules for type ham_t__run__radio ============
+allow_attach ham_t__run__radio {
+    /dev/name/local/medjay_radio
+};
+allow ham_t__run__radio self:ability {
+    public_channel
+    channel_connect:console_t__medjay__mision,console_t__medjay__estacion,console_t__medjay__escena
+};
+
+# === Rules for type ham_t__run__torniquete ============
+allow_attach ham_t__run__torniquete {
+    /dev/name/local/medjay_torniquete
+};
+allow ham_t__run__torniquete self:ability {
+    public_channel
+    channel_connect:console_t__medjay__manguito,console_t__medjay__estacion
+};
+
+# === Rules for type ham_t__run__vuelo ============
+allow_attach ham_t__run__vuelo {
+    /dev/name/local/medjay_vuelo
+};
+allow ham_t__run__vuelo self:ability {
+    public_channel
+    channel_connect:console_t__medjay__pixhawk,console_t__medjay__radio,console_t__medjay__navegacion,console_t__medjay__buscador,console_t__medjay__cofre,console_t__medjay__mision,console_t__medjay__estacion
+};
+
+# === Rules for type pipe_t ============
+allow_attach pipe_t {
+    pipe:/
+    /dev/pipe
+};
+allow pipe_t self:ability {
+    pathspace
+    prot_exec
+    map_fixed
+    public_channel
+    settypeid:pipe_t__run
+};
+derive_type pipe_t run pipe_t__run;
+
+# === Rules for type slogger_t ============
+allow_attach slogger_t {
+    /dev/slog
+    /dev/slog2/notify
+    /dev/slog2/stdout
+    /dev/slog2/stderr
+    /dev/console
+};
+allow slogger_t self:ability {
+    pathspace
+    prot_exec
+    map_fixed
+    public_channel
+    settypeid:slogger_t__run
+};
+derive_type slogger_t run slogger_t__run;
+
+# === Mount point permission rules ============
+# These represent uses of secpol_resmgr_attach(). By using mount_point
+# rules you can set the permissions used for these mount points.
+# mount_point ... /dev/console;
+# mount_point ... /dev/ser1;
+# mount_point ... /dev/ser2;
+# mount_point ... /proc/ham;
+# mount_point ... /proc/ham/.ctl;

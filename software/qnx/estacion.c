@@ -71,8 +71,9 @@ static void al_mensaje(const mensaje_t *m, void *ctx)
     switch (m->tipo) {
     case MSG_ESTADO_MISION: {
         const msg_estado_t *e = &m->u.estado;
-        linea("{\"k\":\"estado\",\"t\":%.1f,\"fase\":%d,\"nombre\":\"%s\",\"km\":%.2f,\"alt\":%.1f,\"wh\":%.0f,\"w\":%.0f}",
-              e->t, e->fase, e->fase >= 0 && e->fase < F__TOTAL ? NOMBRE_FASE[e->fase] : "?", e->x_km, e->alt_m, e->energia_wh, e->potencia_w);
+        linea("{\"k\":\"estado\",\"t\":%.1f,\"fase\":%d,\"nombre\":\"%s\",\"km\":%.2f,\"alt\":%.1f,\"wh\":%.0f,\"w\":%.0f,\"caso\":\"%s\"}",
+              e->t, e->fase, e->fase >= 0 && e->fase < F__TOTAL ? NOMBRE_FASE[e->fase] : "?", e->x_km, e->alt_m, e->energia_wh, e->potencia_w,
+              caso ? caso->nombre : "?");
         break; }
     case MSG_TELEMETRIA: {
         if (t - ult_tel < 1.0 * reloj_velocidad() / 2) break;          /* 2 por segundo de verdad */
@@ -133,6 +134,10 @@ static void al_mensaje(const mensaje_t *m, void *ctx)
         break;
     case MSG_ORDEN_TORNIQUETE:
         linea("{\"k\":\"torniquete\",\"t\":%.1f,\"inflar\":%u,\"obj\":%.0f}", t, m->u.orden.inflar, m->u.orden.objetivo_mmhg);
+        break;
+    case MSG_LIDAR:
+        linea("{\"k\":\"lidar\",\"t\":%.1f,\"agl\":%.1f,\"agl_ok\":%u,\"hueco\":%u,\"aparte\":%.1f,\"emision\":%.0f}",
+              m->u.lidar.t, m->u.lidar.agl_m, m->u.lidar.agl_ok, m->u.lidar.hueco, m->u.lidar.aparte_m, m->u.lidar.emision_s);
         break;
     case MSG_EVENTO:
         json_txt(a, sizeof a, m->u.evento.texto);
