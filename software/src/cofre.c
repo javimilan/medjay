@@ -8,6 +8,10 @@
  *     cerca del suelo (cae poco) y sigue.
  *   - Cuando la tensión cae a casi cero, el cofre está en el suelo: suelta el
  *     gancho y recoge el cable a 1 m/s.
+ *   - Con la altura real del LiDAR frena los últimos 2 m (0,2 m/s): el
+ *     cofre toca el suelo despacio aunque el herido esté en una zanja.
+ *   - Si el cable se engancha tres veces (ramas, cables), no insiste: recoge
+ *     el cofre y avisa. Un cofre colgado de un árbol no le sirve a nadie.
  *   - Registra la temperatura del plasma liofilizado (se conserva entre 2 y
  *     25 °C) y los golpes. */
 #include "piezas.h"
@@ -20,6 +24,7 @@
 #define MASA_KG      2.3
 #define G            9.81
 #define V_BAJA       0.5
+#define V_FRENA      0.2         /* los últimos 2 m, si el LiDAR da la altura */
 #define V_SUBE       1.0
 #define ESPERA_S     3.0
 #define TAU_TEMP_S   (3 * 3600.0)   /* cofre aislado */
@@ -46,10 +51,32 @@ static void al_orden(const mensaje_t *msg, void *ctx)
 
 static void al_telemetria(const mensaje_t *msg, void *ctx) { ((cofre_t *)ctx)->alt = msg->u.telemetria.alt_m; }
 
+static void al_lidar(const mensaje_t *msg, void *ctx)
+{
+    cofre_t *c = ctx;
+    c->hay_agl = msg->u.lidar.agl_ok;
+    if (c->hay_agl) c->agl = msg->u.lidar.agl_m;
+}
+
+/* lo que hay de verdad debajo del dron (para la física, no para el software) */
+static void debajo(double *fondo, double *copa)
+{
+    double hn = (mundo->herido_lat - mundo->dron_lat) * 111195.0;
+    double he = (mundo->herido_lon - mundo->dron_lon) * 111195.0 * cos(mundo->dron_lat * 3.14159265358979 / 180.0);
+    *fondo = mundo->dron_alt - (hypot(hn, he) < 3.0 ? mundo->suelo_herido : 0.0);
+    *copa = 0;
+    for (int i = 0; i < mundo->nobst; i++) {
+        double on = (mundo->obst[i].lat - mundo->dron_lat) * 111195.0;
+        double oe = (mundo->obst[i].lon - mundo->dron_lon) * 111195.0 * cos(mundo->dron_lat * 3.14159265358979 / 180.0);
+        if (hypot(on, oe) < mundo->obst[i].radio && mundo->obst[i].altura > *copa) *copa = mundo->obst[i].altura;
+    }
+}
+
 void cofre_conectar(cofre_t *c)
 {
     bus_suscribir(MSG_ORDEN_COFRE, al_orden, c);
     bus_suscribir(MSG_TELEMETRIA, al_telemetria, c);
+    bus_suscribir(MSG_LIDAR, al_lidar, c);
 }
 
 static void publicar(cofre_t *c, double t)
@@ -62,6 +89,7 @@ static void publicar(cofre_t *c, double t)
     m.u.cofre.tension_n = (float)c->tension;
     m.u.cofre.temp_c = (float)c->temp;
     m.u.cofre.golpe_g = (float)c->golpe;
+    m.u.cofre.fallo = (uint8_t)c->fallo;
     bus_publicar(&m);
     c->t_pub = t;
 }
@@ -93,24 +121,34 @@ void cofre_paso(cofre_t *c, double t, double dt)
         c->tension = 0;
         if (c->bajar) { c->bajar = 0; a_estado(c, CF_BAJANDO, t); evento(t, "cofre", "Baja el cofre con el cabrestante desde %.0f m", c->alt); }
         break;
-    case CF_BAJANDO:
-        c->cable += V_BAJA * dt;
+    case CF_BAJANDO: {
+        double fondo, copa;
+        debajo(&fondo, &copa);
+        int frena = c->hay_agl && c->agl - c->cable < 2.0;
+        double v = frena ? V_FRENA : V_BAJA;
+        c->cable += v * dt;
         c->tension = MASA_KG * G;
-        if (mundo->enganche && c->enganches < 2 && c->cable > c->alt * 0.5 + c->enganches * 2) {
+        int ramas = copa > 0 && c->cable > fondo - copa + c->enganches * 0.5;   /* el cofre entra en la copa */
+        int otro = mundo->enganche && c->enganches < 2 && c->cable > c->alt * 0.5 + c->enganches * 2;
+        if (ramas || otro) {
             c->enganches++;
             c->tension = 6 * MASA_KG * G;
             a_estado(c, CF_ENGANCHADO, t);
-            evento(t, "cofre", "¡Tensión de %.0f N! Algo engancha el cable a %.1f m: para", c->tension, c->cable);
-        } else if (c->cable >= c->alt - 0.1) {
-            c->cable = c->alt;
+            evento(t, "cofre", "Tensión de %.0f N: algo engancha el cable a %.1f m. Para", c->tension, c->cable);
+        } else if (c->cable >= fondo - 0.05) {
+            c->cable = fondo;
             c->tension = 0.5;
+            c->golpe = v;
             a_estado(c, CF_EN_SUELO, t);
         }
-        break;
+        break; }
     case CF_ENGANCHADO:
         if (t - c->t_estado >= ESPERA_S) {
-            if (c->enganches >= 2 && c->alt - c->cable < 8) cortar(c, t);
-            else {
+            if (c->enganches >= 3) {
+                c->fallo = 1;
+                evento(t, "cofre", "Tercer enganche: no insiste. Recoge el cofre");
+                a_estado(c, CF_SUBIENDO, t);
+            } else {
                 c->cable -= 2;
                 if (c->cable < 0) c->cable = 0;
                 evento(t, "cofre", "Sube 2 m y lo vuelve a intentar");
@@ -121,7 +159,7 @@ void cofre_paso(cofre_t *c, double t, double dt)
     case CF_EN_SUELO:
         if (t - c->t_estado >= 1.0) {
             c->entregado = 1;
-            evento(t, "cofre", "Cofre en el suelo: la tensión cae a cero, suelta el gancho y recoge el cable");
+            evento(t, "cofre", "Cofre en el suelo (lo toca a %.1f m/s): la tensión cae a cero, suelta el gancho y recoge el cable", c->golpe);
             a_estado(c, CF_SUBIENDO, t);
         }
         break;

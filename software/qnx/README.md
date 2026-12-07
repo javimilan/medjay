@@ -1,12 +1,12 @@
 # MedJay en QNX: cada pieza en su proceso
 
-> **Estado (03-12-2026):** compila con `qcc` (SDP 8.0) sin errores ni avisos y **funciona en QNX 8.0 dentro de QEMU**. La imagen de arranque es nuestra y se hace con `mkifs`. Probado de principio a fin: la misión completa con MAVLink, matar la IA en pleno vuelo (HAM la levanta), las incidencias del torniquete, el GPS falso, matar el vuelo y la radio, la radio inhibida y la estación de tierra. Las piezas son las mismas que pasan las 58 pruebas en el PC.
+> **Estado (07-12-2026):** compila con `qcc` (SDP 8.0) sin errores ni avisos y **funciona en QNX 8.0 dentro de QEMU**. La imagen de arranque es nuestra y se hace con `mkifs`. Probado de principio a fin: la misión completa con MAVLink, matar la IA en pleno vuelo (HAM la levanta), las incidencias del torniquete, el GPS falso, matar el vuelo y la radio, la radio inhibida, el LiDAR bajo un árbol, la estación de tierra y **la política de seguridad obligatoria** (`secpol`, ver abajo). Las piezas son las mismas que pasan las 65 pruebas en el PC.
 >
 > **Ojo con las cifras de tiempo real:** en el sobremesa la virtualización está desactivada en la BIOS, así que QEMU emula la CPU (TCG). El retraso del lazo que sale (8 ms de media y 17 ms de máximo) es el de la emulación, no el de QNX. Para medirlo de verdad hay que activar la virtualización (KVM o WHPX) o usar una Raspberry Pi 4.
 
 ## Los procesos
 
-17 programas. Cada uno está aislado y se habla con los demás por paso de mensajes (`MsgSend`/`MsgReceive`).
+18 programas, más `intruso` para probar la política. Cada uno está aislado y se habla con los demás por paso de mensajes (`MsgSend`/`MsgReceive`).
 
 | Programa | Qué hace | QNX |
 |---|---|---|
@@ -19,6 +19,7 @@
 | `buscador` | Térmica a 8,5 Hz solo en los últimos metros y baliza UWB con reto de un solo uso | |
 | `cofre` | Cabrestante sin aterrizar, enganche del cable y temperatura del plasma | |
 | `torniquete` | Lazo de control a 50 Hz del manguito | Hilo `SCHED_SPORADIC`: prioridad 50, 5 ms cada 20 ms. Estado en memoria compartida para no soltar al reiniciarse. Vigilado por HAM |
+| `lidar` | Hace de LiDAR: altímetro de 1535 nm y escáner de 905 nm. `read()` da una muestra; `write("B")` pide un barrido | *Resource manager* en `/dev/lidar` |
 | `manguito` | Hace de hardware del torniquete. Si el control calla 100 ms, para la bomba y cierra la válvula | `name_attach`, `TimerTimeout` |
 | `aviso` | Comprueba la firma del aviso cifrado, las repeticiones y los monitores revocados | |
 | `mision` | Máquina de estados de la misión | |
@@ -27,6 +28,7 @@
 | `monitor` | El monitor del soldado (simulado) y su baliza UWB | |
 | `escena` | Los de fuera (mando, médico, compañero, enemigo, defensa aérea) y el mundo del caso | `kill` de verdad para las demos |
 | `carga` | Satura la CPU para comparar con y sin tiempo real | Hilos `SCHED_FIFO` |
+| `intruso` | Hace de IA comprometida: pasa al tipo `ia_t` y prueba a abrir conexiones. No va en la misión | `secpol_transition_type`, `name_open`, `open` |
 
 ### Cómo se hablan
 
@@ -43,7 +45,8 @@ Hace falta el SDP 8.0 con el paquete **«QNX SDP 8.0 High Availability Manager»
 ```
 source ~/qnx800/qnxsdp-env.sh
 cd software
-make QNX=1 imagen            # los 17 programas y la imagen bin/qnx/x86_64/medjay.ifs
+make QNX=1 imagen            # los 18 programas y la imagen bin/qnx/x86_64/medjay.ifs
+make QNX=1 imagen-segura     # la misma imagen con la política obligatoria (medjay-segura.ifs)
 python qnx/imagen/qemu.py    # la arranca en QEMU con la consola en el terminal
 ```
 
@@ -51,6 +54,8 @@ python qnx/imagen/qemu.py    # la arranca en QEMU con la consola en el terminal
 - **`qemu.py`:**
   - **Comandos:** con `-c "comando"` (se puede repetir) los teclea y sale; `-o archivo` guarda la consola.
   - **Consolas:** la principal sale por 127.0.0.1:5555 y `/dev/ser2` por 127.0.0.1:5556, que es la que usa la estación.
+  - **Otra imagen:** `-i bin/qnx/x86_64/medjay-segura.ifs`.
+  - **Aceleración:** `--acel whpx` en Windows o `--acel kvm` en Linux. Sin ella, QEMU emula la CPU.
 - **QEMU en Windows:** el de MSYS2 (`pacman -S mingw-w64-ucrt-x86_64-qemu`).
 - **Otras compilaciones:**
   - **ARM de 64 bits** (Raspberry Pi 4): `make QNX=1 ARCH=aarch64le procesos`.
@@ -59,7 +64,7 @@ python qnx/imagen/qemu.py    # la arranca en QEMU con la consola en el terminal
 Dentro de QNX:
 
 ```
-medjay -h                    # los 24 casos
+medjay -h                    # los 27 casos
 medjay -x 20 matar-ia        # misión ×20 y se mata la IA en pleno vuelo
 medjay -x 20 -m veto         # manual: el veto lo das tú desde la estación de tierra
 registro -v                  # comprueba la caja negra
@@ -82,9 +87,39 @@ registro -v                  # comprueba la caja negra
    - `noche-sin-gps`: no sabe dónde está y vuelve.
 4. **Por qué tiempo real:** `carga -s 20` en otra consola mientras el torniquete aprieta, con `medjay` y con `medjay -n`. **Solo tiene sentido con la virtualización activada o en hardware.**
 
+## Política de seguridad (`secpol`)
+
+Cada proceso corre con su propio tipo y **solo puede abrir conexión con los procesos a los que manda mensajes** según `src/rutas.c`. Si alguien toma la IA, no llega al vuelo, a la Pixhawk ni al torniquete: QNX le cierra la puerta.
+
+- **Cómo coge cada proceso su tipo:** al arrancar llama a `secpol_transition_type(NULL, "<su nombre>", 0)` (`qnx/comun.c`). Las reglas `derive_type` dicen a qué tipo pasa: `torniquete` da `torniquete_t` tanto si lo lanzó `medjay` como si lo reinició HAM. Sin política, la llamada no hace nada.
+- **De dónde sale la política:**
+  1. `make QNX=1 imagen-generar` hace una imagen con `secpolgenerate`, que no prohíbe nada y apunta todo lo que hace cada tipo;
+  2. en ella volamos seis casos (con reinicios de HAM) y sacamos `cat /dev/secpolgenerate/policy` (guardada en `docs/qemu/2026-12-07-politica-aprendida.txt`);
+  3. la revisamos a mano en [`imagen/medjay.secpol`](imagen/medjay.secpol): un tipo por pieza, cada regla con su porqué y lo que faltaba marcado como «añadido».
+- **La imagen segura:** `make QNX=1 imagen-segura` compila la política en el PC (`secpolcompile`, sin `-m`: no se puede cambiar una vez cargada) y la mete en la imagen. Lo primero que hace el guion de arranque es `secpolpush`; luego arranca los servicios con `on -T <tipo>`. Las dos imágenes con política salen de `medjay.build` cambiando solo el guion de arranque (`imagen/arranque-generar.build` y `imagen/arranque-segura.build`).
+- **La prueba** (en la imagen segura):
+
+```
+medjay -x 20 matar-ia > /dev/shmem/m.log 2>&1 &
+pidin -f an_                 # cada proceso con su tipo: torniquete_t, vuelo_t, ia_t...
+intruso
+```
+
+```
+intruso: ahora soy ia_t, el tipo de la IA
+  medjay_mision      la usa     abierta                  bien
+  medjay_registro    la usa     abierta                  bien
+  medjay_vuelo       no la usa  Operation not permitted  bien
+  /dev/pixhawk       no la usa  Operation not permitted  bien
+  medjay_torniquete  no la usa  Operation not permitted  bien
+  medjay_manguito    no la usa  Operation not permitted  bien
+  medjay_radio       no la usa  Operation not permitted  bien
+intruso: la IA solo llega a lo que necesita
+```
+
+Con la política obligatoria, `matar-ia` y `hemorragia20` terminan igual que sin ella: entrega, reinicio de HAM y torniquete sin soltar. El log completo está en `docs/qemu/2026-12-07-secpol-segura.txt`. En la imagen normal, sin política, `intruso` abre todas las conexiones.
+
 ## Pendiente
 
 - Activar la virtualización en la BIOS (o usar una Raspberry Pi) y medir de verdad el retraso del lazo, con y sin `carga`.
-- Políticas de seguridad (`secpol`) para que cada proceso solo hable con quien debe: sería la «jaula» de verdad de la presentación y puntúa en el bonus de QNX.
 - Cambiar la Pixhawk simulada por PX4 SITL cuando haya Linux. `vuelo` no cambia: ya habla MAVLink.
-- Diseño de la estación de tierra con Arnau.

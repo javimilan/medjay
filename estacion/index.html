@@ -5,229 +5,331 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MedJay · estación de tierra</title>
 <style>
-  :root {
-    --fondo: #f4f5f2; --carta: #ffffff; --texto: #1d211f; --suave: #66706a; --linea: #dfe3dd;
-    --bien: #1f7a4d; --aviso: #b06a00; --mal: #b3261e; --acento: #1f5d8a;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --fondo: #121513; --carta: #1b1f1c; --texto: #e7ebe6; --suave: #9aa59d; --linea: #2c322e;
-            --bien: #4fbf86; --aviso: #e5a33a; --mal: #f0776e; --acento: #6fb0e0; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.45 system-ui, sans-serif; }
-  header { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; padding: 14px 16px; border-bottom: 1px solid var(--linea); }
-  header h1 { font-size: 18px; margin: 0; }
-  .suave { color: var(--suave); }
-  .punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--mal); margin-right: 6px; }
-  .punto.ok { background: var(--bien); }
-  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; padding: 12px 16px 24px; }
-  section { background: var(--carta); border: 1px solid var(--linea); border-radius: 10px; padding: 12px 14px; }
-  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); margin: 0 0 8px; }
-  .grande { font-size: 22px; font-weight: 650; }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; }
-  dt { color: var(--suave); } dd { margin: 0; font-variant-numeric: tabular-nums; }
-  .bien { color: var(--bien); } .aviso { color: var(--aviso); } .mal { color: var(--mal); }
-  button { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--linea); background: var(--fondo); color: var(--texto); cursor: pointer; margin: 4px 6px 0 0; }
-  button:hover { border-color: var(--acento); }
-  button.armado { background: var(--mal); color: #fff; border-color: var(--mal); }
-  .barra { height: 8px; background: var(--linea); border-radius: 4px; overflow: hidden; margin: 6px 0; }
-  .barra > div { height: 100%; background: var(--acento); width: 0; transition: width .3s; }
-  canvas { width: 100%; height: 120px; display: block; }
-  #eventos { grid-column: 1 / -1; }
-  #lista { max-height: 340px; overflow: auto; font-size: 13.5px; }
-  #lista div { padding: 3px 0; border-bottom: 1px dashed var(--linea); }
-  #lista b { font-weight: 600; color: var(--suave); display: inline-block; min-width: 76px; }
-  #respuesta { min-height: 1.4em; }
+@font-face { font-family: "Archivo"; src: url("assets/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: "JetBrains Mono"; src: url("assets/jetbrainsmono-var-latin.woff2") format("woff2"); font-weight: 400 700; }
+:root {
+  --bg: #0b0c0b; --panel: #151715; --panel-2: #1b1d1b;
+  --line: rgba(232, 230, 225, .1); --line-2: rgba(232, 230, 225, .18);
+  --text: #e8e6e1; --muted: #9a9b95; --faint: #62645f;
+  --red: #e5261c; --red-2: #ff4136; --red-dim: rgba(229, 38, 28, .14);
+  --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { background: var(--bg); }
+body { margin: 0; color: var(--text); font: 400 15px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2 { margin: 0; font-weight: 800; font-stretch: 72%; text-transform: uppercase; letter-spacing: -.01em; line-height: .95; }
+h1 { font-size: clamp(30px, 3.4vw, 46px); }
+h2 { font-size: 13px; font-family: var(--mono); font-weight: 500; font-stretch: 100%; letter-spacing: .14em; color: var(--muted); }
+.mono { font-family: var(--mono); }
+.muted { color: var(--muted); }
+.rojo { color: var(--red-2); }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+header img { height: 22px; width: auto; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.meta b { color: var(--text); font-weight: 600; }
+.punto { display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--faint); vertical-align: 1px; }
+.punto.ok { background: var(--text); }
+.punto.mal { background: var(--red); }
+
+main { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
+section { background: var(--bg); padding: 18px 20px 20px; }
+section > h2 { margin-bottom: 14px; }
+.s8 { grid-column: span 8; } .s4 { grid-column: span 4; } .s6 { grid-column: span 6; } .s12 { grid-column: span 12; }
+@media (max-width: 1100px) { .s8, .s4, .s6 { grid-column: span 12; } }
+
+/* trayecto */
+.fase { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+#mapa { width: 100%; height: 230px; margin: 14px 0 6px; display: block; }
+.cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.cifras div { background: var(--bg); padding: 10px 12px; }
+.cifras span { display: block; font: 500 11px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.cifras b { display: block; margin-top: 6px; font: 600 clamp(20px, 2.2vw, 28px)/1 var(--mono); white-space: nowrap; }
+@media (max-width: 560px) { .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* pasos */
+.pasos { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
+.pasos div { padding-top: 8px; border-top: 2px solid var(--line-2); font: 500 10.5px/1.25 var(--mono); letter-spacing: .04em; color: var(--faint); text-transform: uppercase; }
+.pasos div.hecho { border-color: var(--muted); color: var(--muted); }
+.pasos div.ahora { border-color: var(--red); color: var(--text); }
+@media (max-width: 760px) { .pasos { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 10px; } }
+
+/* datos */
+dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; margin: 0; }
+dt { color: var(--muted); font-size: 14px; }
+dd { margin: 0; font: 500 14px/1.4 var(--mono); text-align: right; }
+dd.alarma { color: var(--red-2); }
+.vital { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: 14px; }
+.vital div { background: var(--bg); padding: 10px 12px; }
+.vital span { display: block; font: 500 11px/1.2 var(--mono); letter-spacing: .12em; color: var(--muted); }
+.vital b { display: block; margin-top: 6px; font: 600 26px/1 var(--mono); }
+.vital b.alarma { color: var(--red-2); }
+.nota { margin: -6px 0 12px; font-size: 12px; }
+.kit { font: 700 clamp(22px, 2.4vw, 30px)/1.1 var(--mono); letter-spacing: .04em; margin: 2px 0 6px; }
+
+/* botones: rectos; uno lleno (rojo) para la acción principal */
+.btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+button { height: 42px; padding: 0 16px; font: 600 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text); background: transparent; border: 1px solid var(--line-2); border-radius: 0; cursor: pointer; }
+button:hover { border-color: var(--text); }
+button.lleno { background: var(--red); border-color: var(--red); color: #fff; }
+button.lleno:hover { background: var(--red-2); border-color: var(--red-2); }
+button:disabled, button:disabled:hover { background: transparent; border-color: var(--line); color: var(--muted); cursor: default; }
+button.armado { background: var(--red-dim); border-color: var(--red); color: var(--red-2); }
+button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+#respuesta { margin-top: 12px; font: 500 12px/1.4 var(--mono); color: var(--muted); min-height: 1.4em; }
+
+/* torniquete */
+#grafico { width: 100%; height: 170px; display: block; margin-top: 4px; }
+.presion { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px; }
+.presion b { font: 600 34px/1 var(--mono); }
+
+/* registro */
+#lista { max-height: 320px; overflow: auto; font: 400 13px/1.5 var(--mono); }
+#lista div { display: grid; grid-template-columns: 70px 92px 1fr; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+#lista .t { color: var(--faint); text-align: right; }
+#lista .p { color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: .08em; padding-top: 2px; }
+@media (max-width: 560px) { #lista div { grid-template-columns: 54px 1fr; } #lista .p { display: none; } }
+footer { padding: 14px 20px 22px; font: 500 11px/1.5 var(--mono); letter-spacing: .08em; color: var(--faint); text-transform: uppercase; }
 </style>
 </head>
 <body>
 <header>
-  <h1>MedJay · estación de tierra</h1>
-  <span><span id="punto" class="punto"></span><span id="linea">sin línea con el dron</span></span>
-  <span class="suave" id="caso"></span>
+  <img src="assets/medjay-logo.svg" alt="MedJay">
+  <div class="meta">
+    <span><span id="punto" class="punto"></span><b id="linea">Sin línea con el dron</b></span>
+    <span>Caso <b id="caso">-</b></span>
+    <span>Reloj de misión <b id="reloj">-</b></span>
+  </div>
 </header>
+
 <main>
-  <section>
-    <h2>Misión</h2>
-    <div class="grande" id="fase">-</div>
-    <div class="barra"><div id="progreso"></div></div>
+  <section class="s8">
+    <div class="fase"><h1 id="fase">Esperando aviso</h1><span class="mono muted" id="modo">-</span></div>
+    <svg id="mapa" role="img" aria-label="Trayecto del dron entre la base y el herido"></svg>
+    <div class="cifras">
+      <div><span>Distancia a base</span><b id="km">-</b></div>
+      <div><span>Altura</span><b id="alt">-</b></div>
+      <div><span>Batería</span><b id="wh">-</b></div>
+      <div><span>Potencia</span><b id="w">-</b></div>
+    </div>
+  </section>
+
+  <section class="s4">
+    <h2>Soldado</h2>
+    <div class="vital">
+      <div><span>FC lpm</span><b id="fc">-</b></div>
+      <div><span>PAS mmHg</span><b id="pas">-</b></div>
+      <div><span>SpO2 %</span><b id="spo2">-</b></div>
+    </div>
+    <p class="muted nota" id="nota-spo2" hidden>* SpO2 poco fiable: piel fría, tensión baja o movimiento.</p>
     <dl>
-      <dt>Distancia a la base</dt><dd id="km">-</dd>
-      <dt>Altura</dt><dd id="alt">-</dd>
-      <dt>Batería</dt><dd id="wh">-</dd>
-      <dt>Potencia</dt><dd id="w">-</dd>
-      <dt>Reloj de la misión</dt><dd id="t">-</dd>
+      <dt>Aviso</dt><dd id="aviso">ninguno</dd>
+      <dt>Respiración</dt><dd id="fr">-</dd>
+      <dt>Temperatura de la piel</dt><dd id="temp">-</dd>
+      <dt>Reserva (IRC)</dt><dd id="irc">-</dd>
+      <dt>Herida</dt><dd id="zona">-</dd>
     </dl>
   </section>
 
-  <section>
+  <section class="s12">
+    <h2>Misión</h2>
+    <div class="pasos" id="pasos"></div>
+  </section>
+
+  <section class="s4">
+    <h2>Material propuesto por la IA</h2>
+    <div class="kit" id="kit">-</div>
+    <div class="muted" id="motivo">La IA propone; una persona confirma. Si nadie contesta en 90 s, el dron actúa.</div>
+    <div class="btns"><button class="lleno" data-cmd="confirmar" id="b-kit">Confirmar kit</button></div>
+  </section>
+
+  <section class="s4">
+    <h2>Últimos metros</h2>
+    <dl>
+      <dt>Herido</dt><dd id="loc">-</dd>
+      <dt>Altura real (LiDAR 1535 nm)</dt><dd id="agl">-</dd>
+      <dt>Hueco para el cable</dt><dd id="hueco">-</dd>
+      <dt>Escáner 905 nm emitido</dt><dd id="emision">-</dd>
+      <dt>Cofre</dt><dd id="cofre">-</dd>
+      <dt>Plasma</dt><dd id="plasma">-</dd>
+    </dl>
+  </section>
+
+  <section class="s4">
     <h2>Navegación y enlace</h2>
     <dl>
       <dt>Se sitúa con</dt><dd id="fuente">-</dd>
       <dt>Incertidumbre</dt><dd id="inc">-</dd>
       <dt>GPS</dt><dd id="gps">-</dd>
-      <dt>Enlace con el dron</dt><dd id="enlace">-</dd>
+      <dt>Enlace</dt><dd id="enlace">-</dd>
       <dt>Aviso LoRa en el aire</dt><dd id="lora">-</dd>
     </dl>
   </section>
 
-  <section>
-    <h2>Soldado</h2>
-    <dl>
-      <dt>Aviso</dt><dd id="aviso">ninguno</dd>
-      <dt>Pulso</dt><dd id="fc">-</dd>
-      <dt>Tensión</dt><dd id="pas">-</dd>
-      <dt>Saturación</dt><dd id="spo2">-</dd>
-      <dt>Respiración</dt><dd id="fr">-</dd>
-      <dt>Temperatura</dt><dd id="temp">-</dd>
-      <dt>Reserva (IRC)</dt><dd id="irc">-</dd>
-    </dl>
-  </section>
-
-  <section>
-    <h2>Material (lo propone la IA)</h2>
-    <div class="grande" id="kit">-</div>
-    <div class="suave" id="motivo"></div>
-    <dl style="margin-top:8px">
-      <dt>Herida</dt><dd id="zona">-</dd>
-      <dt>Herido</dt><dd id="loc">-</dd>
-      <dt>Cofre</dt><dd id="cofre">-</dd>
-      <dt>Plasma</dt><dd id="plasma">-</dd>
-    </dl>
-    <button data-cmd="confirmar">Confirmar el kit (médico)</button>
-  </section>
-
-  <section>
+  <section class="s8">
     <h2>Torniquete</h2>
-    <div class="grande" id="presion">-</div>
-    <canvas id="grafico" width="600" height="240"></canvas>
-    <div class="suave" id="alarma"></div>
-    <button data-cmd="aflojar" data-seguro="1">Autorizar aflojarlo (firma del médico)</button>
+    <div class="presion"><b id="presion">-</b><span class="mono muted" id="alarma">Sin manguito puesto</span></div>
+    <svg id="grafico" role="img" aria-label="Presión del manguito frente a la presión de oclusión"></svg>
+    <div class="btns"><button data-cmd="aflojar" data-seguro="1">Autorizar aflojarlo · firma del médico</button></div>
   </section>
 
-  <section>
+  <section class="s4">
     <h2>Puesto de mando</h2>
-    <p class="suave" style="margin:0 0 6px">Las órdenes viajan por la radio del dron: si la inhiben, esperan en cola.</p>
-    <button data-cmd="veto" data-seguro="1">Vetar el despegue</button>
-    <button data-cmd="revocar" data-seguro="1">Revocar el monitor del soldado 17</button>
-    <div id="respuesta" class="suave"></div>
+    <p class="muted" style="margin:0">Las órdenes suben por la radio del dron. Si está inhibida, esperan en cola.</p>
+    <div class="btns">
+      <button data-cmd="veto" data-seguro="1">Vetar despegue</button>
+      <button data-cmd="revocar" data-seguro="1">Revocar monitor 17</button>
+    </div>
+    <div id="respuesta"></div>
   </section>
 
-  <section id="eventos">
-    <h2>Lo que pasa</h2>
+  <section class="s12">
+    <h2>Registro</h2>
     <div id="lista"></div>
   </section>
 </main>
+<footer>MedJay 2.0 · estación de tierra · datos por /dev/ser2 desde QNX 8.0</footer>
+
 <script>
+{
 const $ = id => document.getElementById(id);
-const FUENTE = ["GPS", "cámara (odometría visual)", "a estima (inercial)"];
-const ZONA = ["no se sabe", "pierna", "brazo", "ingle, axila o cuello", "tronco"];
-const COFRE = ["recogido", "bajando", "enganchado", "en el suelo", "subiendo el cable", "cable cortado"];
-const LOC = { 1: "verificado con la baliza UWB", 2: "sin verificar (humanitario)", 3: "no encontrado" };
+const FASES = ["Espera", "Veto", "Despegue", "Transición", "Crucero", "Búsqueda", "Confirmación", "Cofre", "Transición", "Vuelta", "Aterrizaje"];
+const FUENTE = ["GPS", "Cámara", "A estima"];
+const ZONA = ["No se sabe", "Pierna", "Brazo", "Ingle, axila o cuello", "Tronco"];
+const COFRE = ["Recogido", "Bajando", "Enganchado", "En el suelo", "Subiendo cable", "Cable cortado"];
+const LOC = { 1: "Verificado con UWB", 2: "Sin verificar", 3: "No encontrado" };
+const HUECO = ["-", "Libre encima", "A un lado", "Ninguno"];
 const URG = { 1: "inmediata", 2: "urgente", 3: "demorable" };
-const FASES = 11;
-let presion = [], util = 1887;
+const BASE = [48.5, 35.0];
+const F_CONFIRMACION = 6;   /* índice en FASES */
+let presion = [], ruta = [], herido = null, dron = null, fase = -1, util = 1887;
 
-function txt(id, v, clase) { const e = $(id); e.textContent = v; e.className = clase || ""; }
+const txt = (id, v, mal) => { const e = $(id); e.textContent = v; e.classList.toggle("alarma", !!mal); };
 
-function aplicar(m) {
-  switch (m.k) {
-    case "foto":
-      presion = m.presion || [];
-      linea(m.conectado);
-      Object.values(m.ultimo || {}).forEach(aplicar);
-      $("lista").textContent = "";
-      (m.eventos || []).forEach(aplicar);
-      dibujar();
-      break;
-    case "linea": linea(m.ok); break;
-    case "hola": txt("caso", "Caso: " + m.caso + " · misión ×" + m.velocidad); presion = []; $("lista").textContent = ""; break;
-    case "estado":
-      txt("fase", m.nombre);
-      $("progreso").style.width = Math.min(100, 100 * m.fase / FASES) + "%";
-      txt("t", m.t.toFixed(0) + " s");
-      break;
-    case "tel":
-      txt("km", (m.lat ? distancia(m) : 0).toFixed(2) + " km");
-      txt("alt", m.alt.toFixed(0) + " m");
-      txt("wh", m.wh.toFixed(0) + " Wh (" + (100 * m.wh / util).toFixed(0) + " %)", m.wh < 500 ? "aviso" : "");
-      txt("w", m.w.toFixed(0) + " W");
-      break;
-    case "nav":
-      txt("fuente", FUENTE[m.fuente] || "?", m.fuente === 0 ? "bien" : m.fuente === 1 ? "aviso" : "mal");
-      txt("inc", "±" + m.inc.toFixed(0) + " m", m.inc > 100 ? "mal" : "");
-      txt("gps", m.sospechoso ? "suplantado: no se fía de él (" + m.disc.toFixed(0) + " m de diferencia)" : "fiable", m.sospechoso ? "mal" : "bien");
-      break;
-    case "enlace":
-      txt("enlace", m.ok ? "bien" : "INHIBIDO desde hace " + m.caido.toFixed(0) + " s" + (m.cola ? " · " + m.cola + " órdenes en cola" : ""), m.ok ? "bien" : "mal");
-      txt("lora", m.lora_ms.toFixed(1) + " ms (20 bytes)");
-      break;
-    case "aviso": txt("aviso", "soldado " + m.soldado + " · gravedad " + m.grav + "/255", "mal"); break;
-    case "vit":
-      txt("fc", m.fc.toFixed(0) + " lpm", m.fc > 120 ? "mal" : "");
-      txt("pas", m.pas.toFixed(0) + " mmHg", m.pas < 90 ? "mal" : "");
-      txt("spo2", m.spo2.toFixed(0) + " %" + (m.fiable ? "" : " (no fiable)"), m.spo2 < 90 ? "mal" : "");
-      txt("fr", m.fr.toFixed(0) + " rpm");
-      txt("temp", m.temp.toFixed(1) + " °C");
-      txt("irc", m.irc.toFixed(2) + (m.tq ? " · con torniquete" : ""), m.irc < 0.4 ? "mal" : "");
-      break;
-    case "kit": txt("kit", m.kit); txt("motivo", "Urgencia " + (URG[m.urgencia] || "?") + ": " + m.motivo); break;
-    case "respuesta": txt("zona", ZONA[m.zona] || "?"); break;
-    case "loc": txt("loc", (LOC[m.resultado] || "?") + (m.error ? " · " + m.error.toFixed(0) + " m" : ""), m.resultado === 1 ? "bien" : "aviso"); break;
-    case "cofre":
-      txt("cofre", (COFRE[m.estado] || "?") + (m.cable ? " · cable " + m.cable.toFixed(1) + " m · " + m.tension.toFixed(0) + " N" : "") + (m.entregado ? " · entregado" : ""), m.estado === 2 ? "mal" : "");
-      txt("plasma", m.temp.toFixed(1) + " °C", m.alarma_temp ? "mal" : "bien");
-      break;
-    case "tq":
-      presion.push(m); if (presion.length > 600) presion.shift();
-      txt("presion", m.p.toFixed(0) + " mmHg (objetivo " + m.obj.toFixed(0) + ")", m.p < 195 ? "mal" : "bien");
-      txt("alarma", alarmas(m.alarma), m.alarma ? "mal" : "suave");
-      dibujar();
-      break;
-    case "ev": {
-      const d = document.createElement("div");
-      d.innerHTML = "<b></b> <span></span>";
-      d.firstChild.textContent = m.t.toFixed(0) + " s " + m.pieza;
-      d.lastChild.textContent = m.txt;
-      $("lista").prepend(d);
-      break; }
+function rel(lat, lon) {
+  const r = Math.PI / 180;
+  return [(lon - BASE[1]) * 111.195 * Math.cos(BASE[0] * r), (lat - BASE[0]) * 111.195];
+}
+
+function pintarPasos() {
+  $("pasos").innerHTML = FASES.map((f, i) => `<div class="${i < fase ? "hecho" : i === fase ? "ahora" : ""}">${f}</div>`).join("");
+}
+
+function mapa() {
+  const s = $("mapa"), W = s.clientWidth, H = s.clientHeight;
+  if (!W) return;
+  const pts = [[0, 0]];
+  if (herido) pts.push(herido);
+  if (dron) pts.push(dron);
+  ruta.forEach(p => pts.push(p));
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const minx = Math.min(...xs) - 1, maxx = Math.max(...xs) + 1, miny = Math.min(...ys) - 1, maxy = Math.max(...ys) + 1;
+  const k = Math.min((W - 60) / (maxx - minx), (H - 40) / (maxy - miny));
+  const ox = (W - (maxx - minx) * k) / 2, oy = (H - (maxy - miny) * k) / 2;
+  const X = p => ox + (p[0] - minx) * k, Y = p => H - (oy + (p[1] - miny) * k);
+  let g = "";
+  for (let i = 0; i <= 10; i++) g += `<line x1="${W * i / 10}" y1="0" x2="${W * i / 10}" y2="${H}" stroke="rgba(232,230,225,.05)"/>`;
+  if (herido) g += `<line x1="${X([0, 0])}" y1="${Y([0, 0])}" x2="${X(herido)}" y2="${Y(herido)}" stroke="rgba(232,230,225,.22)" stroke-dasharray="2 6"/>`;
+  if (ruta.length > 1) g += `<polyline points="${ruta.map(p => X(p) + "," + Y(p)).join(" ")}" fill="none" stroke="#9a9b95" stroke-width="1.5"/>`;
+  g += `<rect x="${X([0, 0]) - 6}" y="${Y([0, 0]) - 6}" width="12" height="12" fill="none" stroke="#e8e6e1"/>
+        <text x="${X([0, 0])}" y="${Y([0, 0]) + 24}" text-anchor="middle" fill="#9a9b95" font-family="JetBrains Mono" font-size="11" letter-spacing="1.2">BASE</text>`;
+  if (herido) g += `<circle cx="${X(herido)}" cy="${Y(herido)}" r="5" fill="#e5261c"/><circle cx="${X(herido)}" cy="${Y(herido)}" r="13" fill="none" stroke="#e5261c" stroke-opacity=".5"/>
+        <text x="${X(herido)}" y="${Y(herido) - 20}" text-anchor="middle" fill="#ff4136" font-family="JetBrains Mono" font-size="11" letter-spacing="1.2">HERIDO</text>`;
+  if (dron) {
+    const a = ruta.length > 1 ? Math.atan2(-(Y(ruta[ruta.length - 1]) - Y(ruta[ruta.length - 2])), X(ruta[ruta.length - 1]) - X(ruta[ruta.length - 2])) : Math.PI / 2;
+    const deg = 90 - a * 180 / Math.PI;
+    g += `<g transform="translate(${X(dron)} ${Y(dron)}) rotate(${deg})"><path d="M0 -9 L11 6 L4 4 L0 8 L-4 4 L-11 6 Z" fill="#e8e6e1"/></g>`;
   }
+  s.innerHTML = g;
+}
+
+function grafico() {
+  const s = $("grafico"), W = s.clientWidth, H = s.clientHeight;
+  if (!W) return;
+  const y = p => H - 8 - (p / 300) * (H - 16);
+  let g = `<line x1="0" y1="${y(195)}" x2="${W}" y2="${y(195)}" stroke="#e5261c" stroke-dasharray="4 5"/>
+    <text x="${W - 4}" y="${y(195) - 6}" text-anchor="end" fill="#ff4136" font-family="JetBrains Mono" font-size="11">OCLUSIÓN 195</text>
+    <line x1="0" y1="${y(229)}" x2="${W}" y2="${y(229)}" stroke="rgba(232,230,225,.18)"/>
+    <text x="4" y="${y(229) - 6}" fill="#9a9b95" font-family="JetBrains Mono" font-size="11">OBJETIVO 229</text>`;
+  if (presion.length > 1)
+    g += `<polyline points="${presion.map((m, i) => (i / (presion.length - 1)) * W + "," + y(m.p)).join(" ")}" fill="none" stroke="#e8e6e1" stroke-width="1.5"/>`;
+  s.innerHTML = g;
 }
 
 function alarmas(a) {
   const n = [];
   if (a & 1) n.push("riesgo de sangrado"); if (a & 2) n.push("fuga grave"); if (a & 4) n.push("sobrepresión");
-  if (a & 8) n.push("lleva más de 2 h: valorar aflojarlo"); if (a & 16) n.push("alguien intentó aflojarlo sin autorización");
+  if (a & 8) n.push("más de 2 h"); if (a & 16) n.push("intento de aflojarlo sin firma");
   return n.length ? "Alarma: " + n.join(", ") : "Sin alarmas";
 }
 
-const BASE = [48.5, 35.0];
-function distancia(m) {
-  const r = Math.PI / 180, dla = (m.lat - BASE[0]) * r, dlo = (m.lon - BASE[1]) * r;
-  const a = Math.sin(dla / 2) ** 2 + Math.cos(BASE[0] * r) * Math.cos(m.lat * r) * Math.sin(dlo / 2) ** 2;
-  return 2 * 6371 * Math.asin(Math.sqrt(a));
-}
+function linea(ok) { $("punto").className = "punto " + (ok ? "ok" : "mal"); $("linea").textContent = ok ? "Línea con el dron" : "Sin línea con el dron"; }
 
-function linea(ok) { $("punto").className = "punto" + (ok ? " ok" : ""); txt("linea", ok ? "línea con el dron" : "sin línea con el dron (¿está QEMU en marcha?)"); }
-
-function dibujar() {
-  const c = $("grafico"), g = c.getContext("2d"), W = c.width, H = c.height;
-  const css = getComputedStyle(document.documentElement);
-  g.clearRect(0, 0, W, H);
-  const y = p => H - (p / 300) * H;
-  g.strokeStyle = css.getPropertyValue("--mal"); g.setLineDash([6, 6]); g.beginPath(); g.moveTo(0, y(195)); g.lineTo(W, y(195)); g.stroke();
-  g.setLineDash([]);
-  if (!presion.length) return;
-  g.strokeStyle = css.getPropertyValue("--acento"); g.lineWidth = 2; g.beginPath();
-  presion.forEach((m, i) => { const x = (i / Math.max(1, presion.length - 1)) * W; i ? g.lineTo(x, y(m.p)) : g.moveTo(x, y(m.p)); });
-  g.stroke();
+function aplicar(m) {
+  switch (m.k) {
+    case "foto":
+      presion = m.presion || []; linea(m.conectado);
+      Object.values(m.ultimo || {}).forEach(aplicar);
+      $("lista").textContent = ""; (m.eventos || []).forEach(aplicar); grafico(); break;
+    case "linea": linea(m.ok); break;
+    case "hola": $("caso").textContent = m.caso + " ×" + m.velocidad; presion = []; ruta = []; herido = null; $("lista").textContent = ""; break;
+    case "estado":
+      fase = m.fase; $("fase").textContent = m.nombre; $("reloj").textContent = Math.round(m.t) + " s"; pintarPasos();
+      if (m.caso && $("caso").textContent === "-") $("caso").textContent = m.caso;
+      { const b = $("b-kit"), pasado = fase > F_CONFIRMACION;
+        b.disabled = pasado; b.classList.toggle("lleno", !pasado); if (pasado) b.textContent = "Kit ya decidido"; }
+      break;
+    case "tel":
+      dron = rel(m.lat, m.lon);
+      if (!ruta.length || Math.hypot(dron[0] - ruta[ruta.length - 1][0], dron[1] - ruta[ruta.length - 1][1]) > 0.05) ruta.push(dron);
+      if (ruta.length > 800) ruta.shift();
+      $("km").textContent = Math.hypot(dron[0], dron[1]).toFixed(2) + " km";
+      $("alt").textContent = m.alt.toFixed(0) + " m";
+      txt("wh", (100 * m.wh / util).toFixed(0) + " %", m.wh < 500);
+      $("w").textContent = (m.w / 1000).toFixed(1) + " kW";
+      $("modo").textContent = m.armado ? ["En tierra", "Estacionario", "Transición", "Crucero en ala"][m.modo] || "" : "Desarmado";
+      mapa(); break;
+    case "aviso":
+      herido = rel(m.lat, m.lon); txt("aviso", "Soldado " + m.soldado + " · gravedad " + m.grav + "/255", true); mapa(); break;
+    case "vit":
+      txt("fc", m.fc.toFixed(0), m.fc > 120); txt("pas", m.pas.toFixed(0), m.pas < 90); txt("spo2", m.spo2.toFixed(0) + (m.fiable ? "" : "*"), m.spo2 < 90); $("nota-spo2").hidden = !!m.fiable;
+      $("fr").textContent = m.fr.toFixed(0) + " rpm"; $("temp").textContent = m.temp.toFixed(1) + " °C";
+      txt("irc", m.irc.toFixed(2) + (m.tq ? " · con torniquete" : ""), m.irc < 0.4); break;
+    case "nav":
+      txt("fuente", FUENTE[m.fuente] || "?", m.fuente === 2); txt("inc", "±" + m.inc.toFixed(0) + " m", m.inc > 100);
+      txt("gps", m.sospechoso ? "Suplantado (" + m.disc.toFixed(0) + " m)" : "Fiable", m.sospechoso); break;
+    case "enlace":
+      txt("enlace", m.ok ? "Bien" : "Inhibido " + m.caido.toFixed(0) + " s" + (m.cola ? " · " + m.cola + " en cola" : ""), !m.ok);
+      $("lora").textContent = m.lora_ms.toFixed(1) + " ms"; break;
+    case "kit": $("kit").textContent = m.kit; $("motivo").textContent = "Urgencia " + (URG[m.urgencia] || "?") + ". " + m.motivo; break;
+    case "respuesta": $("zona").textContent = ZONA[m.zona] || "?"; break;
+    case "loc": txt("loc", (LOC[m.resultado] || "?") + (m.error ? " · " + m.error.toFixed(0) + " m" : ""), m.resultado !== 1); break;
+    case "lidar":
+      $("agl").textContent = m.agl_ok ? m.agl.toFixed(1) + " m" : "-";
+      if (m.hueco) $("hueco").textContent = HUECO[m.hueco] + (m.hueco === 2 ? " · " + m.aparte.toFixed(0) + " m" : "");
+      $("emision").textContent = m.emision.toFixed(0) + " s"; break;
+    case "cofre":
+      txt("cofre", (COFRE[m.estado] || "?") + (m.cable ? " · " + m.cable.toFixed(1) + " m" : "") + (m.entregado ? " · entregado" : ""), m.estado === 2);
+      txt("plasma", m.temp.toFixed(1) + " °C", m.alarma_temp); break;
+    case "tq":
+      presion.push(m); if (presion.length > 600) presion.shift();
+      $("presion").textContent = m.p.toFixed(0) + " mmHg"; $("presion").classList.toggle("rojo", m.p < 195);
+      $("alarma").textContent = alarmas(m.alarma); $("alarma").classList.toggle("rojo", !!m.alarma); grafico(); break;
+    case "ev": {
+      const d = document.createElement("div");
+      d.innerHTML = '<span class="t"></span><span class="p"></span><span></span>';
+      d.children[0].textContent = m.t.toFixed(0) + " s"; d.children[1].textContent = m.pieza; d.children[2].textContent = m.txt;
+      $("lista").prepend(d); break; }
+  }
 }
 
 document.querySelectorAll("button[data-cmd]").forEach(b => {
   const texto = b.textContent;
   b.addEventListener("click", async () => {
     if (b.dataset.seguro && !b.classList.contains("armado")) {
-      b.classList.add("armado"); b.textContent = "¿Seguro? Pulsa otra vez";
+      b.classList.add("armado"); b.textContent = "Pulsa otra vez para confirmar";
       setTimeout(() => { b.classList.remove("armado"); b.textContent = texto; }, 4000);
       return;
     }
@@ -237,14 +339,23 @@ document.querySelectorAll("button[data-cmd]").forEach(b => {
     try {
       const r = await fetch("/orden", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(orden) });
       const j = await r.json();
-      txt("respuesta", j.ok ? "Enviado: " + texto : "No se ha podido enviar: " + j.error, j.ok ? "bien" : "mal");
-    } catch (e) { txt("respuesta", "No hay conexión con el servidor de la estación", "mal"); }
+      $("respuesta").textContent = j.ok ? "Enviado: " + texto : "No enviado: " + j.error;
+    } catch (e) { $("respuesta").textContent = "Sin conexión con el servidor de la estación"; }
   });
 });
 
-const flujo = new EventSource("/flujo");
-flujo.onmessage = e => aplicar(JSON.parse(e.data));
-flujo.onerror = () => linea(false);
+pintarPasos(); mapa(); grafico();
+const ro = new ResizeObserver(() => { mapa(); grafico(); });
+ro.observe($("mapa")); ro.observe($("grafico"));
+if (location.search.includes("foto")) {
+  // Una sola lectura, sin flujo abierto: para capturas con un navegador sin ventana.
+  fetch("/estado").then(r => r.json()).then(f => aplicar({k: "foto", ...f}));
+} else {
+  const flujo = new EventSource("/flujo");
+  flujo.onmessage = e => aplicar(JSON.parse(e.data));
+  flujo.onerror = () => linea(false);
+}
+}
 </script>
 </body>
 </html>

@@ -59,6 +59,7 @@ static void pruebas_nuevas(void)
 
     printf("Cofre y cabrestante\n");
     bus_iniciar(); oir_todo(); mundo_reiniciar();
+    mundo->dron_alt = 20; mundo->herido_lat = mundo->dron_lat = 48.6; mundo->herido_lon = mundo->dron_lon = 35.0;
     static cofre_t cf; cofre_iniciar(&cf); cofre_conectar(&cf); cf.alt = 20;
     mensaje_t oc = { .tipo = MSG_ORDEN_COFRE }; oc.u.orden_cofre.accion = COFRE_BAJAR; bus_publicar(&oc); bus_repartir();
     double tc = 0;
@@ -69,6 +70,34 @@ static void pruebas_nuevas(void)
     mundo->enganche = 1; cofre_iniciar(&cf); cf.alt = 20; cf.bajar = 1;
     for (tc = 0; tc < 300 && !cf.entregado; tc += 0.02) cofre_paso(&cf, tc, 0.02);
     COMPRUEBA(cf.enganches == 2 && cf.entregado, "si el cable se engancha, sube y lo vuelve a intentar");
+
+    printf("LiDAR\n");
+    mundo_reiniciar();
+    mundo->dron_alt = 20; mundo->herido_lat = mundo->dron_lat = 48.6; mundo->herido_lon = mundo->dron_lon = 35.0;
+    lidar_muestra_t lm;
+    mundo->suelo_herido = -1.5f;
+    COMPRUEBA(lidar_medir(NULL, 0, &lm) == 0 && lm.agl_ok && fabsf(lm.agl_m - 21.5f) < 0.01f, "en una zanja de 1,5 m mide 21,5 m, no 20");
+    mundo->suelo_herido = 0;
+    mundo->nobst = 1; mundo->obst[0].lat = 48.6 - 1 / 111195.0; mundo->obst[0].lon = 35.0; mundo->obst[0].radio = 5; mundo->obst[0].altura = 12;
+    COMPRUEBA(lidar_medir(NULL, 0, &lm) == 0 && fabsf(lm.agl_m - 8) < 0.01f, "bajo un árbol de 12 m, el altímetro ve las ramas a 8 m");
+    bus_iniciar(); oir_todo();
+    static lidar_t ld; lidar_iniciar(&ld, lidar_medir, NULL); lidar_conectar(&ld);
+    mensaje_t tlm = { .tipo = MSG_TELEMETRIA }; tlm.u.telemetria.lat = 48.6; tlm.u.telemetria.lon = 35.0; tlm.u.telemetria.alt_m = 20;
+    mensaje_t est = { .tipo = MSG_ESTADO_MISION }; est.u.estado.fase = F_LLEGADA;
+    mensaje_t hp = { .tipo = MSG_HUECO_PEDIR }; hp.u.hueco.lat = 48.6; hp.u.hueco.lon = 35.0;
+    bus_publicar(&tlm); bus_publicar(&est); bus_publicar(&hp); bus_repartir();
+    lidar_paso(&ld, 1, 0.02); bus_repartir();
+    COMPRUEBA(ld.hueco == HUECO_AL_LADO && ld.aparte > 5 && ld.aparte <= 8 && cuenta[MSG_LIDAR],
+              "con ramas encima del herido busca un hueco limpio a menos de 8 m");
+    COMPRUEBA(ld.emision_s > 0 && ld.emision_s < 5, "el escáner de 905 nm solo emite unos segundos");
+    mundo->nobst = 0; bus_publicar(&hp); bus_repartir(); lidar_paso(&ld, 2, 0.02);
+    COMPRUEBA(ld.hueco == HUECO_ENCIMA, "sin nada encima, baja el cofre donde está");
+    mundo->lidar_roto = 1;
+    COMPRUEBA(lidar_medir(NULL, 1, &lm) == -1, "un LiDAR averiado no da medidas inventadas");
+    mundo->lidar_roto = 0;
+    mundo->nobst = 1; cofre_iniciar(&cf); cf.alt = 20; cf.bajar = 1; mundo->enganche = 0;
+    for (tc = 0; tc < 400 && !(cf.fallo && cf.estado == CF_RECOGIDO); tc += 0.02) cofre_paso(&cf, tc, 0.02);
+    COMPRUEBA(cf.fallo && !cf.entregado && cf.enganches == 3, "bajo las ramas, al tercer enganche recoge el cofre y no insiste");
 
     printf("Triaje según dónde está la herida\n");
     msg_constantes_t c = { .fc = 135, .pas = 85, .spo2 = 95, .fr = 25, .irc = 0.3f, .spo2_fiable = 1 };

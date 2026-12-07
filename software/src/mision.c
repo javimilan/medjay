@@ -29,6 +29,7 @@
 #define ENTREGA_MAX    240.0
 #define INCERT_MAX     300.0     /* m: a estima, si no sabe dónde está, vuelve */
 #define RECOLOCA_MIN     3.0     /* m: por debajo de esto no se recoloca       */
+#define HUECO_MAX       15.0     /* s: si el LiDAR no contesta, baja donde está */
 
 const char *NOMBRE_FASE[F__TOTAL] = {
     "espera", "cuenta atrás de veto", "despegue", "transición a ala", "crucero de ida", "llegada y búsqueda del herido",
@@ -38,7 +39,7 @@ const char *NOMBRE_FASE[F__TOTAL] = {
 
 const char *NOMBRE_RESULTADO[RES__TOTAL] = {
     "en curso", "entregado", "vetada", "rechazada", "abortada (energía)", "abortada (navegación)",
-    "abortada (monitor revocado)", "humanitario", "no encontrado"
+    "abortada (monitor revocado)", "humanitario", "no encontrado", "no entregado"
 };
 
 double distancia_m(double la1, double lo1, double la2, double lo2)
@@ -126,6 +127,7 @@ static void al_telemetria(const mensaje_t *msg, void *ctx) { mision_t *m = ctx; 
 static void al_constantes(const mensaje_t *msg, void *ctx) { ((mision_t *)ctx)->ultimas = msg->u.constantes; }
 static void al_navegacion(const mensaje_t *msg, void *ctx) { ((mision_t *)ctx)->nav = msg->u.navegacion; }
 static void al_cofre(const mensaje_t *msg, void *ctx) { ((mision_t *)ctx)->cofre = msg->u.cofre; }
+static void al_lidar(const mensaje_t *msg, void *ctx) { ((mision_t *)ctx)->lidar = msg->u.lidar; }
 
 static void al_kit(const mensaje_t *msg, void *ctx)
 {
@@ -228,6 +230,7 @@ void mision_conectar(mision_t *m)
     bus_suscribir(MSG_LOCALIZADO, al_localizado, m);
     bus_suscribir(MSG_COFRE, al_cofre, m);
     bus_suscribir(MSG_ENLACE, al_enlace, m);
+    bus_suscribir(MSG_LIDAR, al_lidar, m);
 }
 
 static void kit_completo(msg_kit_t *k)
@@ -285,12 +288,38 @@ void mision_paso(mision_t *m, double t, double dt)
                 abortar(m, t, RES_HUMANITARIO, "No baja material a quien no puede verificar");
             } else abortar(m, t, RES_NO_ENCONTRADO, "No encuentra a nadie");
         }
-        if (m->fase == F_LLEGADA && (m->recolocando == 2 || (m->recolocando == 1 && cumplida(m, ORD_IR_A)))) {
+        /* encima del herido: el LiDAR busca un hueco limpio para el cable */
+        if (m->fase == F_LLEGADA && m->hueco_paso == 0 && (m->recolocando == 2 || (m->recolocando == 1 && cumplida(m, ORD_IR_A)))) {
+            mensaje_t h = { .tipo = MSG_HUECO_PEDIR };
+            h.u.hueco.lat = m->loc.lat;
+            h.u.hueco.lon = m->loc.lon;
+            m->lidar.hueco = HUECO_NADA;
+            bus_publicar(&h);
+            m->hueco_paso = 1;
+            m->t_hueco = t;
+        }
+        if (m->fase == F_LLEGADA && m->hueco_paso == 1) {
+            if (m->lidar.hueco == HUECO_AL_LADO) {
+                mision_evento(m, t, "Hay ramas o cables encima del herido: baja el cofre en un hueco a %.0f m", m->lidar.aparte_m);
+                ordenar(ORD_IR_A, m->lidar.lat, m->lidar.lon, ALT_ENTREGA);
+                m->hueco_paso = 2;
+            } else if (m->lidar.hueco == HUECO_ENCIMA) m->hueco_paso = 3;
+            else if (m->lidar.hueco == HUECO_NINGUNO) {
+                mision_evento(m, t, "No hay hueco limpio a menos de 8 m: baja con cuidado donde está");
+                m->hueco_paso = 3;
+            } else if (t - m->t_hueco > HUECO_MAX) {
+                mision_evento(m, t, "El LiDAR no contesta: baja el cofre sin comprobar qué hay debajo");
+                m->hueco_paso = 3;
+            }
+        }
+        if (m->fase == F_LLEGADA && m->hueco_paso == 2 && cumplida(m, ORD_IR_A)) m->hueco_paso = 3;
+        if (m->fase == F_LLEGADA && m->hueco_paso == 3) {
             if (!m->kit_listo) kit_completo(&m->kit);
             char lista[40];
             lista_kit(&m->kit, lista, sizeof lista);
-            mision_evento(m, t, "La IA propone %s (urgencia %s): %s", lista,
-                          m->kit.urgencia == URG_INMEDIATA ? "inmediata" : m->kit.urgencia == URG_URGENTE ? "urgente" : "demorable", m->kit.motivo);
+            mision_evento(m, t, "La IA propone %s (urgencia %s)", lista,
+                          m->kit.urgencia == URG_INMEDIATA ? "inmediata" : m->kit.urgencia == URG_URGENTE ? "urgente" : "demorable");
+            mision_evento(m, t, "Por qué: %s", m->kit.motivo);   /* aparte: los dos juntos no caben en un evento */
             a_fase(m, F_CONFIRMACION, t);
         } else if (m->fase == F_LLEGADA && tf > BUSQUEDA_MAX)
             abortar(m, t, RES_NO_ENCONTRADO, "La búsqueda no termina");
@@ -316,7 +345,12 @@ void mision_paso(mision_t *m, double t, double dt)
             mensaje_t c = { .tipo = MSG_COFRE_EN_SUELO };
             bus_publicar(&c);
         }
-        if (m->cofre_avisado && m->cofre.estado == CF_RECOGIDO) a_fase(m, F_TRANSICION_VUELTA, t);
+        if (m->cofre.fallo && m->cofre.estado == CF_RECOGIDO && !m->cofre_avisado) {
+            m->resultado = RES_NO_ENTREGADO;
+            mision_evento(m, t, "El cofre no llega al suelo: lo recoge");
+            abortar(m, t, RES_NO_ENTREGADO, "Sin entregar");
+        }
+        else if (m->cofre_avisado && m->cofre.estado == CF_RECOGIDO) a_fase(m, F_TRANSICION_VUELTA, t);
         else if (tf > ENTREGA_MAX) {
             mensaje_t c = { .tipo = MSG_ORDEN_COFRE };
             c.u.orden_cofre.accion = COFRE_CORTAR;

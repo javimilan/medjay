@@ -3,6 +3,7 @@
 
     python estacion/servidor.py                 # se conecta a QEMU (127.0.0.1:5556)
     python estacion/servidor.py --serie 127.0.0.1:5556 --puerto 8080
+    python estacion/servidor.py --foto estado.json  # un estado guardado, sin QEMU
 
 Se conecta a la segunda línea serie de QNX (/dev/ser2), por la que el proceso
 `estacion` saca el estado del dron en JSON, una línea por mensaje, como haría
@@ -121,9 +122,20 @@ def manejador(puente):
             self.wfile.write(cuerpo)
 
         def do_GET(self):
+            self.path = self.path.split("?", 1)[0]
             if self.path in ("/", "/index.html"):
                 with open(os.path.join(AQUI, "index.html"), "rb") as f:
                     self.responder(200, "text/html; charset=utf-8", f.read())
+            elif self.path.startswith("/assets/"):
+                nombre = os.path.basename(self.path)
+                ruta = os.path.join(AQUI, "assets", nombre)
+                tipos = {".woff2": "font/woff2", ".svg": "image/svg+xml"}
+                tipo = tipos.get(os.path.splitext(nombre)[1])
+                if tipo and os.path.isfile(ruta):
+                    with open(ruta, "rb") as f:
+                        self.responder(200, tipo, f.read())
+                else:
+                    self.responder(404, "text/plain; charset=utf-8", "No existe".encode())
             elif self.path == "/estado":
                 self.responder(200, "application/json", json.dumps(puente.foto()).encode())
             elif self.path == "/flujo":
@@ -176,10 +188,17 @@ def main():
     ap = argparse.ArgumentParser(description="Estación de tierra de MedJay")
     ap.add_argument("--serie", default="127.0.0.1:5556", help="host:puerto de /dev/ser2 en QEMU")
     ap.add_argument("--puerto", type=int, default=8080)
+    ap.add_argument("--foto", help="sirve un estado guardado (JSON de /estado) en vez de conectarse al dron")
     a = ap.parse_args()
     host, puerto = a.serie.rsplit(":", 1)
     puente = Puente(host, int(puerto))
-    threading.Thread(target=puente.leer, daemon=True).start()
+    if a.foto:
+        with open(a.foto, encoding="utf-8") as f:
+            g = json.load(f)
+        puente.ultimo, puente.eventos, puente.presion = g["ultimo"], g["eventos"], g["presion"]
+        puente.conectado = g.get("conectado", True)
+    else:
+        threading.Thread(target=puente.leer, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", a.puerto), manejador(puente))
     print(f"Estación de tierra en http://127.0.0.1:{a.puerto}  (línea serie del dron: {a.serie})")
     try:

@@ -1,0 +1,43 @@
+###############################################################################
+# arranque-generar.build: guion de arranque para APRENDER la política (secpol).
+#
+#   make QNX=1 imagen-generar   ->  bin/qnx/x86_64/medjay-generar.ifs
+#
+# El Makefile lo pone en lugar del guion de medjay.build. secpolgenerate
+# arranca antes que nada y apunta todo lo que hace cada tipo, sin prohibir
+# nada. Después de unas misiones, `cat /dev/secpolgenerate/policy` da las
+# reglas que hacen falta; las revisamos a mano en medjay.secpol.
+###############################################################################
+
+[+script] startup-script = {
+    procmgr_symlink /proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
+    procmgr_symlink /proc/boot/ksh /bin/sh
+    display_msg "MedJay 2.0 sobre QNX 8.0: arrancando (secpol: aprendiendo la política)"
+    secpolgenerate -N -n -t 100 -c /proc/boot/secpolgenerate.cfg &
+    waitfor /proc/boot/secpol.bin
+    secpolpush
+    on -T slogger_t slogger2 &
+    waitfor /dev/slog2
+    on -T devc_ser_t devc-ser8250 -e -b115200 0x3f8,4 0x2f8,3 &
+    waitfor /dev/ser1
+    reopen /dev/ser1
+    on -T pipe_t pipe &
+    waitfor /dev/pipe
+    on -T ham_t ham &
+    waitfor /proc/ham
+    TERM=qansi
+    HOME=/
+    PATH=/proc/boot
+    display_msg "Listo. Prueba: medjay -h. Política aprendida: cat /dev/secpolgenerate/policy"
+    [+session] on -T console_t ksh -l &
+}
+
+# La versión de libsecpol que avisa a secpolgenerate en vez de prohibir
+libsecpol.so.1=libsecpol-gen.so.1
+secpolgenerate
+secpolpush
+
+# Todo permitido mientras aprende
+secpolgenerate.cfg = {
+option unrestricted
+}

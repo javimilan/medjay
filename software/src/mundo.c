@@ -11,4 +11,5 @@ void mundo_reiniciar(void)
     mundo->visual_ok = 1;
     mundo->baliza_ok = 1;
     mundo->temp_ambiente = 3.0f;          /* diciembre en el este de Ucrania */
+    mundo->nobst = 0;
 }

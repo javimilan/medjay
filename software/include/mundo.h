@@ -29,6 +29,10 @@ typedef struct {
     uint8_t enganche;             /* algo engancha el cable al bajar el cofre    */
     uint8_t soldado_cancela;      /* el soldado cancela el aviso en la vibración */
     float temp_ambiente;          /* °C                                          */
+    float suelo_herido;           /* m: el suelo junto al herido respecto al de la base (zanja < 0) */
+    int nobst;                    /* árboles, postes o cables encima del herido   */
+    struct { double lat, lon; float radio, altura; } obst[8];
+    uint8_t lidar_roto;           /* el LiDAR del dron no funciona               */
 
     /* el dron de verdad (lo escribe la Pixhawk simulada) */
     double dron_lat, dron_lon;

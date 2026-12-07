@@ -11,6 +11,8 @@
 #   make QNX=1 HAM=0 procesos  sin HAM (el lanzador reinicia el torniquete él mismo)
 #   make QNX=1 imagen          imagen de arranque de QNX con todo dentro (bin/qnx/x86_64/medjay.ifs)
 #   make QNX=1 qemu            la arranca en QEMU (consola en el terminal)
+#   make QNX=1 imagen-generar  imagen que aprende la política de seguridad (secpolgenerate)
+#   make QNX=1 imagen-segura   imagen con la política obligatoria (qnx/imagen/medjay.secpol)
 
 ifeq ($(QNX),1)
   ARCH ?= x86_64
@@ -24,7 +26,7 @@ else
 endif
 LDLIBS = -lm
 
-PIEZAS_COMUNES = src/sha256.c src/claves.c src/evento.c src/mundo.c src/casos.c src/aviso.c src/monitor.c                  src/triaje.c src/vuelo.c src/piloto.c src/mavlink.c src/torniquete.c src/mision.c                  src/navegacion.c src/enlace.c src/buscador.c src/cofre.c src/ia.c src/registro.c src/escena.c
+PIEZAS_COMUNES = src/sha256.c src/claves.c src/evento.c src/mundo.c src/casos.c src/aviso.c src/monitor.c                  src/triaje.c src/vuelo.c src/piloto.c src/mavlink.c src/torniquete.c src/mision.c                  src/navegacion.c src/enlace.c src/buscador.c src/cofre.c src/ia.c src/registro.c src/escena.c src/lidar.c
 PIEZAS = src/bus.c $(PIEZAS_COMUNES)
 
 # En Windows, ejecutar desde Git Bash (necesita mkdir -p y rm -rf)
@@ -56,7 +58,9 @@ sim: bin/sim_mision$(EXE)
 # ---- QNX: cada pieza en su proceso ----
 # Las mismas piezas que en el PC, pero con bus_qnx.c (MsgSend/MsgReceive) en vez de bus.c.
 PIEZAS_QNX = src/bus_qnx.c src/rutas.c $(PIEZAS_COMUNES) qnx/comun.c
-PROCESOS = medjay manguito pixhawk registro torniquete vuelo radio ia navegacion buscador cofre aviso mision estacion monitor escena carga
+PROCESOS = medjay manguito pixhawk lidar registro torniquete vuelo radio ia navegacion buscador cofre aviso mision estacion monitor escena carga
+# Herramienta de prueba, no va en la misión: la IA comprometida de la política de seguridad
+HERRAMIENTAS = intruso
 
 ifeq ($(QNX),1)
 HAM ?= 1
@@ -66,7 +70,7 @@ endif
 
 BIN_QNX = bin/qnx/$(ARCH)
 
-procesos: $(PROCESOS:%=$(BIN_QNX)/%)
+procesos: $(PROCESOS:%=$(BIN_QNX)/%) $(HERRAMIENTAS:%=$(BIN_QNX)/%)
 
 # Las piezas se compilan antes a objetos, cada una en su carpeta. Si se pasan
 # todas como .c, qcc deja qnx/torniquete.c y src/torniquete.c en el mismo
@@ -80,20 +84,37 @@ $(OBJ_QNX)/%.o: %.c include/*.h qnx/*.h
 
 $(BIN_QNX)/%: qnx/%.c $(PIEZAS_QNX_O) include/*.h qnx/*.h
 	@$(call MKDIR,$(BIN_QNX))
-	$(CC) $(CFLAGS) -Iqnx -o $@ $< $(PIEZAS_QNX_O) $(LDLIBS) $(if $(filter medjay,$*),$(LDHAM))
+	$(CC) $(CFLAGS) -Iqnx -o $@ $< $(PIEZAS_QNX_O) $(LDLIBS) -lsecpol $(if $(filter medjay,$*),$(LDHAM))
 # Imagen de arranque de QNX con todos los procesos dentro (qnx/imagen/medjay.build)
 imagen: procesos qnx/imagen/medjay.build
 	mkifs qnx/imagen/medjay.build $(BIN_QNX)/medjay.ifs
+
+# Las dos imágenes con secpol salen de medjay.build cambiando solo el guion de
+# arranque (y libsecpol en la de aprender): el resto de la imagen es idéntico.
+obj/medjay-%.build: qnx/imagen/medjay.build qnx/imagen/arranque-%.build
+	@$(call MKDIR,obj)
+	sed -e '/^\[+script\] startup-script = {/,/^}/{/^}/r qnx/imagen/arranque-$*.build' -e 'd}' -e '/^libsecpol.so.1$$/d' $< > $@
+
+# La política se compila en el PC. Sin -m: una vez cargada no se puede cambiar.
+obj/secpol.bin: qnx/imagen/medjay.secpol
+	@$(call MKDIR,obj)
+	secpolcompile -o $@ $<
+
+imagen-generar: procesos obj/medjay-generar.build
+	mkifs obj/medjay-generar.build $(BIN_QNX)/medjay-generar.ifs
+
+imagen-segura: procesos obj/medjay-segura.build obj/secpol.bin
+	mkifs obj/medjay-segura.build $(BIN_QNX)/medjay-segura.ifs
 
 # Arranca la imagen en QEMU con la consola en este terminal (ver qnx/imagen/qemu.py)
 qemu: imagen
 	python qnx/imagen/qemu.py -i $(BIN_QNX)/medjay.ifs
 else
-procesos imagen qemu:
+procesos imagen imagen-generar imagen-segura qemu:
 	@echo "Esto es para QNX: make QNX=1 $@ (con el SDP 8.0 cargado)"
 endif
 
 clean:
 	rm -rf bin obj out
 
-.PHONY: all prueba sim procesos imagen qemu clean
+.PHONY: all prueba sim procesos imagen imagen-generar imagen-segura qemu clean

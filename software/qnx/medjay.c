@@ -198,12 +198,14 @@ int main(int argc, char **argv)
 #endif
     const char *rt = sin_rt ? "-n" : NULL;
 
-    /* 1. lo que en el dron es hardware: manguito y Pixhawk; y la caja negra */
+    /* 1. lo que en el dron es hardware: manguito, Pixhawk y LiDAR; y la caja negra */
     proceso_t *mg = anadir(0, 0, "manguito", NULL);
     proceso_t *px = anadir(0, 0, "pixhawk", NULL);
+    proceso_t *lx = anadir(0, 0, "lidar", NULL);
     arrancar(mg);
     arrancar(px);
-    if (mg->pid < 0 || px->pid < 0) return 1;
+    arrancar(lx);
+    if (mg->pid < 0 || px->pid < 0 || lx->pid < 0) return 1;
     arrancar(anadir(0, 1, "registro", NULL));
     for (int i = 0; i < 60; i++) {                   /* hasta 3 s a que se registren */
         int coid = name_open(MANGUITO_NOMBRE, 0);
@@ -263,6 +265,7 @@ int main(int argc, char **argv)
     for (int i = np - 1; i >= 0; i--) if (P[i].bus) bus_pedir_salida(P[i].nombre);
     manguito_hablar(&coid, MG_SALIR, &pide, NULL);
     if (px->pid > 0) kill(px->pid, SIGTERM);
+    if (lx->pid > 0) kill(lx->pid, SIGTERM);
     double limite = reloj_mono() + 3;
     while (reloj_mono() < limite && waitpid(-1, NULL, WNOHANG) >= 0) dormir(0.05);
     for (int i = 0; i < np; i++) {                   /* los que sigan, incluidos los que reinició HAM */

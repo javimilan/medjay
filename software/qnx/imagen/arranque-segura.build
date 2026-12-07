@@ -1,0 +1,35 @@
+###############################################################################
+# arranque-segura.build: guion de arranque con la política OBLIGATORIA.
+#
+#   make QNX=1 imagen-segura   ->  bin/qnx/x86_64/medjay-segura.ifs
+#
+# El Makefile compila qnx/imagen/medjay.secpol con secpolcompile (en el PC) y
+# pone este guion en lugar del de medjay.build. Lo primero es secpolpush:
+# desde ahí el núcleo solo deja hacer a cada tipo lo que dice la política.
+# La política no se puede cambiar sin reiniciar (se compila sin -m).
+###############################################################################
+
+[+script] startup-script = {
+    secpolpush
+    procmgr_symlink /proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
+    procmgr_symlink /proc/boot/ksh /bin/sh
+    display_msg "MedJay 2.0 sobre QNX 8.0: arrancando (secpol: política obligatoria)"
+    on -T slogger_t slogger2 &
+    waitfor /dev/slog2
+    on -T devc_ser_t devc-ser8250 -e -b115200 0x3f8,4 0x2f8,3 &
+    waitfor /dev/ser1
+    reopen /dev/ser1
+    on -T pipe_t pipe &
+    waitfor /dev/pipe
+    on -T ham_t ham &
+    waitfor /proc/ham
+    TERM=qansi
+    HOME=/
+    PATH=/proc/boot
+    display_msg "Listo. Prueba: medjay -h. Tipos: pidin -f an_"
+    [+session] on -T console_t ksh -l &
+}
+
+libsecpol.so.1
+secpolpush
+secpol.bin=obj/secpol.bin

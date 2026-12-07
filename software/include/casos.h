@@ -24,6 +24,9 @@ typedef struct {
     uint8_t cebo;                 /* monitor capturado: el mando lo revoca en vuelo */
     uint8_t cancela;              /* el soldado cancela durante la vibración      */
     uint8_t sin_medico;           /* nadie confirma el kit                        */
+    uint8_t arbol;                /* el herido está bajo la copa de un árbol      */
+    uint8_t sin_lidar;            /* el LiDAR del dron no funciona               */
+    float zanja_m;                /* el herido está en una zanja de esta hondura  */
     const char *matar;            /* proceso que se mata en pleno vuelo           */
 } caso_t;
 

@@ -1,0 +1,220 @@
+# medjay.secpol: política de seguridad de MedJay en QNX 8.0 (secpol).
+#
+#   make QNX=1 imagen-segura    la compila (secpolcompile, en el PC) y la mete en la imagen
+#
+# De dónde sale: la imagen de aprender (make QNX=1 imagen-generar) voló
+# hemorragia20, matar-ia, matar-vuelo, matar-radio, arbol y suplantacion con
+# secpolgenerate apuntando lo que hacía cada proceso. Esa política en bruto
+# daba dos tipos a cada pieza (uno si la lanzaba medjay y otro si la
+# reiniciaba HAM). Aquí cada pieza tiene un solo tipo y cada regla dice por
+# qué existe. Lo que no salió en esos casos y hace falta se marca «añadido».
+#
+# Cómo se asigna el tipo: cada programa llama al arrancar a
+# secpol_transition_type(NULL, "<su nombre>", 0) (qnx/comun.c). Las reglas
+# derive_type de abajo dicen a qué tipo pasa según quién lo lanzó.
+#
+# La idea: cada proceso solo puede abrir conexión con los procesos a los que
+# manda mensajes según src/rutas.c. La IA puede hablar con la misión, pero no
+# con el vuelo, la Pixhawk ni el torniquete. Lo comprueba qnx/intruso.c.
+
+type default_rules;
+allow default_rules self:ability {};
+
+ability iofunc/dup allow { root };
+
+# ---- tipos ----
+# servicios de QNX (arrancan con on -T en el guion de la imagen)
+type console_t;
+type slogger_t;   type slogger_run_t;
+type devc_ser_t;  type devc_ser_run_t;
+type pipe_t;      type pipe_run_t;
+type ham_t;       type ham_run_t;
+# MedJay: el lanzador y una pieza por proceso
+type medjay_t;
+type manguito_t;  type pixhawk_t;    type lidar_t;     type registro_t;
+type torniquete_t; type vuelo_t;     type radio_t;     type ia_t;
+type navegacion_t; type buscador_t;  type cofre_t;     type aviso_t;
+type mision_t;    type estacion_t;   type monitor_t;   type escena_t;
+type carga_t;
+
+# ======================================================================
+# Servicios de QNX
+# ======================================================================
+
+allow_attach slogger_t { /dev/slog /dev/slog2/notify /dev/slog2/stdout /dev/slog2/stderr /dev/console };
+allow slogger_t self:ability { pathspace prot_exec map_fixed public_channel settypeid:slogger_run_t };
+derive_type slogger_t run slogger_run_t;
+
+allow_attach devc_ser_t { /dev/ser1 /dev/ser2 };
+allow devc_ser_t self:ability {
+    pathspace rsrcdbmgr session prot_exec interrupt:3-4 io:0 map_fixed public_channel
+    settypeid:devc_ser_run_t
+};
+derive_type devc_ser_t run devc_ser_run_t;
+allow devc_ser_run_t self:ability { session };
+
+allow_attach pipe_t { pipe:/ /dev/pipe };
+allow pipe_t self:ability { pathspace prot_exec map_fixed public_channel settypeid:pipe_run_t };
+derive_type pipe_t run pipe_run_t;
+
+# HAM: reinicia a los vigilados. El reiniciado nace como ham_run_t y pasa
+# a su tipo de siempre (navegacion, añadido: HAM la vigila aunque no cayó
+# en ningún caso).
+allow_attach ham_t { /proc/ham /proc/ham/.ctl };
+allow ham_t self:ability {
+    pathspace mem_lock spawn prot_exec priority:0-253 map_fixed public_channel
+    channel_connect:ham_t
+    settypeid:ham_run_t,torniquete_t,ia_t,vuelo_t,radio_t,navegacion_t
+};
+derive_type ham_t run ham_run_t;
+allow ham_run_t self:ability {
+    spawn prot_exec priority:0-253 map_fixed
+    settypeid:torniquete_t,ia_t,vuelo_t,radio_t,navegacion_t
+};
+derive_type ham_run_t torniquete torniquete_t;
+derive_type ham_run_t ia ia_t;
+derive_type ham_run_t vuelo vuelo_t;
+derive_type ham_run_t radio radio_t;
+derive_type ham_run_t navegacion navegacion_t;
+
+# Consola (ksh). Desde aquí se lanzan medjay, carga, registro -v e intruso
+# (estos tres, añadidos).
+allow console_t self:ability {
+    spawn fork prot_exec pgrp map_fixed
+    settypeid:medjay_t,carga_t,registro_t,ia_t
+};
+derive_type console_t medjay medjay_t;
+derive_type console_t carga carga_t;
+derive_type console_t registro registro_t;
+derive_type console_t ia ia_t;        # intruso: se hace pasar por la IA
+
+# ======================================================================
+# MedJay
+# ======================================================================
+
+# medjay lanza cada pieza, pone a los críticos bajo HAM y al final pide a
+# todas que salgan por el bus (por eso conecta con todas).
+allow medjay_t self:ability {
+    spawn prot_exec map_fixed
+    channel_connect:ham_t,manguito_t,pixhawk_t,registro_t,torniquete_t,vuelo_t,radio_t,ia_t,navegacion_t,buscador_t,cofre_t,aviso_t,mision_t,estacion_t,monitor_t
+    settypeid:manguito_t,pixhawk_t,lidar_t,registro_t,torniquete_t,vuelo_t,radio_t,ia_t,navegacion_t,buscador_t,cofre_t,aviso_t,mision_t,estacion_t,escena_t,monitor_t
+};
+derive_type medjay_t manguito manguito_t;
+derive_type medjay_t pixhawk pixhawk_t;
+derive_type medjay_t lidar lidar_t;
+derive_type medjay_t registro registro_t;
+derive_type medjay_t torniquete torniquete_t;
+derive_type medjay_t vuelo vuelo_t;
+derive_type medjay_t radio radio_t;
+derive_type medjay_t ia ia_t;
+derive_type medjay_t navegacion navegacion_t;
+derive_type medjay_t buscador buscador_t;
+derive_type medjay_t cofre cofre_t;
+derive_type medjay_t aviso aviso_t;
+derive_type medjay_t mision mision_t;
+derive_type medjay_t estacion estacion_t;
+derive_type medjay_t escena escena_t;
+derive_type medjay_t monitor monitor_t;
+
+# Hardware simulado: resource managers. Nadie más que su dueño se registra
+# en esas rutas.
+allow_attach pixhawk_t { /dev/pixhawk };
+allow pixhawk_t self:ability { pathspace public_channel };
+
+allow_attach lidar_t { /dev/lidar };
+allow lidar_t self:ability { pathspace public_channel };
+
+# El manguito solo recibe: del torniquete (cada 20 ms) y de la escena (fugas).
+allow_attach manguito_t { /dev/name/local/medjay_manguito };
+allow manguito_t self:ability { public_channel };
+
+# Caja negra: solo recibe eventos.
+allow_attach registro_t { /dev/name/local/medjay_registro };
+allow registro_t self:ability { public_channel };
+
+# Torniquete: habla con su manguito y avisa a la estación. Nada más.
+allow_attach torniquete_t { /dev/name/local/medjay_torniquete };
+allow torniquete_t self:ability {
+    public_channel
+    channel_connect:manguito_t,estacion_t
+};
+
+# Vuelo: el único que abre /dev/pixhawk. Reparte la telemetría.
+allow_attach vuelo_t { /dev/name/local/medjay_vuelo };
+allow vuelo_t self:ability {
+    public_channel
+    channel_connect:pixhawk_t,radio_t,navegacion_t,buscador_t,cofre_t,mision_t,estacion_t
+};
+
+# Radio: entrega a la misión lo que sube del suelo y hace el IFF (escena).
+allow_attach radio_t { /dev/name/local/medjay_radio };
+allow radio_t self:ability {
+    public_channel
+    channel_connect:mision_t,estacion_t,escena_t
+};
+
+# IA: propone el kit a la misión, pregunta por el altavoz (escena) y apunta
+# en la caja negra. No llega al vuelo, a la Pixhawk ni al torniquete.
+allow_attach ia_t { /dev/name/local/medjay_ia };
+allow ia_t self:ability {
+    public_channel
+    channel_connect:registro_t,mision_t,estacion_t,escena_t
+};
+
+# Navegación: pasa a la misión dónde está el dron (y al vuelo la fuente).
+allow_attach navegacion_t { /dev/name/local/medjay_navegacion };
+allow navegacion_t self:ability {
+    public_channel
+    channel_connect:registro_t,vuelo_t,mision_t,estacion_t
+};
+
+# Buscador: térmica, baliza UWB (monitor) y LiDAR (/dev/lidar).
+allow_attach buscador_t { /dev/name/local/medjay_buscador };
+allow buscador_t self:ability {
+    public_channel
+    channel_connect:lidar_t,registro_t,cofre_t,mision_t,estacion_t,monitor_t
+};
+
+allow_attach cofre_t { /dev/name/local/medjay_cofre };
+allow cofre_t self:ability {
+    public_channel
+    channel_connect:registro_t,mision_t,estacion_t
+};
+
+allow_attach aviso_t { /dev/name/local/medjay_aviso };
+allow aviso_t self:ability {
+    public_channel
+    channel_connect:ia_t,mision_t,estacion_t,escena_t
+};
+
+# Misión: da órdenes al vuelo, al buscador y al cofre; el estado va a todos.
+allow_attach mision_t { /dev/name/local/medjay_mision };
+allow mision_t self:ability {
+    public_channel
+    channel_connect:registro_t,vuelo_t,radio_t,ia_t,buscador_t,cofre_t,estacion_t,escena_t
+};
+
+# Estación: las órdenes del suelo suben por la radio (añadido: solo pasa
+# con medjay -m, que no se usó al aprender).
+allow_attach estacion_t { /dev/name/local/medjay_estacion };
+allow estacion_t self:ability {
+    public_channel
+    channel_connect:radio_t
+};
+
+allow_attach monitor_t { /dev/name/local/medjay_monitor };
+allow monitor_t self:ability {
+    public_channel
+    channel_connect:ia_t,buscador_t,aviso_t,mision_t,estacion_t,escena_t
+};
+
+# Escena: hace de mundo, de compañero y de enemigo (mete fugas en el
+# manguito, contesta a la IA, mata procesos).
+allow_attach escena_t { /dev/name/local/medjay_escena };
+allow escena_t self:ability {
+    public_channel
+    channel_connect:manguito_t,registro_t,torniquete_t,radio_t,ia_t,mision_t,estacion_t,monitor_t
+};
+
+# carga: solo gira en la CPU. No necesita nada.
+allow carga_t self:ability {};

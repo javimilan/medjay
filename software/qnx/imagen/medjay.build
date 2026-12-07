@@ -89,6 +89,7 @@ toybox=${QNX_TARGET}/x86_64/usr/bin/toybox
 [perms=0755] medjay=bin/qnx/x86_64/medjay
 [perms=0755] manguito=bin/qnx/x86_64/manguito
 [perms=0755] pixhawk=bin/qnx/x86_64/pixhawk
+[perms=0755] lidar=bin/qnx/x86_64/lidar
 [perms=0755] registro=bin/qnx/x86_64/registro
 [perms=0755] torniquete=bin/qnx/x86_64/torniquete
 [perms=0755] vuelo=bin/qnx/x86_64/vuelo
@@ -103,3 +104,6 @@ toybox=${QNX_TARGET}/x86_64/usr/bin/toybox
 [perms=0755] monitor=bin/qnx/x86_64/monitor
 [perms=0755] escena=bin/qnx/x86_64/escena
 [perms=0755] carga=bin/qnx/x86_64/carga
+
+# ---- prueba de la política de seguridad (no va en la misión) ----
+[perms=0755] intruso=bin/qnx/x86_64/intruso
