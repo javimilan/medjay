@@ -89,6 +89,24 @@ Each scenario also writes a tamper-evident black box to `software/out/caja_negra
 
 To run the same code as separate QNX processes inside QEMU, follow the [Codelab](docs/CODELAB.md).
 
+## Build and run on QNX
+
+| | |
+|---|---|
+| QNX version | QNX SDP 8.0, with the High Availability Manager package |
+| Target | QEMU, x86_64 |
+| Toolchain | `qcc -Vgcc_ntox86_64`, `mkifs`, GNU Make, QEMU, Python 3 |
+| Tested on | Windows 11 with Git Bash and QEMU from MSYS2 |
+
+```sh
+source ~/qnx800/qnxsdp-env.sh        # where you installed the SDP
+cd software
+make QNX=1 imagen                    # 18 programs + boot image bin/qnx/x86_64/medjay.ifs
+python qnx/imagen/qemu.py            # boots QNX in QEMU and opens its console
+```
+
+At the QNX prompt, `medjay -x 20 hemorragia20` runs a full mission at 20x speed. With the security policy enforced: `make QNX=1 imagen-segura`, then `python qnx/imagen/qemu.py -i bin/qnx/x86_64/medjay-segura.ifs`. Step by step, with what each command should print: [Codelab](docs/CODELAB.md), steps 4 to 11.
+
 ## How it works
 
 On QNX every module runs in its own process, registered as `medjay_<name>` with `name_attach()`. Publishing a message means one `MsgSend()` to each subscriber listed in the routing table ([`src/rutas.c`](software/src/rutas.c)). A dedicated receive thread in every process only calls `MsgReceive()` and replies at once, so two processes that message each other can never deadlock. The supervisor `medjay` spawns everything and asks the QNX High Availability Manager (HAM) to restart the critical processes when they die.
