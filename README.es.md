@@ -91,6 +91,24 @@ Cada caso deja una caja negra a prueba de manipulaciones en `software/out/caja_n
 
 Para ejecutar el mismo código como procesos de QNX dentro de QEMU, sigue el [Codelab](docs/CODELAB.md).
 
+## Compilar y arrancar en QNX
+
+| | |
+|---|---|
+| Versión de QNX | QNX SDP 8.0, con el paquete High Availability Manager |
+| Destino | QEMU, x86_64 |
+| Herramientas | `qcc -Vgcc_ntox86_64`, `mkifs`, GNU Make, QEMU, Python 3 |
+| Probado en | Windows 11 con Git Bash y QEMU de MSYS2 |
+
+```sh
+source ~/qnx800/qnxsdp-env.sh        # donde tengas instalado el SDP
+cd software
+make QNX=1 imagen                    # 18 programas + imagen de arranque bin/qnx/x86_64/medjay.ifs
+python qnx/imagen/qemu.py            # arranca QNX en QEMU y abre su consola
+```
+
+En el prompt de QNX, `medjay -x 20 hemorragia20` hace una misión entera a 20x. Con la política de seguridad aplicada: `make QNX=1 imagen-segura` y luego `python qnx/imagen/qemu.py -i bin/qnx/x86_64/medjay-segura.ifs`. Paso a paso y con lo que debe salir en cada comando: [Codelab](docs/CODELAB.md), pasos 4 a 11.
+
 ## Cómo funciona
 
 En QNX cada pieza va en su propio proceso, registrado como `medjay_<pieza>` con `name_attach()`. Publicar un mensaje es hacer un `MsgSend()` a cada destinatario de la tabla de rutas ([`src/rutas.c`](software/src/rutas.c)). En cada proceso, un hilo receptor solo hace `MsgReceive()` y contesta al momento, así que dos procesos que se mandan mensajes nunca se bloquean. El supervisor `medjay` lo lanza todo y le pide al High Availability Manager (HAM) de QNX que levante los procesos críticos si caen.
