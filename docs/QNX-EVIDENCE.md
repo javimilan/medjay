@@ -36,7 +36,7 @@ grep -nE "secpol" qnx/*.c Makefile qnx/imagen/*.build
 | `MsgReply()` | [`src/bus_qnx.c:109`](../software/src/bus_qnx.c#L109), [`:114`](../software/src/bus_qnx.c#L114), [`:118`](../software/src/bus_qnx.c#L118) | Immediate reply, so senders are never held |
 | `MsgError()` | [`src/bus_qnx.c:110`](../software/src/bus_qnx.c#L110), [`:117`](../software/src/bus_qnx.c#L117), [`:119`](../software/src/bus_qnx.c#L119) | `ENOSYS`, `EINVAL`, `EAGAIN` (queue full) |
 | Pulses, `ConnectDetach()` | [`src/bus_qnx.c:106`](../software/src/bus_qnx.c#L106), [`qnx/manguito.c:99`](../software/qnx/manguito.c#L99) | Clean up after `_PULSE_CODE_DISCONNECT` |
-| `name_open()` | [`src/bus_qnx.c:184`](../software/src/bus_qnx.c#L184), [`qnx/comun.c:209`](../software/qnx/comun.c#L209), [`qnx/medjay.c:211`](../software/qnx/medjay.c#L211) | Open a connection by name, lazily |
+| `name_open()` | [`src/bus_qnx.c:184`](../software/src/bus_qnx.c#L184), [`qnx/comun.c:209`](../software/qnx/comun.c#L209), [`qnx/medjay.c:217`](../software/qnx/medjay.c#L217) | Open a connection by name, lazily |
 | `MsgSend()` | [`src/bus_qnx.c:202`](../software/src/bus_qnx.c#L202) | Publish one message to one subscriber |
 | Reconnect on restart | [`src/bus_qnx.c:204`](../software/src/bus_qnx.c#L204) | `name_close()` and retry once after a failed send |
 | `MsgSend()` with reply data | [`qnx/comun.c:212`](../software/qnx/comun.c#L212) | Controller to cuff every 20 ms (`MG_LEER`, `MG_ESCRIBIR`) |
@@ -87,9 +87,9 @@ The LiDAR (1535 nm altimeter and 905 nm scanner):
 
 | API | File:line | What it does |
 |---|---|---|
-| `SCHED_SPORADIC` parameters | [`qnx/torniquete.c:119-137`](../software/qnx/torniquete.c#L119-L137) | Priority 50, budget 5 ms, period 20 ms, low priority 8, 5 replenishments |
-| `pthread_attr_setschedpolicy(SCHED_SPORADIC)` | [`qnx/torniquete.c:134`](../software/qnx/torniquete.c#L134) | Tourniquet loop thread |
-| Absolute periodic wake-up | [`qnx/torniquete.c:74`](../software/qnx/torniquete.c#L74) | `clock_nanosleep(TIMER_ABSTIME)`; the wake-up delay of each cycle is measured and reported in 5 bins |
+| `SCHED_SPORADIC` parameters | [`qnx/torniquete.c:122-140`](../software/qnx/torniquete.c#L122-L140) | Priority 50, budget 5 ms, period 20 ms, low priority 8, 5 replenishments |
+| `pthread_attr_setschedpolicy(SCHED_SPORADIC)` | [`qnx/torniquete.c:137`](../software/qnx/torniquete.c#L137) | Tourniquet loop thread |
+| Absolute periodic wake-up | [`qnx/torniquete.c:75`](../software/qnx/torniquete.c#L75) | `clock_nanosleep(TIMER_ABSTIME)`; the wake-up delay of each cycle is measured and reported in 5 bins |
 | `SCHED_SPORADIC` parameters | [`qnx/vuelo.c:180-192`](../software/qnx/vuelo.c#L180-L192) | Flight loop thread, priority 45 |
 | Absolute periodic wake-up | [`qnx/vuelo.c:141`](../software/qnx/vuelo.c#L141) | 50 Hz MAVLink loop |
 | `SCHED_FIFO` load | [`qnx/carga.c:51`](../software/qnx/carga.c#L51) | One spinning thread per CPU at priority 20, between normal (10) and the loop (50) |
@@ -115,12 +115,12 @@ QNX would not boot under WHPX at first ("No system clock"). `make QNX=1 imagen-w
 
 | API | File:line | What it does |
 |---|---|---|
-| `ham_connect()` | [`qnx/medjay.c:195`](../software/qnx/medjay.c#L195) | Supervisor connects to HAM |
-| `ham_attach()` | [`qnx/medjay.c:96`](../software/qnx/medjay.c#L96) | One entity per critical process, by pid |
-| `ham_condition(CONDDEATH)` | [`qnx/medjay.c:98`](../software/qnx/medjay.c#L98) | Condition: the process died |
-| `ham_action_restart()` | [`qnx/medjay.c:99`](../software/qnx/medjay.c#L99) | Action: restart with the full command line, re-armed after each restart |
-| `ham_detach()`, `ham_disconnect()` | [`qnx/medjay.c:110-115`](../software/qnx/medjay.c#L110-L115) | Detach before shutdown so nothing is restarted |
-| Fallback without HAM | [`qnx/medjay.c:236-252`](../software/qnx/medjay.c#L236-L252) | `waitpid()` loop respawns critical processes (`medjay -s`, or `make QNX=1 HAM=0`) |
+| `ham_connect()` | [`qnx/medjay.c:199`](../software/qnx/medjay.c#L199) | Supervisor connects to HAM |
+| `ham_attach()` | [`qnx/medjay.c:98`](../software/qnx/medjay.c#L98) | One entity per critical process, by pid |
+| `ham_condition(CONDDEATH)` | [`qnx/medjay.c:100`](../software/qnx/medjay.c#L100) | Condition: the process died |
+| `ham_action_restart()` | [`qnx/medjay.c:101`](../software/qnx/medjay.c#L101) | Action: restart with the full command line, re-armed after each restart |
+| `ham_detach()`, `ham_disconnect()` | [`qnx/medjay.c:112-117`](../software/qnx/medjay.c#L112-L117) | Detach before shutdown so nothing is restarted |
+| Fallback without HAM | [`qnx/medjay.c:242-258`](../software/qnx/medjay.c#L242-L258) | `waitpid()` loop respawns critical processes (`medjay -s`, or `make QNX=1 HAM=0`) |
 | Link with `libham` | [`Makefile:68`](../software/Makefile#L68) | `-DCON_HAM -lham` for `medjay` only |
 | HAM in the image | [`qnx/imagen/medjay.build:31`](../software/qnx/imagen/medjay.build#L31), [`:48`](../software/qnx/imagen/medjay.build#L48) | `ham &` at boot, `libham.so.2` |
 | Real `SIGKILL` | [`qnx/escena.c:38`](../software/qnx/escena.c#L38) | The scene kills a process by name from the shared process table |
@@ -135,7 +135,7 @@ QNX would not boot under WHPX at first ("No system clock"). `make QNX=1 imagen-w
 | `PTHREAD_PROCESS_SHARED` mutex | [`qnx/comun.c:63`](../software/qnx/comun.c#L63) | Lock for the process table |
 | `shm_open()` + `mmap()` | [`qnx/comun.c:116-119`](../software/qnx/comun.c#L116-L119) | `/medjay_mundo`: the simulated world, read only by simulated sensors |
 | `shm_open()` + `mmap()` | [`qnx/comun.c:193-196`](../software/qnx/comun.c#L193-L196) | `/medjay_torniquete`: controller state |
-| Restore after restart | [`qnx/torniquete.c:151-171`](../software/qnx/torniquete.c#L151-L171) | If the magic number is there and the cuff was active, keep the same target |
+| Restore after restart | [`qnx/torniquete.c:154-174`](../software/qnx/torniquete.c#L154-L174) | If the magic number is there and the cuff was active, keep the same target |
 | `shm_open()` + `mmap()` | [`qnx/vuelo.c:207-213`](../software/qnx/vuelo.c#L207-L213) | `/medjay_vuelo`: last order sent to the Pixhawk |
 
 **Tested:** `hemorragia20` in QEMU (the new controller logs "estaba apretando y sigue sin soltar") and the PC test "si cae el proceso 0,4 s, la presión baja menos de 5 mmHg".
@@ -204,11 +204,11 @@ The `pidin` lines above are shortened: the log pads the name column.
 
 | Item | File:line | What it does |
 |---|---|---|
-| `posix_spawn()` / `posix_spawnp()` | [`qnx/medjay.c:54-55`](../software/qnx/medjay.c#L54-L55) | Supervisor starts every process |
+| `posix_spawn()` / `posix_spawnp()` | [`qnx/medjay.c:56-57`](../software/qnx/medjay.c#L56-L57) | Supervisor starts every process |
 | Boot image | [`qnx/imagen/medjay.build`](../software/qnx/imagen/medjay.build) | `startup-x86`, `procnto-smp-instr` ([line 17](../software/qnx/imagen/medjay.build#L17)), `slogger2`, `devc-ser8250`, `pipe`, `ham`, `ksh`, the 18 programs and `intruso` in `/proc/boot` ([lines 89-109](../software/qnx/imagen/medjay.build#L89-L109)) |
 | `mkifs` | [`Makefile:90`](../software/Makefile#L90) | `make QNX=1 imagen` |
 | Serial driver | [`qnx/imagen/medjay.build:26`](../software/qnx/imagen/medjay.build#L26) | Two 8250 UARTs: `/dev/ser1` console, `/dev/ser2` ground link |
-| Raw serial line | [`qnx/estacion.c:183-186`](../software/qnx/estacion.c#L183-L186) | `open()`, `cfmakeraw()`, 115200 baud |
+| Raw serial line | [`qnx/estacion.c:282-285`](../software/qnx/estacion.c#L282-L285) | `open()`, `cfmakeraw()`, 115200 baud |
 | QEMU launcher | [`qnx/imagen/qemu.py:62-65`](../software/qnx/imagen/qemu.py#L62-L65) | `-kernel medjay.ifs`, both serial ports on local TCP |
 | QEMU acceleration | [`qnx/imagen/qemu.py:55-64`](../software/qnx/imagen/qemu.py#L55-L64) | `--acel tcg` (default, emulated CPU), `whpx` (Windows, with the `imagen-whpx` image) or `kvm` (Linux) |
 

@@ -174,13 +174,13 @@ Cada fila enlaza con el código que usa esa función. La lista completa, con có
 | Paso de mensajes (`MsgSend`, `MsgReceive`, `MsgReply`) | [`src/bus_qnx.c`](software/src/bus_qnx.c#L95-L123), [`src/bus_qnx.c`](software/src/bus_qnx.c#L190-L208) | 30 tipos de mensaje entre procesos aislados, síncronos y por copia, sin memoria mutable compartida |
 | Servicio de nombres (`name_attach`, `name_open`) | [`src/bus_qnx.c`](software/src/bus_qnx.c#L141), [`qnx/manguito.c`](software/qnx/manguito.c#L76) | Los procesos se encuentran por nombre y se reconectan tras un reinicio |
 | Resource manager | [`qnx/pixhawk.c`](software/qnx/pixhawk.c#L215-L226), [`qnx/lidar.c`](software/qnx/lidar.c#L64-L77) | La controladora aparece como `/dev/pixhawk` y habla MAVLink v2, como un puerto serie de verdad. El LiDAR aparece como `/dev/lidar` |
-| `SCHED_SPORADIC` | [`qnx/torniquete.c`](software/qnx/torniquete.c#L119-L137), [`qnx/vuelo.c`](software/qnx/vuelo.c#L180-L192) | El lazo del torniquete tiene 5 ms de CPU garantizados cada 20 ms y baja a prioridad 8 si se pasa |
-| High Availability Manager | [`qnx/medjay.c`](software/qnx/medjay.c#L92-L108) | `torniquete`, `vuelo`, `radio`, `ia` y `navegacion` se reinician si mueren |
-| Memoria compartida (`shm_open`, `mmap`) | [`qnx/comun.c`](software/qnx/comun.c#L191-L199), [`qnx/torniquete.c`](software/qnx/torniquete.c#L151-L171) | El control del torniquete reiniciado lee su último estado y sigue apretando |
+| `SCHED_SPORADIC` | [`qnx/torniquete.c`](software/qnx/torniquete.c#L122-L140), [`qnx/vuelo.c`](software/qnx/vuelo.c#L180-L192) | El lazo del torniquete tiene 5 ms de CPU garantizados cada 20 ms y baja a prioridad 8 si se pasa |
+| High Availability Manager | [`qnx/medjay.c`](software/qnx/medjay.c#L94-L110) | `torniquete`, `vuelo`, `radio`, `ia` y `navegacion` se reinician si mueren |
+| Memoria compartida (`shm_open`, `mmap`) | [`qnx/comun.c`](software/qnx/comun.c#L191-L199), [`qnx/torniquete.c`](software/qnx/torniquete.c#L154-L174) | El control del torniquete reiniciado lee su último estado y sigue apretando |
 | Tiempos de espera del núcleo (`TimerTimeout`) | [`qnx/manguito.c`](software/qnx/manguito.c#L84-L85) | El manguito cierra la válvula si el control calla 100 ms |
-| Lanzar procesos (`posix_spawn`) | [`qnx/medjay.c`](software/qnx/medjay.c#L49-L58) | Un supervisor arranca y para todos los procesos de la misión |
+| Lanzar procesos (`posix_spawn`) | [`qnx/medjay.c`](software/qnx/medjay.c#L51-L60) | Un supervisor arranca y para todos los procesos de la misión |
 | Imagen de arranque propia (`mkifs`) | [`qnx/imagen/medjay.build`](software/qnx/imagen/medjay.build) | Núcleo, drivers, HAM y los 18 programas en una sola imagen, sin disco |
-| Driver serie (`devc-ser8250`) | [`qnx/imagen/medjay.build`](software/qnx/imagen/medjay.build#L26), [`qnx/estacion.c`](software/qnx/estacion.c#L183-L186) | Enlace con la estación de tierra por `/dev/ser2`, como un módem de telemetría |
+| Driver serie (`devc-ser8250`) | [`qnx/imagen/medjay.build`](software/qnx/imagen/medjay.build#L26), [`qnx/estacion.c`](software/qnx/estacion.c#L282-L285) | Enlace con la estación de tierra por `/dev/ser2`, como un módem de telemetría |
 | Carga `SCHED_FIFO` | [`qnx/carga.c`](software/qnx/carga.c#L51) | Satura la CPU para demostrar que el lazo de tiempo real sigue corriendo |
 | Políticas de seguridad (`secpol`) | [`qnx/comun.c`](software/qnx/comun.c#L140), [`qnx/imagen/medjay.secpol`](software/qnx/imagen/medjay.secpol) | Cada proceso tiene su propio tipo y solo puede conectar con los procesos a los que manda mensajes. Una IA tomada no llega a la controladora de vuelo ni al torniquete |
 
@@ -266,14 +266,14 @@ medjay/
 
 ## Próximos pasos
 
-Hecho para el hackathon: los 18 programas de QNX, los reinicios con HAM, la planificación esporádica, los resource managers de la Pixhawk y del LiDAR, la imagen de arranque, la política de seguridad obligatoria, 27 casos, 65 pruebas y una estación de tierra rediseñada con un panel del LiDAR para los últimos metros.
+Hecho para el hackathon: los 18 programas de QNX, los reinicios con HAM, la planificación esporádica, los resource managers de la Pixhawk y del LiDAR, la imagen de arranque, la política de seguridad obligatoria, 27 casos, 65 pruebas y una estación de tierra rediseñada con un panel del LiDAR para los últimos metros, un panel en directo del tiempo real del torniquete y de los procesos que vigila HAM, y un informe de evacuación automático (petición de 9 líneas y parte MIST).
 
 Después, sin prometerlo:
 
 - Repetir la medida del retraso del lazo en hardware de verdad, una Raspberry Pi 4 (`make QNX=1 ARCH=aarch64le procesos`), con y sin `carga`.
 - Cambiar la Pixhawk simulada por PX4 SITL; `vuelo` ya habla MAVLink y no cambia.
 - Revisión médica de los modelos de constantes y del manguito.
-- Mapa táctico e informe MEDEVAC en la estación de tierra.
+- Mapa táctico en la estación de tierra.
 - Banco de empuje, maqueta a escala 1:2 y prototipo del dron.
 
 ## Equipo

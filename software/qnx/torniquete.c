@@ -47,6 +47,7 @@ typedef struct {
     uint8_t alarma, activo, sin_manguito;
     long ciclos, perdidos;                         /* totales */
     long n; double suma_us, max_us, trabajo_max_us; /* desde el último informe */
+    long nv; double suma_v, max_v;                 /* desde el último mensaje a la estación */
     double max_total_us;
     long tramo[N_TRAMOS];
 } compartido_t;
@@ -108,6 +109,8 @@ static void *lazo(void *arg)
         comp.ciclos++; comp.perdidos += perdido;
         comp.n++; comp.suma_us += retraso;
         if (retraso > comp.max_us) comp.max_us = retraso;
+        comp.nv++; comp.suma_v += retraso;
+        if (retraso > comp.max_v) comp.max_v = retraso;
         if (retraso > comp.max_total_us) comp.max_total_us = retraso;
         if (trabajo > comp.trabajo_max_us) comp.trabajo_max_us = trabajo;
         for (int i = 0; i < N_TRAMOS; i++) if (retraso < TRAMO_US[i]) { comp.tramo[i]++; break; }
@@ -196,6 +199,7 @@ int main(int argc, char **argv)
         compartido_t c = comp;
         int informe = reloj_mono() - ult_informe >= 5.0;
         if (informe) { comp.n = 0; comp.suma_us = comp.max_us = comp.trabajo_max_us = 0; }
+        comp.nv = 0; comp.suma_v = comp.max_v = 0;     /* cada mensaje lleva su propia ventana */
         pthread_mutex_unlock(&cerrojo);
 
         if (c.activo) {
@@ -204,6 +208,11 @@ int main(int argc, char **argv)
             m.u.presion.presion = (float)c.medida;
             m.u.presion.objetivo = (float)c.objetivo;
             m.u.presion.alarma = c.alarma;
+            m.u.presion.rt_activo = (uint8_t)!sin_rt;
+            m.u.presion.rt_media_us = (float)(c.nv ? c.suma_v / c.nv : 0);
+            m.u.presion.rt_max_us = (float)c.max_v;
+            m.u.presion.rt_ciclos = (uint32_t)c.ciclos;
+            m.u.presion.rt_perdidos = (uint32_t)c.perdidos;
             bus_publicar(&m);
         }
         if (informe) {

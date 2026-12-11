@@ -11,6 +11,16 @@
  * y las sube como MSG_SUBIDA: pasan por la radio del dron, así que si la
  * inhiben, esperan en cola como cualquier otra orden del suelo.
  *
+ * Cada segundo saca también el estado de los procesos que vigila HAM (pid,
+ * arranques y si está vivo), de la tabla de procesos en memoria compartida,
+ * y avisa cuando uno vuelve a arrancar.
+ *
+ * Pruebas para la demo, solo si medjay se arrancó con -p (MEDJAY_PRUEBAS):
+ *   {"cmd":"matar","proc":"ia"}   SIGKILL a un proceso vigilado por HAM
+ *   {"cmd":"carga","s":20}        lanza «carga -s 20», que satura la CPU
+ * No son órdenes del mando ni pasan por la radio: las hace este proceso
+ * dentro de QNX, como la escena en los casos matar-*. Sin -p se ignoran.
+ *
  * En QEMU, /dev/ser2 sale por 127.0.0.1:5556; estacion/servidor.py la
  * convierte en una página web en http://127.0.0.1:8080. */
 #include "bus.h"
@@ -19,16 +29,29 @@
 #include "piezas.h"
 #include <errno.h>
 #include <fcntl.h>
+#include <signal.h>
+#include <spawn.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <termios.h>
 #include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+
+extern char **environ;
 
 static int fd = -1;
-static double ult_tel, ult_vit, ult_tq, ult_cofre;
+static double ult_tel, ult_vit, ult_tq, ult_cofre, ult_sis;
 static unsigned enviados, perdidos;
+static int pruebas, con_ham;
+static pid_t pid_carga = -1;
+
+/* los procesos que vigila HAM (o el lanzador con medjay -s) */
+static const char *const VIGILADOS[] = { "torniquete", "vuelo", "radio", "ia", "navegacion" };
+#define N_VIGILADOS ((int)(sizeof VIGILADOS / sizeof VIGILADOS[0]))
+static unsigned arranques_vistos[N_VIGILADOS];
 
 static void linea(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static void linea(const char *fmt, ...)
@@ -118,9 +141,13 @@ static void al_mensaje(const mensaje_t *m, void *ctx)
               t, c->estado, c->entregado, c->cable_m, c->tension_n, c->temp_c, c->alarma_temp);
         break; }
     case MSG_PRESION: {
-        if (reloj_mono() - ult_tq < 0.25) break;
+        const msg_presion_t *p = &m->u.presion;
+        /* el torniquete publica cada 0,5 s; una ventana con un ciclo tarde no se salta nunca */
+        if (reloj_mono() - ult_tq < 0.25 && p->rt_max_us < 20000) break;
         ult_tq = reloj_mono();
-        linea("{\"k\":\"tq\",\"t\":%.1f,\"p\":%.1f,\"obj\":%.0f,\"alarma\":%u}", m->u.presion.t, m->u.presion.presion, m->u.presion.objetivo, m->u.presion.alarma);
+        linea("{\"k\":\"tq\",\"t\":%.1f,\"p\":%.1f,\"obj\":%.0f,\"alarma\":%u,\"rt\":%u,\"rm\":%.0f,\"rx\":%.0f,\"cic\":%u,\"pd\":%u}",
+              p->t, p->presion, p->objetivo, p->alarma, p->rt_activo, p->rt_media_us, p->rt_max_us,
+              (unsigned)p->rt_ciclos, (unsigned)p->rt_perdidos);
         break; }
     case MSG_PREGUNTA:
         json_txt(a, sizeof a, m->u.pregunta.texto);
@@ -148,6 +175,70 @@ static void al_mensaje(const mensaje_t *m, void *ctx)
     }
 }
 
+/* un evento de la propia estación: a la consola y a la página */
+static void ev_estacion(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static void ev_estacion(const char *fmt, ...)
+{
+    char txt[200], esc[256];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(txt, sizeof txt, fmt, ap);
+    va_end(ap);
+    registro("%s", txt);
+    json_txt(esc, sizeof esc, txt);
+    linea("{\"k\":\"ev\",\"t\":%.1f,\"pieza\":\"estacion\",\"txt\":\"%s\"}", reloj_sim(), esc);
+}
+
+/* cada segundo: quién está vivo, con qué pid y cuántas veces ha arrancado */
+static void sistema(void)
+{
+    char b[480];
+    int n = snprintf(b, sizeof b, "{\"k\":\"sis\",\"t\":%.1f,\"pruebas\":%d,\"ham\":%d,\"carga\":%d,\"p\":[",
+                     reloj_sim(), pruebas, con_ham, pid_carga > 0);
+    for (int i = 0; i < N_VIGILADOS && n > 0 && n < (int)sizeof b; i++) {
+        pid_t p = pid_de(VIGILADOS[i]);
+        unsigned a = arranques_de(VIGILADOS[i]);
+        int vivo = p > 0 && (kill(p, 0) == 0 || errno == EPERM);
+        n += snprintf(b + n, sizeof b - (size_t)n, "%s{\"n\":\"%s\",\"pid\":%d,\"a\":%u,\"vivo\":%d}",
+                      i ? "," : "", VIGILADOS[i], (int)p, a, vivo);
+        if (arranques_vistos[i] && a > arranques_vistos[i] && vivo)
+            ev_estacion("«%s» vuelve a estar en marcha (arranque %u, pid %d)%s", VIGILADOS[i], a, (int)p,
+                        con_ham ? " · lo ha levantado HAM" : " · lo ha relanzado medjay");
+        if (a) arranques_vistos[i] = a;
+    }
+    if (n > 0 && n < (int)sizeof b) linea("%s]}", b);
+}
+
+static void prueba_matar(const char *l)
+{
+    const char *q = strstr(l, "\"proc\"");
+    for (int i = 0; q && i < N_VIGILADOS; i++) {
+        char patron[24];
+        snprintf(patron, sizeof patron, "\"%s\"", VIGILADOS[i]);
+        if (!strstr(q, patron)) continue;
+        pid_t p = pid_de(VIGILADOS[i]);
+        if (p > 0 && kill(p, SIGKILL) == 0) ev_estacion("Pruebas: SIGKILL a «%s» (pid %d)", VIGILADOS[i], (int)p);
+        else ev_estacion("Pruebas: no puedo matar «%s»: %s", VIGILADOS[i], p > 0 ? strerror(errno) : "no está");
+        return;
+    }
+    ev_estacion("Pruebas: solo se pueden matar torniquete, vuelo, radio, ia y navegacion");
+}
+
+static void prueba_carga(const char *l)
+{
+    if (pid_carga > 0) { ev_estacion("Pruebas: la carga ya está en marcha"); return; }
+    const char *q = strstr(l, "\"s\"");
+    int s = q && strchr(q, ':') ? atoi(strchr(q, ':') + 1) : 20;
+    if (s < 1 || s > 60) s = 20;
+    char a0[] = "carga", a1[] = "-s", a2[16];
+    snprintf(a2, sizeof a2, "%d", s);
+    char *argv[] = { a0, a1, a2, NULL };
+    /* el aviso sale antes: en cuanto «carga» gira, este proceso apenas corre */
+    ev_estacion("Pruebas: satura la CPU %d s con «carga»", s);
+    int e = posix_spawnp(&pid_carga, "carga", NULL, NULL, argv, environ);
+    if (e) { pid_carga = -1; ev_estacion("Pruebas: no puedo lanzar «carga»: %s", strerror(e)); }
+}
+
 static void subir(uint8_t tipo, uint16_t soldado, uint8_t vetado)
 {
     mensaje_t s = { .tipo = MSG_SUBIDA };
@@ -173,6 +264,11 @@ static void orden(const char *l)
         registro("Estación: el mando revoca el monitor del soldado %d", s);
     }
     else if (strstr(l, "\"aflojar\""))   { subir(MSG_AUTORIZA_DESINFLAR, 0, 0); registro("Estación: el médico firma la autorización para aflojar el torniquete"); }
+    else if (strstr(l, "\"matar\"") || strstr(l, "\"carga\"")) {
+        if (!pruebas) ev_estacion("Pruebas apagadas: arranca con «medjay -p» para poder matar procesos y lanzar carga");
+        else if (strstr(l, "\"matar\"")) prueba_matar(l);
+        else prueba_carga(l);
+    }
     else registro("Estación: orden que no entiendo: %.60s", l);
 }
 
@@ -180,13 +276,17 @@ int main(int argc, char **argv)
 {
     const char *dev = argc > 1 ? argv[1] : "/dev/ser2";
     comun_iniciar("estacion");
+    pruebas = getenv("MEDJAY_PRUEBAS") != NULL;
+    const char *h = getenv("MEDJAY_HAM");
+    con_ham = h && h[0] == '1';
     fd = open(dev, O_RDWR | O_NONBLOCK | O_NOCTTY);
     if (fd == -1) { fprintf(stderr, "estacion: %s: %s\n", dev, strerror(errno)); return 1; }
     struct termios tio;
     if (tcgetattr(fd, &tio) == 0) { cfmakeraw(&tio); cfsetispeed(&tio, B115200); cfsetospeed(&tio, B115200); tcsetattr(fd, TCSANOW, &tio); }
     if (bus_abrir("estacion") != 0) return 1;
     for (int t = 1; t < MSG__TOTAL; t++) bus_suscribir((tipo_msg_t)t, al_mensaje, NULL);
-    registro("Puente con la estación de tierra por %s (JSON, 115200 baudios)", dev);
+    registro("Puente con la estación de tierra por %s (JSON, 115200 baudios)%s", dev,
+             pruebas ? "; pruebas activadas: la estación puede matar procesos vigilados y lanzar carga" : "");
     linea("{\"k\":\"hola\",\"caso\":\"%s\",\"velocidad\":%g}", caso ? caso->nombre : "?", reloj_velocidad());
 
     char buf[512];
@@ -198,7 +298,13 @@ int main(int argc, char **argv)
             if (c == '\n' || c == '\r') { if (n) { buf[n] = 0; orden(buf); n = 0; } }
             else if (n < sizeof buf - 1) buf[n++] = c;
         }
+        if (pid_carga > 0 && waitpid(pid_carga, NULL, WNOHANG) == pid_carga) {
+            pid_carga = -1;
+            ev_estacion("Pruebas: fin de la carga");
+        }
+        if (reloj_mono() - ult_sis >= 1.0) { ult_sis = reloj_mono(); sistema(); }
     }
+    if (pid_carga > 0) kill(pid_carga, SIGTERM);       /* que no siga girando sin nadie */
     registro("Fin: %u líneas a la estación, %u perdidas", enviados, perdidos);
     bus_cerrar();
     return 0;
