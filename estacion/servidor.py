@@ -12,6 +12,13 @@ un módem de telemetría. Abre http://127.0.0.1:8080 para verlo y para mandar
 que se afloje el torniquete). Las órdenes vuelven por la misma línea serie y,
 dentro del dron, pasan por su radio: si está inhibida, esperan en cola.
 
+Con `medjay -p` (pruebas) la página enseña además un panel para la demo:
+matar un proceso vigilado por HAM y saturar la CPU con `carga`. Esas dos no
+son órdenes del mando: las ejecuta el proceso `estacion` dentro de QNX y solo
+si medjay se arrancó con -p.
+
+Sin QEMU, `python estacion/simulador.py` hace de dron para probar la página.
+
 Solo biblioteca estándar de Python.
 """
 import argparse
@@ -25,7 +32,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-ORDENES = {"veto", "confirmar", "revocar", "aflojar"}
+ORDENES = {"veto", "confirmar", "revocar", "aflojar", "matar", "carga"}
+VIGILADOS = {"torniquete", "vuelo", "radio", "ia", "navegacion"}   # los que levanta HAM
 
 
 class Puente:
@@ -175,8 +183,17 @@ def manejador(puente):
             if orden.get("cmd") not in ORDENES:
                 return self.responder(400, "application/json", b'{"ok":false,"error":"orden desconocida"}')
             limpia = {"cmd": orden["cmd"]}
-            if orden["cmd"] == "revocar":
-                limpia["soldado"] = int(orden.get("soldado", 17))
+            try:
+                if orden["cmd"] == "revocar":
+                    limpia["soldado"] = int(orden.get("soldado", 17))
+                elif orden["cmd"] == "carga":
+                    limpia["s"] = max(1, min(60, int(orden.get("s", 20))))
+            except (TypeError, ValueError):
+                return self.responder(400, "application/json", b'{"ok":false,"error":"numero mal formado"}')
+            if orden["cmd"] == "matar":
+                if orden.get("proc") not in VIGILADOS:
+                    return self.responder(400, "application/json", b'{"ok":false,"error":"solo procesos vigilados por HAM"}')
+                limpia["proc"] = orden["proc"]
             ok = puente.mandar(limpia)
             self.responder(200 if ok else 503, "application/json",
                            json.dumps({"ok": ok, "error": None if ok else "sin línea con el dron"}).encode())

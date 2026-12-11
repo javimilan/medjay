@@ -92,6 +92,54 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 #lista .p { color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: .08em; padding-top: 2px; }
 @media (max-width: 560px) { #lista div { grid-template-columns: 54px 1fr; } #lista .p { display: none; } }
 footer { padding: 14px 20px 22px; font: 500 11px/1.5 var(--mono); letter-spacing: .08em; color: var(--faint); text-transform: uppercase; }
+
+[hidden] { display: none !important; }   /* que .btns (flex) no lo enseñe */
+
+/* tiempo real del lazo */
+#rtgraf { width: 100%; height: 170px; display: block; margin: 14px 0 0; }
+.cifras b.alarma { color: var(--red-2); }
+#apagon { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--red); background: var(--red-dim); font: 500 12px/1.45 var(--mono); color: var(--text); }
+#ultimo-apagon { margin-top: 10px; font: 500 12px/1.45 var(--mono); color: var(--muted); min-height: 1.45em; }
+#ultimo-apagon b { color: var(--text); font-weight: 600; }
+#ultimo-apagon b.alarma { color: var(--red-2); }
+
+/* procesos vigilados por HAM */
+#procs { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.proc { display: grid; grid-template-columns: 14px 1fr auto auto; align-items: center; gap: 12px; padding: 8px 10px; background: var(--bg); font: 500 13px/1.3 var(--mono); }
+.proc .nombre { text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proc .reinicios { color: var(--muted); font-size: 12px; text-align: right; }
+.proc .reinicios.nuevo { color: var(--text); }
+.proc button { height: 30px; padding: 0 10px; font-size: 11px; }
+#procs-nota { margin: 12px 0 0; font-size: 12px; }
+
+/* informe para la evacuación */
+.informe-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; margin-bottom: 16px; }
+.estado-informe { font: 600 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: 6px 8px; border: 1px solid var(--line-2); color: var(--muted); }
+.estado-informe.listo { border-color: var(--text); color: var(--text); }
+.informe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.informe > div { background: var(--bg); padding: 14px 16px 16px; }
+.informe h3 { margin: 0 0 12px; font: 600 12px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.nueve, .mist { margin: 0; padding: 0; list-style: none; }
+.nueve li, .mist li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.nueve li:last-child, .mist li:last-child { border-bottom: 0; }
+.nueve .n, .mist .n { font: 700 14px/1.35 var(--mono); color: var(--red-2); }
+.nueve .q, .mist .q { font-size: 12px; color: var(--muted); }
+.nueve .v, .mist .v { grid-column: 2; font: 500 13.5px/1.45 var(--mono); }
+.nueve .v.falta, .mist .v.falta { color: var(--faint); }
+.signos { width: 100%; border-collapse: collapse; margin-top: 4px; font: 500 13px/1.35 var(--mono); }
+.signos th { text-align: right; font: 500 11px/1.2 var(--mono); letter-spacing: .1em; color: var(--muted); text-transform: uppercase; padding: 2px 0 4px; }
+.signos th:first-child, .signos td:first-child { text-align: left; }
+.signos td { text-align: right; padding: 2px 0; }
+.signos td.alarma { color: var(--red-2); }
+@media (max-width: 900px) { .informe { grid-template-columns: minmax(0, 1fr); } }
+
+@media print {
+  :root { --bg: #fff; --text: #000; --muted: #444; --faint: #777; --line: #bbb; --line-2: #888; --red-2: #b3140c; --red: #b3140c; }
+  html, body { background: #fff; }
+  header, footer, main > section:not(#s-informe), .btns, #copiado { display: none !important; }
+  main { display: block; background: none; border: 0; }
+  #s-informe { padding: 0; }
+}
 </style>
 </head>
 <body>
@@ -185,6 +233,49 @@ footer { padding: 14px 20px 22px; font: 500 11px/1.5 var(--mono); letter-spacing
     <div id="respuesta"></div>
   </section>
 
+  <section class="s8">
+    <h2>Tiempo real del torniquete</h2>
+    <div class="cifras">
+      <div><span>Retraso ahora</span><b id="rt-max">-</b></div>
+      <div><span>Peor de la misión</span><b id="rt-media">-</b></div>
+      <div><span>Ciclos a 50 Hz</span><b id="rt-ciclos">-</b></div>
+      <div><span>Ciclos perdidos</span><b id="rt-perdidos">-</b></div>
+    </div>
+    <svg id="rtgraf" role="img" aria-label="Retraso del lazo del torniquete al despertar, cada medio segundo, en escala logarítmica"></svg>
+    <div id="apagon" hidden></div>
+    <div id="ultimo-apagon"><span class="muted">El lazo empieza a medir cuando se pone el manguito.</span></div>
+  </section>
+
+  <section class="s4">
+    <h2>Procesos vigilados por HAM</h2>
+    <div id="procs"><div class="proc"><span class="punto"></span><span class="muted">Sin datos del dron</span><span></span><span></span></div></div>
+    <div class="btns" id="b-carga" hidden><button data-cmd="carga" data-s="20" data-seguro="1">Saturar la CPU 20 s</button></div>
+    <p class="muted" id="procs-nota">Si uno muere, QNX lo vuelve a arrancar solo.</p>
+  </section>
+
+  <section class="s12" id="s-informe">
+    <div class="informe-cab">
+      <h2>Informe para la evacuación</h2>
+      <span class="estado-informe" id="estado-informe">Esperando aviso</span>
+    </div>
+    <div class="informe">
+      <div>
+        <h3>Petición de evacuación · 9 líneas</h3>
+        <ol class="nueve" id="nueve"></ol>
+      </div>
+      <div>
+        <h3>Parte para el hospital · MIST</h3>
+        <ul class="mist" id="mist"></ul>
+      </div>
+    </div>
+    <div class="btns">
+      <button id="b-copiar" type="button">Copiar el informe</button>
+      <button id="b-imprimir" type="button">Imprimir</button>
+      <span class="mono muted" id="copiado" style="align-self:center;font-size:12px"></span>
+    </div>
+    <p class="muted nota" style="margin:12px 0 0">Lo rellena el dron con lo que ha medido. El médico lo revisa antes de mandarlo.</p>
+  </section>
+
   <section class="s12">
     <h2>Registro</h2>
     <div id="lista"></div>
@@ -205,6 +296,73 @@ const URG = { 1: "inmediata", 2: "urgente", 3: "demorable" };
 const BASE = [48.5, 35.0];
 const F_CONFIRMACION = 6;   /* índice en FASES */
 let presion = [], ruta = [], herido = null, dron = null, fase = -1, util = 1887;
+
+/* tiempo real, procesos e informe */
+const NOMBRE_PROC = { torniquete: "Torniquete", vuelo: "Vuelo", radio: "Radio", ia: "IA", navegacion: "Navegación" };
+const MOTIVO = { 1: "Hemorragia", 2: "Problema respiratorio", 3: "Shock" };
+const KIT = {
+  M1: "Torniquetes (2 CAT)", M2: "Torniquete inflable con control de presión", M3: "Gasas hemostáticas (2)",
+  M4: "Vendajes de presión (2)", A5: "Vía aérea: cánula nasofaríngea", R6: "Respiración: 2 parches torácicos y aguja de descompresión",
+  C7: "Circulación: plasma liofilizado 200 ml y aguja intraósea", H8: "Hipotermia: manta térmica y tarjeta de herido"
+};
+const INDICATIVO = "MEDJAY 1";
+let rt = [], sis = null, ultimoDato = 0, conectado = false, cargaPedida = 0, apagonDesde = 0, apagonCarga = false;
+let reinicioVisto = {};
+let inf = {};
+function infVacio() {
+  return { aviso: null, vitAviso: null, vit: null, kit: null, zona: null, quien: null, loc: null, lidar: null, cofre: null,
+           entrega: null, tqInicio: null, tqObj: null, tq: null, inhibido: false, suplantado: false, caso: null };
+}
+inf = infVacio();
+
+/* µs a texto: 850 µs · 7,3 ms · 19,98 s */
+function fmtUs(us) {
+  if (us == null || isNaN(us)) return "-";
+  if (us < 1000) return Math.round(us) + " µs";
+  if (us < 1e6) return (us / 1000).toFixed(us < 1e4 ? 1 : 0).replace(".", ",") + " ms";
+  return (us / 1e6).toFixed(2).replace(".", ",") + " s";
+}
+/* segundos de misión a T+mm:ss */
+function tmis(t) {
+  if (t == null) return "-";
+  const s = Math.max(0, Math.round(t)), m = Math.floor(s / 60);
+  return "T+" + String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+const num = (v, d) => v == null ? "-" : Number(v).toFixed(d || 0).replace(".", ",");
+
+/*mgrs-ini*/
+/* Coordenadas a MGRS (la rejilla militar de la línea 1), WGS84, a 1 m. */
+function utm(lat, lon) {
+  const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+  let zona = Math.floor((lon + 180) / 6) + 1;
+  if (lat >= 56 && lat < 64 && lon >= 3 && lon < 12) zona = 32;
+  if (lat >= 72 && lat < 84) {
+    if (lon >= 0 && lon < 9) zona = 31; else if (lon >= 9 && lon < 21) zona = 33;
+    else if (lon >= 21 && lon < 33) zona = 35; else if (lon >= 33 && lon < 42) zona = 37;
+  }
+  const r = Math.PI / 180, fi = lat * r, la = (lon - ((zona - 1) * 6 - 180 + 3)) * r;
+  const N = a / Math.sqrt(1 - e2 * Math.sin(fi) ** 2), T = Math.tan(fi) ** 2, C = ep2 * Math.cos(fi) ** 2, A = Math.cos(fi) * la;
+  const M = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * fi
+    - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * fi)
+    + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * fi)
+    - (35 * e2 ** 3 / 3072) * Math.sin(6 * fi));
+  const x = 500000 + k0 * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T ** 2 + 72 * C - 58 * ep2) * A ** 5 / 120);
+  let y = k0 * (M + N * Math.tan(fi) * (A ** 2 / 2 + (5 - T + 9 * C + 4 * C ** 2) * A ** 4 / 24
+    + (61 - 58 * T + T ** 2 + 600 * C - 330 * ep2) * A ** 6 / 720));
+  if (lat < 0) y += 10000000;
+  return { zona, x, y };
+}
+function mgrs(lat, lon) {
+  if (!(lat > -80 && lat < 84)) return "fuera de la rejilla";
+  const { zona, x, y } = utm(lat, lon);
+  const banda = "CDEFGHJKLMNPQRSTUVWXX"[Math.floor((lat + 80) / 8)];
+  const grupo = (zona - 1) % 6;                                   /* 0..5 */
+  const col = ["ABCDEFGH", "JKLMNPQR", "STUVWXYZ"][grupo % 3][Math.floor(x / 100000) - 1];
+  const fila = "ABCDEFGHJKLMNPQRSTUV"[(Math.floor(y / 100000) + (grupo % 2 ? 5 : 0)) % 20];
+  const cinco = v => String(Math.floor(v % 100000)).padStart(5, "0");
+  return `${zona}${banda} ${col}${fila} ${cinco(x)} ${cinco(y)}`;
+}
+/*mgrs-fin*/
 
 const txt = (id, v, mal) => { const e = $(id); e.textContent = v; e.classList.toggle("alarma", !!mal); };
 
@@ -265,16 +423,221 @@ function alarmas(a) {
   return n.length ? "Alarma: " + n.join(", ") : "Sin alarmas";
 }
 
-function linea(ok) { $("punto").className = "punto " + (ok ? "ok" : "mal"); $("linea").textContent = ok ? "Línea con el dron" : "Sin línea con el dron"; }
+function linea(ok) { conectado = !!ok; $("punto").className = "punto " + (ok ? "ok" : "mal"); $("linea").textContent = ok ? "Línea con el dron" : "Sin línea con el dron"; }
+
+/* ---- tiempo real del lazo: una ventana cada medio segundo ---- */
+const CICLO_US = 20000;                                   /* 50 Hz */
+function grafRT() {
+  const s = $("rtgraf"), W = s.clientWidth, H = s.clientHeight;
+  if (!W) return;
+  const lo = Math.log10(100), hi = Math.log10(3e7), izq = 54;
+  const y = us => H - 10 - (Math.log10(Math.min(Math.max(us, 100), 3e7)) - lo) / (hi - lo) * (H - 20);
+  let g = "";
+  for (const [us, t] of [[1000, "1 ms"], [1e6, "1 s"]])
+    g += `<line x1="${izq}" y1="${y(us)}" x2="${W}" y2="${y(us)}" stroke="rgba(232,230,225,.07)"/>
+      <text x="${izq - 8}" y="${y(us) + 4}" text-anchor="end" fill="#62645f" font-family="JetBrains Mono" font-size="11">${t}</text>`;
+  g += `<line x1="${izq}" y1="${y(CICLO_US)}" x2="${W}" y2="${y(CICLO_US)}" stroke="#e5261c" stroke-dasharray="4 5"/>
+    <text x="${izq - 8}" y="${y(CICLO_US) + 4}" text-anchor="end" fill="#ff4136" font-family="JetBrains Mono" font-size="11">20 ms</text>
+    <text x="${W - 4}" y="${y(CICLO_US) - 6}" text-anchor="end" fill="#ff4136" font-family="JetBrains Mono" font-size="11">UN CICLO ENTERO</text>`;
+  const v = rt.slice(-120);
+  if (v.length) {
+    const paso = (W - izq - 8) / Math.max(119, v.length - 1), X = i => izq + 4 + i * paso;
+    if (v.length > 1) {
+      g += `<polyline points="${v.map((m, i) => X(i) + "," + y(m.rm)).join(" ")}" fill="none" stroke="#62645f" stroke-width="1.2"/>`;
+      g += `<polyline points="${v.map((m, i) => X(i) + "," + y(m.rx)).join(" ")}" fill="none" stroke="#e8e6e1" stroke-width="1.5"/>`;
+    }
+    v.forEach((m, i) => { if (m.rx > CICLO_US) g += `<circle cx="${X(i)}" cy="${y(m.rx)}" r="4" fill="#e5261c"/>`; });
+    const u = v[v.length - 1];
+    g += `<text x="${izq + 4}" y="14" fill="#9a9b95" font-family="JetBrains Mono" font-size="11" letter-spacing="1">${u.rt ? "SCHED_SPORADIC · PRIORIDAD 50" : "SIN TIEMPO REAL · PRIORIDAD NORMAL"}</text>`;
+  }
+  s.innerHTML = g;
+}
+
+function pintarRT() {
+  const u = rt[rt.length - 1];
+  if (!u) { ["rt-max", "rt-media", "rt-ciclos", "rt-perdidos"].forEach(id => txt(id, "-")); grafRT(); return; }
+  const peor = Math.max(...rt.map(w => w.rx));
+  txt("rt-max", fmtUs(u.rx), u.rx > CICLO_US);
+  txt("rt-media", fmtUs(peor), peor > CICLO_US);
+  txt("rt-ciclos", Number(u.cic).toLocaleString("es-ES"));
+  txt("rt-perdidos", String(u.pd), u.pd > 0);
+  grafRT();
+}
+
+/* llega una ventana del lazo; si venía de un apagón, cuenta lo que pasó dentro */
+function ventanaRT(m) {
+  const prev = rt[rt.length - 1];
+  const w = { rm: m.rm, rx: m.rx, cic: m.cic, pd: m.pd, rt: m.rt };
+  rt.push(w); if (rt.length > 600) rt.shift();
+  if (apagonDesde && prev) {
+    const seg = ((apagonFin || Date.now()) - apagonDesde) / 1000, ciclos = Math.max(0, m.cic - prev.cic), perd = Math.max(0, m.pd - prev.pd);
+    const e = $("ultimo-apagon");
+    e.innerHTML = perd || m.rx > CICLO_US
+      ? `Último apagón: <b>${num(seg, 0)} s</b> sin noticias. El lazo se <b class="alarma">congeló ${fmtUs(m.rx)}</b> y perdió <b class="alarma">${perd}</b> ciclo${perd === 1 ? "" : "s"}.`
+      : `Último apagón: <b>${num(seg, 0)} s</b> sin noticias. Mientras tanto el lazo hizo <b>${ciclos.toLocaleString("es-ES")}</b> ciclos, perdió <b>0</b> y su peor retraso fue <b>${fmtUs(m.rx)}</b>.`;
+  } else if (rt.length === 1) $("ultimo-apagon").innerHTML = '<span class="muted">Cada punto es medio segundo: el peor retraso al despertar (blanco) y la media (gris).</span>';
+  apagonDesde = apagonFin = 0;
+}
+
+/* sin datos del dron: si hay una carga en marcha, la CPU está saturada.
+ * Un apagón cuenta para el lazo si la siguiente ventana llega en 3 s. */
+let apagonFin = 0;
+function vigilarApagon() {
+  const e = $("apagon"), seg = (Date.now() - ultimoDato) / 1000;
+  if (!conectado || !ultimoDato || seg < 2.5) {
+    if (apagonDesde && !apagonFin) apagonFin = ultimoDato;
+    if (apagonFin && Date.now() - apagonFin > 3000) apagonDesde = apagonFin = 0;
+    e.hidden = true; return;
+  }
+  if (!apagonDesde) {                                     /* empieza: ¿lo ha causado una carga pedida hace poco? */
+    apagonDesde = ultimoDato;
+    apagonCarga = !!(sis && sis.carga) || ultimoDato - cargaPedida < 8000;
+  }
+  e.hidden = false;
+  e.textContent = `Sin noticias del dron hace ${Math.floor(seg)} s.` + (apagonCarga
+    ? " La carga se come la CPU: todo lo que tiene prioridad normal está parado, también este enlace. El lazo del torniquete no."
+    : " Puede ser la radio o la CPU saturada.");
+}
+
+/* ---- procesos vigilados por HAM ----
+ * Las filas se pintan una vez y luego solo cambian sus textos, para no
+ * desarmar un botón «Matar» que espera la segunda pulsación. */
+let reinicioHasta = {};
+function procesos() {
+  if (!sis || !Array.isArray(sis.p)) return;
+  const pr = !!sis.pruebas, cont = $("procs");
+  const lista = sis.p.filter(p => NOMBRE_PROC[p.n]);
+  const clave = lista.map(p => p.n).join(",") + "|" + pr;
+  if (cont.dataset.clave !== clave) {
+    cont.dataset.clave = clave;
+    cont.innerHTML = lista.map(p => `<div class="proc" data-n="${p.n}"><span class="punto"></span>
+      <span class="nombre">${NOMBRE_PROC[p.n]} <span class="muted pid"></span></span><span class="reinicios"></span>
+      ${pr ? `<button data-cmd="matar" data-proc="${p.n}" data-seguro="1">Matar</button>` : "<span></span>"}</div>`).join("");
+  }
+  lista.forEach(p => {
+    const fila = cont.querySelector(`.proc[data-n="${p.n}"]`);
+    if (!fila) return;
+    const r = Math.max(0, p.a - 1);
+    if (reinicioVisto[p.n] !== undefined && r > reinicioVisto[p.n]) reinicioHasta[p.n] = Date.now() + 6000;
+    reinicioVisto[p.n] = r;
+    const reciente = (reinicioHasta[p.n] || 0) > Date.now();
+    fila.querySelector(".punto").className = "punto " + (p.vivo ? "ok" : "mal");
+    fila.querySelector(".pid").textContent = "· pid " + (p.pid > 0 ? p.pid : "-");
+    const e = fila.querySelector(".reinicios");
+    e.textContent = !p.vivo ? "caído" : reciente ? (sis.ham ? "levantado por HAM" : "relanzado") : r ? r + (r === 1 ? " reinicio" : " reinicios") : "sin reinicios";
+    e.classList.toggle("nuevo", reciente || !p.vivo);
+  });
+  $("b-carga").hidden = !pr;
+  $("procs-nota").textContent = pr
+    ? "Pruebas activadas (medjay -p): matar un proceso le manda un SIGKILL de verdad; HAM lo levanta."
+    : "Si uno muere, QNX lo vuelve a arrancar solo. Para probarlo desde aquí, arranca con «medjay -p».";
+}
+
+/* ---- informe: petición de evacuación de 9 líneas y parte MIST ---- */
+function lineasInforme() {
+  const a = inf.aviso, v = inf.vit, k = inf.kit, L = inf.loc, ld = inf.lidar;
+  const kit = k ? k.kit.split(" ") : [];
+  const pos = L && L.resultado === 1 ? L : a;
+  const unionTronco = inf.zona === 3 || inf.zona === 4;
+  const prio = !k ? null : k.urgencia === 1 ? (unionTronco ? "B · 1 urgente quirúrgico" : "A · 1 urgente")
+    : k.urgencia === 2 ? "C · 1 prioritario" : "D · 1 rutina";
+  const equipo = ld && (ld.hueco === 2 || ld.hueco === 3) ? "B · grúa: hay árboles o cables encima del herido"
+    : kit.includes("A5") ? "D · respirador" : "A · ninguno";
+  const camilla = !a ? null : (inf.zona === 1 || (v && v.pas < 90) || a.motivo === 3) ? "L · 1 en camilla" : "A · 1 puede andar";
+  const seguridad = inf.inhibido || inf.suplantado ? "E · enemigo en la zona: guerra electrónica detectada" : "P · posible enemigo";
+  const marca = L ? (L.resultado === 1 ? "E · otro: baliza UWB del monitor del soldado " + a.soldado : "D · ninguna") : null;
+  const quien = L ? (L.resultado === 1 ? "A · militar propio (monitor verificado)" : "Sin identificar: no contesta la baliza (modo humanitario)") : null;
+  let terreno = "sin contaminación conocida";
+  if (ld) {
+    if (ld.hueco === 1) terreno += " · despejado encima del herido";
+    else if (ld.hueco === 2) terreno += ` · árboles o cables encima; hueco libre a ${num(ld.aparte)} m`;
+    else if (ld.hueco === 3) terreno += " · sin hueco libre para bajar";
+    if (ld.agl_ok) terreno += ` · altura real ${num(ld.agl, 1)} m`;
+  }
+  const nueve = [
+    ["Lugar de recogida", pos ? mgrs(pos.lat, pos.lon) + (pos === L ? " · verificado con UWB" : " · posición del aviso") : null],
+    ["Frecuencia e indicativo", "Red de evacuación de la unidad · " + INDICATIVO],
+    ["Pacientes por prioridad", prio],
+    ["Equipo especial", k ? equipo : null],
+    ["Pacientes por tipo", camilla],
+    ["Seguridad en la zona", a ? seguridad : null],
+    ["Cómo está marcado", marca],
+    ["Nacionalidad y estado", quien],
+    ["Contaminación y terreno", a ? terreno : null]
+  ];
+  const ZONA_INF = ["No se sabe todavía", "Pierna", "Brazo", "Ingle, axila o cuello", "Tronco"];
+  const mec = a ? `${MOTIVO[a.motivo] || "Aviso grave"} según el monitor de muñeca (gravedad ${a.grav}/255) · aviso a ${tmis(a.t)}` : null;
+  const les = inf.zona == null ? (a ? "No se sabe todavía: la IA pregunta al llegar" : null)
+    : ZONA_INF[inf.zona] + (inf.quien === 1 ? " · lo dice el herido" : inf.quien === 2 ? " · lo dice el compañero" : "");
+  let trat = null;
+  if (k) {
+    trat = "Kit " + k.kit + (inf.entrega != null ? ` · en el suelo a ${tmis(inf.entrega)}` + (a ? ` (${num((inf.entrega - a.t) / 60, 1)} min después del aviso)` : "") : " · aún sin entregar");
+    if (inf.tqInicio != null) trat += ` · torniquete inflable puesto a ${tmis(inf.tqInicio)}, objetivo ${num(inf.tqObj || (inf.tq && inf.tq.obj))} mmHg` +
+      (inf.tq ? `, ahora ${num(inf.tq.p)} mmHg` : "");
+    if (inf.cofre) trat += ` · plasma a ${num(inf.cofre.temp, 1)} °C`;
+  }
+  const mist = [["M", "Mecanismo", mec], ["I", "Lesiones", les], ["S", "Signos", a ? "signos" : null], ["T", "Tratamiento", trat]];
+  return { nueve, mist, kit };
+}
+
+function informe() {
+  const { nueve, mist, kit } = lineasInforme(), a = inf.aviso, v0 = inf.vitAviso, v = inf.vit;
+  const listo = !!(a && inf.entrega != null && inf.loc);
+  const est = $("estado-informe");
+  est.textContent = !a ? "Esperando aviso" : listo ? "Completo · listo para revisar" : "Borrador: se completa al entregar el cofre";
+  est.classList.toggle("listo", listo);
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  $("nueve").innerHTML = nueve.map(([q, val], i) =>
+    `<li><span class="n">${i + 1}</span><span class="q">${q}</span><span class="v${val ? "" : " falta"}">${val ? esc(val) : "pendiente"}</span></li>`).join("");
+  const fila = (n, f, al) => {
+    const c = (o, mal) => o ? `<td class="${mal && mal(o) ? "alarma" : ""}">${f(o)}</td>` : "<td>-</td>";
+    return `<tr><td>${n}</td>${c(v0, al)}${c(v, al)}</tr>`;
+  };
+  const signos = !a ? "" : `<table class="signos"><tr><th>Constante</th><th>Al aviso</th><th>Ahora</th></tr>
+    ${fila("FC lpm", o => num(o.fc), o => o.fc > 120)}
+    ${fila("PAS mmHg", o => num(o.pas), o => o.pas < 90)}
+    ${fila("SpO2 %", o => num(o.spo2) + (o.fiable ? "" : "*"), o => o.spo2 < 90)}
+    ${fila("FR rpm", o => num(o.fr))}
+    ${fila("Temp. piel °C", o => num(o.temp, 1))}
+    ${fila("Reserva IRC", o => num(o.irc, 2), o => o.irc < 0.4)}</table>`;
+  $("mist").innerHTML = mist.map(([l, q, val]) => `<li><span class="n">${l}</span><span class="q">${q}</span>` +
+    (l === "S" && val ? `<span class="v">${signos}</span>` : `<span class="v${val ? "" : " falta"}">${val ? esc(val) : "pendiente"}</span>`) + "</li>").join("") +
+    (kit.length ? `<li><span class="n"></span><span class="q">Qué lleva el cofre</span><span class="v">${kit.map(c => esc(c + " · " + (KIT[c] || c))).join("<br>")}</span></li>` : "");
+}
+
+/* el mismo informe en texto, para pegarlo en un chat o un correo */
+function informeTexto() {
+  const { nueve, mist, kit } = lineasInforme(), a = inf.aviso, v = inf.vit;
+  const sig = v ? `FC ${num(v.fc)} · PAS ${num(v.pas)} · SpO2 ${num(v.spo2)}${v.fiable ? "" : " (poco fiable)"} · FR ${num(v.fr)} · piel ${num(v.temp, 1)} °C · IRC ${num(v.irc, 2)}` : "pendiente";
+  return [`PETICIÓN DE EVACUACIÓN · 9 LÍNEAS · MedJay${a ? " · soldado " + a.soldado : ""}`,
+    ...nueve.map(([q, val], i) => `${i + 1}. ${q}: ${val || "pendiente"}`), "",
+    "PARTE PARA EL HOSPITAL · MIST",
+    ...mist.map(([l, q, val]) => `${l}. ${q}: ${l === "S" ? sig : val || "pendiente"}`),
+    ...(kit.length ? ["   Cofre: " + kit.map(c => c + " " + (KIT[c] || "")).join("; ")] : []),
+    "", "Generado por el dron con lo que ha medido. Lo revisa el médico antes de enviarlo."].join("\n");
+}
 
 function aplicar(m) {
+  if (m.k !== "foto" && m.k !== "linea") ultimoDato = Date.now();
   switch (m.k) {
-    case "foto":
-      presion = m.presion || []; linea(m.conectado);
-      Object.values(m.ultimo || {}).forEach(aplicar);
-      $("lista").textContent = ""; (m.eventos || []).forEach(aplicar); grafico(); break;
+    case "foto": {
+      linea(m.conectado);
+      const u = m.ultimo || {};
+      if (u.hola) aplicar(u.hola);                       /* primero «hola», que lo pone todo a cero */
+      Object.keys(u).forEach(k => { if (k !== "hola" && k !== "tq") aplicar(u[k]); });
+      presion = (m.presion || []).slice();
+      rt = presion.filter(x => x.rm !== undefined).map(x => ({ rm: x.rm, rx: x.rx, cic: x.cic, pd: x.pd, rt: x.rt }));
+      if (rt.length) $("ultimo-apagon").innerHTML = '<span class="muted">Cada punto es medio segundo: el peor retraso al despertar (blanco) y la media (gris).</span>';
+      if (presion.length) { const q = presion[presion.length - 1]; aplicar({ ...q, k: "tq_foto" }); }
+      $("lista").textContent = ""; (m.eventos || []).forEach(aplicar);
+      if (m.conectado) ultimoDato = Date.now();
+      grafico(); pintarRT(); informe(); break; }
     case "linea": linea(m.ok); break;
-    case "hola": $("caso").textContent = m.caso + " ×" + m.velocidad; presion = []; ruta = []; herido = null; $("lista").textContent = ""; break;
+    case "hola":
+      $("caso").textContent = m.caso + " ×" + m.velocidad; presion = []; ruta = []; herido = null; $("lista").textContent = "";
+      rt = []; inf = infVacio(); inf.caso = m.caso; apagonDesde = apagonFin = 0; reinicioVisto = {}; reinicioHasta = {};
+      $("ultimo-apagon").innerHTML = '<span class="muted">El lazo empieza a medir cuando se pone el manguito.</span>';
+      pintarRT(); informe(); break;
     case "estado":
       fase = m.fase; $("fase").textContent = m.nombre; $("reloj").textContent = Math.round(m.t) + " s"; pintarPasos();
       if (m.caso && $("caso").textContent === "-") $("caso").textContent = m.caso;
@@ -292,32 +655,47 @@ function aplicar(m) {
       $("modo").textContent = m.armado ? ["En tierra", "Estacionario", "Transición", "Crucero en ala"][m.modo] || "" : "Desarmado";
       mapa(); break;
     case "aviso":
-      herido = rel(m.lat, m.lon); txt("aviso", "Soldado " + m.soldado + " · gravedad " + m.grav + "/255", true); mapa(); break;
+      herido = rel(m.lat, m.lon); txt("aviso", "Soldado " + m.soldado + " · gravedad " + m.grav + "/255", true); mapa();
+      inf.aviso = m; if (!inf.vitAviso) inf.vitAviso = inf.vit; informe(); break;
     case "vit":
       txt("fc", m.fc.toFixed(0), m.fc > 120); txt("pas", m.pas.toFixed(0), m.pas < 90); txt("spo2", m.spo2.toFixed(0) + (m.fiable ? "" : "*"), m.spo2 < 90); $("nota-spo2").hidden = !!m.fiable;
       $("fr").textContent = m.fr.toFixed(0) + " rpm"; $("temp").textContent = m.temp.toFixed(1) + " °C";
-      txt("irc", m.irc.toFixed(2) + (m.tq ? " · con torniquete" : ""), m.irc < 0.4); break;
+      txt("irc", m.irc.toFixed(2) + (m.tq ? " · con torniquete" : ""), m.irc < 0.4);
+      inf.vit = m; if (inf.aviso && !inf.vitAviso) inf.vitAviso = m; if (inf.aviso) informe(); break;
     case "nav":
       txt("fuente", FUENTE[m.fuente] || "?", m.fuente === 2); txt("inc", "±" + m.inc.toFixed(0) + " m", m.inc > 100);
-      txt("gps", m.sospechoso ? "Suplantado (" + m.disc.toFixed(0) + " m)" : "Fiable", m.sospechoso); break;
+      txt("gps", m.sospechoso ? "Suplantado (" + m.disc.toFixed(0) + " m)" : "Fiable", m.sospechoso);
+      if (m.sospechoso && !inf.suplantado) { inf.suplantado = true; informe(); } break;
     case "enlace":
       txt("enlace", m.ok ? "Bien" : "Inhibido " + m.caido.toFixed(0) + " s" + (m.cola ? " · " + m.cola + " en cola" : ""), !m.ok);
-      $("lora").textContent = m.lora_ms.toFixed(1) + " ms"; break;
-    case "kit": $("kit").textContent = m.kit; $("motivo").textContent = "Urgencia " + (URG[m.urgencia] || "?") + ". " + m.motivo; break;
-    case "respuesta": $("zona").textContent = ZONA[m.zona] || "?"; break;
-    case "loc": txt("loc", (LOC[m.resultado] || "?") + (m.error ? " · " + m.error.toFixed(0) + " m" : ""), m.resultado !== 1); break;
+      $("lora").textContent = m.lora_ms.toFixed(1) + " ms";
+      if (!m.ok && !inf.inhibido) { inf.inhibido = true; informe(); } break;
+    case "kit": $("kit").textContent = m.kit; $("motivo").textContent = "Urgencia " + (URG[m.urgencia] || "?") + ". " + m.motivo; inf.kit = m; informe(); break;
+    case "respuesta": $("zona").textContent = ZONA[m.zona] || "?"; inf.zona = m.zona; inf.quien = m.quien; informe(); break;
+    case "loc": txt("loc", (LOC[m.resultado] || "?") + (m.error ? " · " + m.error.toFixed(0) + " m" : ""), m.resultado !== 1); inf.loc = m; informe(); break;
     case "lidar":
       $("agl").textContent = m.agl_ok ? m.agl.toFixed(1) + " m" : "-";
       if (m.hueco) $("hueco").textContent = HUECO[m.hueco] + (m.hueco === 2 ? " · " + m.aparte.toFixed(0) + " m" : "");
-      $("emision").textContent = m.emision.toFixed(0) + " s"; break;
+      $("emision").textContent = m.emision.toFixed(0) + " s";
+      if (m.hueco || !inf.lidar) { inf.lidar = m; informe(); } break;
     case "cofre":
       txt("cofre", (COFRE[m.estado] || "?") + (m.cable ? " · " + m.cable.toFixed(1) + " m" : "") + (m.entregado ? " · entregado" : ""), m.estado === 2);
-      txt("plasma", m.temp.toFixed(1) + " °C", m.alarma_temp); break;
+      txt("plasma", m.temp.toFixed(1) + " °C", m.alarma_temp);
+      inf.cofre = m; if (m.entregado && inf.entrega == null) inf.entrega = m.t; informe(); break;
+    case "en_suelo": if (inf.entrega == null) { inf.entrega = m.t; informe(); } break;
+    case "torniquete": if (m.inflar && inf.tqInicio == null) { inf.tqInicio = m.t; inf.tqObj = m.obj; informe(); } break;
     case "tq":
       presion.push(m); if (presion.length > 600) presion.shift();
+      if (m.rm !== undefined) { ventanaRT(m); pintarRT(); }
+      /* sigue abajo, en «tq_foto» */
+    case "tq_foto":
       $("presion").textContent = m.p.toFixed(0) + " mmHg"; $("presion").classList.toggle("rojo", m.p < 195);
-      $("alarma").textContent = alarmas(m.alarma); $("alarma").classList.toggle("rojo", !!m.alarma); grafico(); break;
+      $("alarma").textContent = alarmas(m.alarma); $("alarma").classList.toggle("rojo", !!m.alarma); grafico();
+      if (inf.tqInicio == null && m.obj > 0) { inf.tqInicio = m.t; inf.tqObj = m.obj; }
+      inf.tq = m; if (inf.aviso) informe(); break;
+    case "sis": sis = m; procesos(); break;
     case "ev": {
+      if (m.pieza === "estacion" && /satura la CPU/.test(m.txt)) cargaPedida = Date.now();
       const d = document.createElement("div");
       d.innerHTML = '<span class="t"></span><span class="p"></span><span></span>';
       d.children[0].textContent = m.t.toFixed(0) + " s"; d.children[1].textContent = m.pieza; d.children[2].textContent = m.txt;
@@ -325,28 +703,44 @@ function aplicar(m) {
   }
 }
 
-document.querySelectorAll("button[data-cmd]").forEach(b => {
-  const texto = b.textContent;
-  b.addEventListener("click", async () => {
-    if (b.dataset.seguro && !b.classList.contains("armado")) {
-      b.classList.add("armado"); b.textContent = "Pulsa otra vez para confirmar";
-      setTimeout(() => { b.classList.remove("armado"); b.textContent = texto; }, 4000);
-      return;
-    }
-    b.classList.remove("armado"); b.textContent = texto;
-    const orden = { cmd: b.dataset.cmd };
-    if (orden.cmd === "revocar") orden.soldado = 17;
-    try {
-      const r = await fetch("/orden", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(orden) });
-      const j = await r.json();
-      $("respuesta").textContent = j.ok ? "Enviado: " + texto : "No enviado: " + j.error;
-    } catch (e) { $("respuesta").textContent = "Sin conexión con el servidor de la estación"; }
-  });
+/* Un solo manejador para todos los botones con orden, también los que se
+ * pintan después (Matar de cada proceso). Los de data-seguro piden dos
+ * pulsaciones. Las respuestas de las pruebas salen junto a los procesos. */
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("button[data-cmd]");
+  if (!b || b.disabled) return;
+  if (!b.dataset.texto) b.dataset.texto = b.textContent;
+  const texto = b.dataset.texto;
+  if (b.dataset.seguro && !b.classList.contains("armado")) {
+    b.classList.add("armado"); b.textContent = "Pulsa otra vez";
+    setTimeout(() => { if (b.isConnected) { b.classList.remove("armado"); b.textContent = texto; } }, 4000);
+    return;
+  }
+  b.classList.remove("armado"); b.textContent = texto;
+  const orden = { cmd: b.dataset.cmd };
+  if (orden.cmd === "revocar") orden.soldado = 17;
+  if (orden.cmd === "matar") orden.proc = b.dataset.proc;
+  if (orden.cmd === "carga") { orden.s = Number(b.dataset.s) || 20; cargaPedida = Date.now(); }
+  const salida = orden.cmd === "matar" || orden.cmd === "carga" ? $("procs-nota") : $("respuesta");
+  const nombre = orden.cmd === "matar" ? "matar " + (NOMBRE_PROC[orden.proc] || orden.proc) : texto;
+  try {
+    const r = await fetch("/orden", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(orden) });
+    const j = await r.json();
+    salida.textContent = j.ok ? "Enviado: " + nombre : "No enviado: " + j.error;
+  } catch (e) { salida.textContent = "Sin conexión con el servidor de la estación"; }
 });
 
-pintarPasos(); mapa(); grafico();
-const ro = new ResizeObserver(() => { mapa(); grafico(); });
-ro.observe($("mapa")); ro.observe($("grafico"));
+$("b-copiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(informeTexto()); $("copiado").textContent = "Copiado"; }
+  catch (e) { $("copiado").textContent = "No se ha podido copiar"; }
+  setTimeout(() => { $("copiado").textContent = ""; }, 3000);
+});
+$("b-imprimir").addEventListener("click", () => window.print());
+
+pintarPasos(); mapa(); grafico(); pintarRT(); informe();
+const ro = new ResizeObserver(() => { mapa(); grafico(); grafRT(); });
+ro.observe($("mapa")); ro.observe($("grafico")); ro.observe($("rtgraf"));
+setInterval(vigilarApagon, 500);
 if (location.search.includes("foto")) {
   // Una sola lectura, sin flujo abierto: para capturas con un navegador sin ventana.
   fetch("/estado").then(r => r.json()).then(f => aplicar({k: "foto", ...f}));

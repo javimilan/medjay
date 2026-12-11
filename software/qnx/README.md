@@ -67,6 +67,7 @@ Dentro de QNX:
 medjay -h                    # los 27 casos
 medjay -x 20 matar-ia        # misión ×20 y se mata la IA en pleno vuelo
 medjay -x 20 -m veto         # manual: el veto lo das tú desde la estación de tierra
+medjay -x 20 -p hemorragia20 # pruebas: matar procesos y saturar la CPU desde la estación
 registro -v                  # comprueba la caja negra
 ```
 
@@ -86,6 +87,7 @@ registro -v                  # comprueba la caja negra
    - `inhibicion`: radio inhibida; el dron sigue y actúa sin el médico;
    - `noche-sin-gps`: no sabe dónde está y vuelve.
 4. **Por qué tiempo real:** `carga -s 20` en otra consola mientras el torniquete aprieta, con `medjay` y con `medjay -n`. **Solo tiene sentido con la virtualización activada o en hardware.**
+5. **Las mismas demos desde la estación de tierra** (`medjay -x 20 -p hemorragia20`, y `medjay -n -x 20 -p hemorragia20` para comparar): con `-p`, la página tiene un botón «Matar» en cada proceso que vigila HAM y otro para saturar la CPU 20 s con `carga`. Los ejecuta el proceso `estacion` dentro de QNX (un `SIGKILL` de verdad y `posix_spawn`); no son órdenes del mando ni pasan por la radio, y sin `-p` se ignoran. La gráfica de tiempo real enseña el peor retraso del lazo cada medio segundo y, después del apagón que provoca la carga, cuántos ciclos hizo y perdió mientras tanto. Ver [../../estacion/README.md](../../estacion/README.md).
 
 ## Medir el tiempo real
 

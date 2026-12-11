@@ -1,7 +1,7 @@
 /* medjay: el supervisor («el jefe»). Arranca todos los procesos para un caso,
  * pone bajo HAM a los críticos y al final da el resumen.
  *
- *   medjay [caso] [-x velocidad] [-n] [-s] [-m]
+ *   medjay [caso] [-x velocidad] [-n] [-s] [-m] [-p]
  *     caso  uno de src/casos.c (hemorragia20 por defecto); -h los enseña
  *     -x    velocidad de la misión (10: una misión de 13 min dura 80 s).
  *           El torniquete va siempre en tiempo real.
@@ -9,6 +9,8 @@
  *     -s    sin HAM: el propio lanzador reinicia a los que caigan
  *     -m    manual: el veto, la confirmación del kit y la revocación los da
  *           una persona desde la estación de tierra (estacion/servidor.py)
+ *     -p    pruebas: desde la estación de tierra se puede matar un proceso
+ *           vigilado y lanzar «carga» (para la demo; ver qnx/estacion.c)
  *
  * Procesos (cada uno aislado, se hablan por paso de mensajes):
  *   hardware simulado  manguito, pixhawk (/dev/pixhawk), lidar (/dev/lidar)
@@ -133,19 +135,20 @@ static proceso_t *por_pid(pid_t pid)
 
 static void lista(void)
 {
-    fprintf(stderr, "uso: medjay [caso] [-x velocidad] [-n] [-s] [-m]\nCasos:\n");
+    fprintf(stderr, "uso: medjay [caso] [-x velocidad] [-n] [-s] [-m] [-p]\nCasos:\n");
     for (int i = 0; i < N_CASOS; i++) fprintf(stderr, "  %-14s %s\n", CASOS[i].nombre, CASOS[i].descripcion);
 }
 
 int main(int argc, char **argv)
 {
     double vel = 10;
-    int sin_rt = 0, sin_ham = 0, manual = 0, op;
-    while ((op = getopt(argc, argv, "x:nsmh")) != -1) {
+    int sin_rt = 0, sin_ham = 0, manual = 0, pruebas = 0, op;
+    while ((op = getopt(argc, argv, "x:nsmph")) != -1) {
         if (op == 'x') vel = atof(optarg);
         else if (op == 'n') sin_rt = 1;
         else if (op == 's') sin_ham = 1;
         else if (op == 'm') manual = 1;
+        else if (op == 'p') pruebas = 1;
         else { lista(); return 2; }
     }
     const caso_t *c = &CASOS[0];
@@ -180,6 +183,7 @@ int main(int argc, char **argv)
     setenv("MEDJAY_VELOCIDAD", txt, 1);
     setenv("MEDJAY_CASO", c->nombre, 1);
     if (manual) setenv("MEDJAY_MANUAL", "1", 1);
+    if (pruebas) setenv("MEDJAY_PRUEBAS", "1", 1); else unsetenv("MEDJAY_PRUEBAS");
     shm_unlink("/medjay_vuelo");
     shm_unlink(ESTADO_TQ_SHM);
     pids_crear();
@@ -196,6 +200,8 @@ int main(int argc, char **argv)
         if (!con_ham) registro("HAM no responde (¿está en marcha? «ham &»). Los vigila el lanzador");
     }
 #endif
+    setenv("MEDJAY_HAM", con_ham ? "1" : "0", 1);     /* la estación de tierra dice quién los levanta */
+    if (pruebas) registro("Pruebas: desde la estación de tierra se puede matar un proceso vigilado y lanzar «carga»");
     const char *rt = sin_rt ? "-n" : NULL;
 
     /* 1. lo que en el dron es hardware: manguito, Pixhawk y LiDAR; y la caja negra */

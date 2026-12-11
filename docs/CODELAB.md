@@ -186,7 +186,7 @@ medjay -x 20 hemorragia40
 Three QNX features are already at work here:
 
 - **Resource manager.** `pixhawk` registered `/dev/pixhawk` with `resmgr_attach()` ([`qnx/pixhawk.c:225`](../software/qnx/pixhawk.c#L225)). `vuelo` talks to it with plain `open()`, `write()` and `read()`, exactly as it would talk to the serial port of a real Pixhawk. Behind the scenes, each `read()` and `write()` is a QNX message to the `pixhawk` process.
-- **Sporadic scheduling.** The tourniquet thread runs at priority 50 with a budget of 5 ms every 20 ms ([`qnx/torniquete.c:119-137`](../software/qnx/torniquete.c#L119-L137)). If it ever used more, it would drop to priority 8 until its budget is replenished, so a bug in the loop cannot starve the rest of the system.
+- **Sporadic scheduling.** The tourniquet thread runs at priority 50 with a budget of 5 ms every 20 ms ([`qnx/torniquete.c:122-140`](../software/qnx/torniquete.c#L122-L140)). If it ever used more, it would drop to priority 8 until its budget is replenished, so a bug in the loop cannot starve the rest of the system.
 - **Supervisor.** `medjay` started every process with `posix_spawn()` and registered the critical ones with HAM.
 
 ## Step 7. Kill the AI in mid-flight and watch HAM restart it
@@ -207,7 +207,7 @@ Reinicios de ia: 1 (HAM)
 
 The flight never noticed: `vuelo` and `pixhawk` are separate processes with their own memory. When the drone arrives, the new `ia` asks the buddy again where the wound is, and the mission delivers.
 
-How the supervisor set this up ([`qnx/medjay.c:92-108`](../software/qnx/medjay.c#L92-L108)):
+How the supervisor set this up ([`qnx/medjay.c:94-110`](../software/qnx/medjay.c#L94-L110)):
 
 ```c
 q->ham = ham_attach(nombre, ND_LOCAL_NODE, q->pid, q->linea, 0);
@@ -247,7 +247,7 @@ After the buddy puts the cuff on, the scene injects three faults, in real time: 
 Two mechanisms are at work:
 
 1. **A watchdog built on a kernel timeout.** The cuff process waits for messages with a bounded `MsgReceive()`: `TimerTimeout(..., _NTO_TIMEOUT_RECEIVE, ...)` ([`qnx/manguito.c:84-85`](../software/qnx/manguito.c#L84-L85)). If 100 ms pass without a write from the controller, it switches the pump off and closes the valve. The valve is normally closed, so pressure is held and only falls by the leak.
-2. **State in shared memory.** The controller writes "active, target 229 mmHg, start time" to `/dev/shmem/medjay_torniquete` on every cycle. The new instance started by HAM finds the magic number there and continues squeezing at the same target ([`qnx/torniquete.c:151-171`](../software/qnx/torniquete.c#L151-L171)).
+2. **State in shared memory.** The controller writes "active, target 229 mmHg, start time" to `/dev/shmem/medjay_torniquete` on every cycle. The new instance started by HAM finds the magic number there and continues squeezing at the same target ([`qnx/torniquete.c:154-174`](../software/qnx/torniquete.c#L154-L174)).
 
 The summary prints how long the pressure stayed below arterial occlusion. On the PC (`./bin/sim_mision hemorragia20`) the same incident costs 1.4 s, limited by how fast the pump can inflate, not by the control software.
 
@@ -285,6 +285,14 @@ python qnx/imagen/qemu.py -c "medjay -x 20 -m veto"
 ```
 
 Open http://127.0.0.1:8080. With `-m` (manual) the veto, the kit confirmation and the monitor revocation are yours to give. The veto button travels as JSON over QNX's second serial port `/dev/ser2` to the `estacion` process, through the drone's `radio` process (so a jammed link would queue it) and finally to `mision`.
+
+**Both demos from the browser.** Start the mission with `-p` (test mode) and the ground station shows a «Matar» (kill) button for each HAM-guarded process and a «Saturar la CPU 20 s» button:
+
+```sh
+python qnx/imagen/qemu.py -c "medjay -x 20 -p hemorragia20"
+```
+
+The `estacion` process inside QNX does the work: a real `SIGKILL`, which HAM has to answer, and `carga` started with `posix_spawn`. These are not command-post orders and do not go through the drone's radio; without `-p` they are ignored. The «Tiempo real del torniquete» panel plots the tourniquet loop's worst and mean wake-up delay every half second. While `carga` runs, every normal-priority process stops, including the serial link to the browser, so the page reports a blackout and, when data comes back, what the loop did meanwhile: with `SCHED_SPORADIC`, about 1,000 cycles, none lost; with `medjay -n -p`, frozen for the whole 20 s.
 
 **Load test.** `carga` starts one `SCHED_FIFO` thread per CPU at priority 20, above every normal process (10) and below the tourniquet loop (50):
 
