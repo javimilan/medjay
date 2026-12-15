@@ -95,6 +95,13 @@ typedef struct {
 typedef struct {
     float t, presion, objetivo;
     uint8_t alarma;           /* bit 0 riesgo de sangrado, bit 1 fuga grave, bit 2 sobrepresión, bit 3 dos horas */
+    /* Tiempo real del lazo, para la estación de tierra. El retraso al
+     * despertar es desde el mensaje anterior (unos 0,5 s); ciclos y perdidos
+     * cuentan desde que arrancó este proceso de control (si HAM lo reinicia,
+     * vuelven a cero). Solo los rellena el torniquete de QNX. */
+    uint8_t rt_activo;        /* 1 con SCHED_SPORADIC, 0 sin tiempo real     */
+    float rt_media_us, rt_max_us;
+    uint32_t rt_ciclos, rt_perdidos;
 } msg_presion_t;
 
 typedef struct {

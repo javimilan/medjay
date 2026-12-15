@@ -172,13 +172,13 @@ Every row links to the code that uses the feature. The full list, with how each 
 | Native message passing (`MsgSend`, `MsgReceive`, `MsgReply`) | [`src/bus_qnx.c`](software/src/bus_qnx.c#L95-L123), [`src/bus_qnx.c`](software/src/bus_qnx.c#L190-L208) | 30 message types between isolated processes, synchronous and copy-based, no shared mutable state |
 | Name service (`name_attach`, `name_open`) | [`src/bus_qnx.c`](software/src/bus_qnx.c#L141), [`qnx/manguito.c`](software/qnx/manguito.c#L76) | Processes find each other by name and reconnect after a restart |
 | Resource manager | [`qnx/pixhawk.c`](software/qnx/pixhawk.c#L215-L226), [`qnx/lidar.c`](software/qnx/lidar.c#L64-L77) | The flight controller appears as `/dev/pixhawk` and speaks MAVLink v2, like a real serial port. The LiDAR appears as `/dev/lidar` |
-| `SCHED_SPORADIC` | [`qnx/torniquete.c`](software/qnx/torniquete.c#L119-L137), [`qnx/vuelo.c`](software/qnx/vuelo.c#L180-L192) | The tourniquet loop has 5 ms of CPU guaranteed every 20 ms, and drops to priority 8 if it overruns |
-| High Availability Manager | [`qnx/medjay.c`](software/qnx/medjay.c#L92-L108) | `torniquete`, `vuelo`, `radio`, `ia` and `navegacion` are restarted when they die |
-| Shared memory (`shm_open`, `mmap`) | [`qnx/comun.c`](software/qnx/comun.c#L191-L199), [`qnx/torniquete.c`](software/qnx/torniquete.c#L151-L171) | A restarted tourniquet controller reads its last state and keeps squeezing |
+| `SCHED_SPORADIC` | [`qnx/torniquete.c`](software/qnx/torniquete.c#L122-L140), [`qnx/vuelo.c`](software/qnx/vuelo.c#L180-L192) | The tourniquet loop has 5 ms of CPU guaranteed every 20 ms, and drops to priority 8 if it overruns |
+| High Availability Manager | [`qnx/medjay.c`](software/qnx/medjay.c#L94-L110) | `torniquete`, `vuelo`, `radio`, `ia` and `navegacion` are restarted when they die |
+| Shared memory (`shm_open`, `mmap`) | [`qnx/comun.c`](software/qnx/comun.c#L191-L199), [`qnx/torniquete.c`](software/qnx/torniquete.c#L154-L174) | A restarted tourniquet controller reads its last state and keeps squeezing |
 | Kernel timeouts (`TimerTimeout`) | [`qnx/manguito.c`](software/qnx/manguito.c#L84-L85) | The cuff closes its valve if the controller is silent for 100 ms |
-| Process spawning (`posix_spawn`) | [`qnx/medjay.c`](software/qnx/medjay.c#L49-L58) | One supervisor starts and stops all mission processes |
+| Process spawning (`posix_spawn`) | [`qnx/medjay.c`](software/qnx/medjay.c#L51-L60) | One supervisor starts and stops all mission processes |
 | Custom boot image (`mkifs`) | [`qnx/imagen/medjay.build`](software/qnx/imagen/medjay.build) | Kernel, drivers, HAM and the 18 programs in one image, no disk |
-| Serial driver (`devc-ser8250`) | [`qnx/imagen/medjay.build`](software/qnx/imagen/medjay.build#L26), [`qnx/estacion.c`](software/qnx/estacion.c#L183-L186) | Ground station link over `/dev/ser2`, like a telemetry modem |
+| Serial driver (`devc-ser8250`) | [`qnx/imagen/medjay.build`](software/qnx/imagen/medjay.build#L26), [`qnx/estacion.c`](software/qnx/estacion.c#L282-L285) | Ground station link over `/dev/ser2`, like a telemetry modem |
 | `SCHED_FIFO` load | [`qnx/carga.c`](software/qnx/carga.c#L51) | Saturates the CPU to show that the real-time loop still runs |
 | Security policies (`secpol`) | [`qnx/comun.c`](software/qnx/comun.c#L140), [`qnx/imagen/medjay.secpol`](software/qnx/imagen/medjay.secpol) | Each process has its own type and can only connect to the processes it sends to. A hijacked AI process cannot reach the flight controller or the tourniquet |
 
@@ -266,14 +266,14 @@ Source identifiers and comments are in Spanish. [docs/ARCHITECTURE.md](docs/ARCH
 
 ## Roadmap
 
-Done for the hackathon: the 18 QNX programs, HAM restarts, sporadic scheduling, the Pixhawk and LiDAR resource managers, the boot image, the enforced security policy, 27 scenarios, 65 tests and a redesigned ground station page with a LiDAR panel for the last metres.
+Done for the hackathon: the 18 QNX programs, HAM restarts, sporadic scheduling, the Pixhawk and LiDAR resource managers, the boot image, the enforced security policy, 27 scenarios, 65 tests and a redesigned ground station page with a LiDAR panel for the last metres, a live real-time panel for the tourniquet loop and the HAM-guarded processes, and an automatic evacuation report (9-line MEDEVAC request and MIST handover).
 
 Next, not promised:
 
 - Repeat the loop latency measurement on real hardware, a Raspberry Pi 4 (`make QNX=1 ARCH=aarch64le procesos`), with and without `carga`.
 - Replace the simulated Pixhawk with PX4 SITL; `vuelo` already speaks MAVLink and does not change.
 - Medical review of the vital-sign and cuff models.
-- Tactical map and MEDEVAC report in the ground station.
+- Tactical map in the ground station.
 - Thrust bench, 1:2 scale model and prototype of the airframe.
 
 ## Team
