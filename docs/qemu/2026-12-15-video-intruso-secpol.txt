@@ -1,28 +1,28 @@
 # QNX 8.0 console, recorded for the demo video on 2026-12-15 (take "segura").
 # QEMU TCG, image medjay-segura.ifs. Raw output, unedited.
-# Ground-station actions during the take (s from boot): {"cmd: medjay -x 20 matar-ia > /dev/shmem/m.log 2>&1 &":1.08,"cmd: sleep 25":4.25,"cmd: pidin -f an_ | grep -E '_t'":30.56,"cmd: intruso":32.79,"corte":36.11}
+# Ground-station actions during the take (s from boot): {"cmd: medjay -x 20 kill-ai > /dev/shmem/m.log 2>&1 &":0.99,"cmd: sleep 25":4.11,"cmd: pidin -f an_ | grep -E '_t'":30.41,"cmd: intruso":32.66,"corte":35.97}
 
 
 non UEFI or UEFI+CSM boot
 ACPI table not found (0x4746434d)
 System behaves poorly without PCID support.
 overriding mask for controller 2, vector_base 0
-MedJay 2.0 sobre QNX 8.0: arrancando (secpol: política obligatoria)
-Listo. Prueba: medjay -h. Tipos: pidin -f an_
-# medjay -x 20 matar-ia > /dev/shmem/m.log 2>&1 &
+MedJay 2.0 on QNX 8.0: booting (secpol: policy enforced)
+Ready. Try: medjay -h. Types: pidin -f an_
+# medjay -x 20 kill-ai > /dev/shmem/m.log 2>&1 &
 [1] 24584
 # sleep 25
-[ia           427.9 s] Reiniciada por HAM (arranque 2): vuelve a pedir lo que le falte
+[ai           428.6 s] Restarted by HAM (start 2): asks again for whatever it is missing
 # pidin -f an_ | grep -E '_t'
 ksh: can't create pipe - try again
 # intruso
-intruso: ahora soy ia_t, el tipo de la IA
-  medjay_mision      la usa     abierta                  bien
-  medjay_registro    la usa     abierta                  bien
-  medjay_vuelo       no la usa  Operation not permitted  bien
-  /dev/pixhawk       no la usa  Operation not permitted  bien
-  medjay_torniquete  no la usa  Operation not permitted  bien
-  medjay_manguito    no la usa  Operation not permitted  bien
-  medjay_radio       no la usa  Operation not permitted  bien
-intruso: la IA solo llega a lo que necesita
+intruder: I am now ia_t, the type of the AI
+  medjay_mision      needed     open                     ok
+  medjay_registro    needed     open                     ok
+  medjay_vuelo       not needed Operation not permitted  ok
+  /dev/pixhawk       not needed Operation not permitted  ok
+  medjay_torniquete  not needed Operation not permitted  ok
+  medjay_manguito    not needed Operation not permitted  ok
+  medjay_radio       not needed Operation not permitted  ok
+intruder: the AI only reaches what it needs
 # 

@@ -1,148 +1,151 @@
 # QNX 8.0 console, recorded for the demo video on 2026-12-15 (take "arbol").
 # QEMU WHPX, image medjay-whpx.ifs. Raw output, unedited.
-# Ground-station actions during the take (s from boot): {"cmd: medjay -x 20 arbol":0.94,"cmd: medjay -x 40 arbol-sin-lidar 2>&1 | grep -E 'Resultado|enreda|cable|abort|Vuelve'":75.82,"corte":118.8}
+# Ground-station actions during the take (s from boot): {"cmd: medjay -x 20 tree":0.95,"cmd: medjay -x 40 tree-no-lidar 2>&1 | grep -E 'Result|Summary|snag|cable|abort|returning'":75.47,"corte":118.94}
 
 
 non UEFI or UEFI+CSM boot
 ACPI table not found (0x4746434d)
 System behaves poorly without PCID support.
 overriding mask for controller 2, vector_base 0
-MedJay 2.0 sobre QNX 8.0: arrancando
-Listo. Prueba: medjay -h
-# medjay -x 20 arbol
-[medjay         0.0 s] Caso: Herido bajo la copa de un árbol: el LiDAR busca un hueco · misión ×20 · lazos con SCHED_SPORADIC · vigilados por HAM
-[manguito       0.2 s] Listo: manguito, bomba, válvula y sensor simulados (oclusión arterial a 195 mmHg)
-[pixhawk        0.3 s] Listo en /dev/pixhawk: Pixhawk simulada (PX4, VTOL), MAVLink v2, viento 0 m/s
-[lidar          0.4 s] Listo en /dev/lidar: altímetro de 1535 nm y escáner de 905 nm (simulados)
-[registro       0.6 s] Caja negra en /dev/shmem/medjay_caja_negra.log (SHA-256 encadenado)
-[torniquete     0.7 s] Lazo a 50 Hz con SCHED_SPORADIC: prioridad 50, 5 ms garantizados cada 20 ms
-[vuelo          0.9 s] Conectado a /dev/pixhawk por MAVLink v2; lazo a 50 Hz con SCHED_SPORADIC (prioridad 45)
-[radio          1.0 s] Lista: malla y Starlink con el mando; el aviso LoRa de 20 bytes está 56.6 ms en el aire
-[ia             1.3 s] Lista: propone el material con reglas MARCH; siempre lo confirma una persona o actúa si nadie contesta
-[medjay         1.3 s] HAM vigila torniquete, vuelo, radio, ia y navegacion: si caen, los levanta
-[navegacion     1.6 s] Lista: compara el GPS con la odometría visual; si no cuadran, deja de fiarse del GPS
-[buscador       1.7 s] Listo: térmica a 8,5 Hz y baliza UWB para el herido; LiDAR en /dev/lidar para el hueco del cable
-[cofre          1.9 s] Listo: cofre MARCH de 2,3 kg en el cabrestante; plasma a 18 °C
-[aviso          2.0 s] Listo: solo pasan avisos firmados con la clave del equipo y con contador nuevo
-[mision         2.1 s] Listo en la base (48.5000, 35.0000), viento 0 m/s. Esperando avisos
-[estacion       2.3 s] Puente con la estación de tierra por /dev/ser2 (JSON, 115200 baudios)
-[monitor        8.5 s] Soldado 17 a 15 km de la base
-[monitor        9.5 s] FC 79 · PAS 122 · SpO2 97 % · FR 16 · 36.1 °C · IRC 1.00
-[monitor       70.0 s] FC 96 · PAS 111 · SpO2 96 % · FR 19 · 35.5 °C · IRC 0.80
-[monitor      130.1 s] FC 112 · PAS 100 · SpO2 95 % · FR 21 · 34.9 °C · IRC 0.58
-[monitor      186.2 s] Constantes graves: vibra 15 s por si es una falsa alarma
-[monitor      190.5 s] FC 127 · PAS 88 · SpO2 95 % · FR 24 · 34.2 °C · IRC 0.39
-[monitor      201.9 s] Nadie cancela (FC 129, PAS 87, SpO2 95 %, IRC 0.35): una ráfaga de 20 bytes firmada
-[pixhawk      202.2 s] MAVLink: armar
-[aviso        201.9 s] Aviso válido: la firma cuadra y el contador es nuevo. Pasa a la misión
-[mision       201.9 s] Aviso válido del soldado 17 (gravedad 164/255) a 15.0 km
-[mision       201.9 s] Cabe en la batería: necesita 1025 de 1887 Wh (incluye 377 de reserva)
-[mision       201.9 s] Fase: cuenta atrás de veto
-[mision       232.2 s] Nadie veta en 30 s: despega
-[pixhawk      232.2 s] MAVLink: despegar
-[mision       232.2 s] Fase: despegue
-[escena       233.0 s] Defensa aérea propia: identifica al dron por IFF (código 4D4A) y no dispara
-[monitor      251.3 s] FC 142 · PAS 79 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
-[mision       292.6 s] Fase: transición a ala
-[pixhawk      292.6 s] MAVLink: transición a ala
-[mision       307.6 s] Fase: crucero de ida
-[pixhawk      308.0 s] MAVLink: ir a (SET_POSITION_TARGET_GLOBAL_INT)
-[monitor      312.1 s] FC 142 · PAS 77 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
-[monitor      372.4 s] FC 141 · PAS 79 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.19
-[monitor      432.7 s] FC 142 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.17
-[monitor      493.1 s] FC 143 · PAS 77 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
-[monitor      553.5 s] FC 140 · PAS 79 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
-[monitor      613.9 s] FC 143 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
-[monitor      674.1 s] FC 142 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
-[monitor      734.4 s] FC 141 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
-[mision       759.1 s] Fase: llegada y búsqueda del herido
-[ia           759.1 s] Pregunta por el altavoz: «¿Dónde está la herida?»
-[pixhawk      759.4 s] MAVLink: estacionario
-[ia           764.1 s] El compañero dice que la herida está en: pierna. Ajusta el kit
-[escena       764.2 s] Compañero, al altavoz: «en la pierna»
-[monitor      794.7 s] FC 142 · PAS 79 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
-[buscador     803.3 s] Cámara térmica encendida a 8,5 Hz, solo para estos últimos metros
-[pixhawk      803.4 s] MAVLink: ir a (SET_POSITION_TARGET_GLOBAL_INT)
-[mision       803.3 s] Hay ramas o cables encima del herido: baja el cofre en un hueco a 5 m
-[buscador     803.3 s] La térmica ve 1 persona
-[buscador     803.3 s] Baliza UWB verificada: es el soldado 17 (firma de un solo uso). Está a 0 m
-[buscador     803.3 s] Cámara térmica apagada tras 1 imágenes (8,5 Hz). No se ha transmitido ninguna
-[lidar        803.3 s] Barrido de 2 s a 905 nm: ramas de hasta 12 m encima del herido; hueco limpio a 5 m
-[mision       807.3 s] La IA propone M1 M2 M3 M4 C7 H8 (urgencia inmediata)
-[mision       807.3 s] Por qué: hemorragia; shock; pierna; FC 142, PAS 78, SpO2 94%
-[mision       807.3 s] Fase: espera confirmación del kit
-[escena       820.4 s] Médico de la base: confirma el kit
-[mision       820.4 s] Confirma el kit el médico (por radio)
-[mision       820.4 s] Fase: bajada del cofre
-[cofre        821.1 s] Baja el cofre con el cabrestante desde 20 m
-[monitor      855.0 s] FC 143 · PAS 77 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.17
-[cofre        868.6 s] Cofre en el suelo (lo toca a 0.2 m/s): la tensión cae a cero, suelta el gancho y recoge el cable
-[mision       868.6 s] Cofre en el suelo junto al herido; recoge el cable
-[pixhawk      889.0 s] MAVLink: transición a ala
-[mision       888.9 s] Fase: transición a ala
-[mision       904.3 s] Fase: crucero de vuelta
-[pixhawk      904.7 s] MAVLink: ir a (SET_POSITION_TARGET_GLOBAL_INT)
-[monitor      915.8 s] FC 141 · PAS 79 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.19
-[escena       928.6 s] Compañero: pone el manguito del compartimento M2 en el muslo; se infla solo a 229 mmHg
-[manguito     929.0 s] Empieza a apretar hacia 229 mmHg
-[manguito     929.4 s] Presión   0.9 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
-[manguito     949.8 s] Presión  44.0 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
-[manguito     969.8 s] Presión  81.4 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
-[monitor      976.5 s] FC 141 · PAS 79 · SpO2 94 % (no fiable) · FR 26 · 33.7 °C · IRC 0.19 · con torniquete
-[manguito     990.2 s] Presión 115.2 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
-[torniquete  1003.3 s] Lazo 50 Hz · despierta con 728 µs de retraso de media y 2441 de máximo · trabajo máx. 1698 µs · 4 ciclos perdidos de 2500
-[manguito    1010.2 s] Presión 144.5 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
-[manguito    1030.2 s] Presión 170.5 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
-[monitor     1036.7 s] FC 139 · PAS 79 · SpO2 94 % (no fiable) · FR 25 · 33.8 °C · IRC 0.23 · con torniquete
-[manguito    1050.6 s] Presión 194.0 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
-[manguito    1070.6 s] Presión 214.4 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
-[manguito    1090.6 s] Presión 232.0 mmHg (objetivo 229, oclusión 195) · bomba  81 % · válvula   0 %
-[monitor     1096.9 s] FC 135 · PAS 83 · SpO2 95 % (no fiable) · FR 25 · 33.8 °C · IRC 0.25 · con torniquete
-[torniquete  1103.6 s] Lazo 50 Hz · despierta con 716 µs de retraso de media y 1818 de máximo · trabajo máx. 2223 µs · 4 ciclos perdidos de 2751
-[manguito    1111.0 s] Presión 235.9 mmHg (objetivo 229, oclusión 195) · bomba  25 % · válvula   8 %
-[manguito    1131.0 s] Presión 235.7 mmHg (objetivo 229, oclusión 195) · bomba  28 % · válvula   0 %
-[manguito    1151.0 s] Presión 235.3 mmHg (objetivo 229, oclusión 195) · bomba  10 % · válvula   1 %
-[monitor     1157.2 s] FC 136 · PAS 83 · SpO2 94 % (no fiable) · FR 25 · 33.9 °C · IRC 0.27 · con torniquete
-[manguito    1171.4 s] Presión 234.8 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
-[manguito    1191.8 s] Presión 234.2 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
-[torniquete  1203.9 s] Lazo 50 Hz · despierta con 721 µs de retraso de media y 1988 de máximo · trabajo máx. 1775 µs · 4 ciclos perdidos de 3002
-[manguito    1212.2 s] Presión 233.7 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
-[monitor     1217.4 s] FC 133 · PAS 84 · SpO2 94 % (no fiable) · FR 25 · 34.0 °C · IRC 0.30 · con torniquete
-[manguito    1232.6 s] Presión 233.3 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
-[manguito    1253.0 s] Presión 232.8 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
-[manguito    1273.0 s] Presión 232.3 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
-[monitor     1277.6 s] FC 130 · PAS 85 · SpO2 95 % · FR 24 · 34.1 °C · IRC 0.33 · con torniquete
-[manguito    1293.0 s] Presión 231.9 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
-[torniquete  1304.1 s] Lazo 50 Hz · despierta con 713 µs de retraso de media y 1293 de máximo · trabajo máx. 1927 µs · 4 ciclos perdidos de 3252
-[manguito    1313.0 s] Presión 231.4 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
-[manguito    1333.4 s] Presión 230.9 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
-[monitor     1337.8 s] FC 129 · PAS 88 · SpO2 95 % · FR 24 · 34.1 °C · IRC 0.35 · con torniquete
-[manguito    1353.8 s] Presión 230.5 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
-[mision      1358.7 s] Fase: aterrizaje
-[pixhawk     1359.0 s] MAVLink: aterrizar
-[manguito    1374.2 s] Presión 230.0 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
-[manguito    1394.2 s] Presión 229.5 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
-[monitor     1398.0 s] FC 128 · PAS 87 · SpO2 95 % · FR 24 · 34.2 °C · IRC 0.36 · con torniquete
-[torniquete  1404.4 s] Lazo 50 Hz · despierta con 740 µs de retraso de media y 1927 de máximo · trabajo máx. 1770 µs · 4 ciclos perdidos de 3503
-[manguito    1414.2 s] Presión 229.1 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
-[pixhawk     1423.0 s] MAVLink: desarmar
-[mision      1423.0 s] Fase: fin
-[estacion    1424.5 s] Fin: 2770 líneas a la estación, 0 perdidas
-[pixhawk     1424.5 s] Fin. Tramas MAVLink recibidas: 1198 buenas, 0 con CRC malo
-[mision      1424.5 s] Aterrizó con 1185 Wh (63 % de la batería útil)
-[manguito    1424.5 s] Fin: llegó a la presión en 7.6 s; 100.0 % del tiempo a ±10 mmHg; mínima 224 mmHg; 0.0 s por debajo de la oclusión
-[buscador    1424.5 s] El escáner de 905 nm ha emitido 2 s en toda la misión
-[registro    1424.5 s] Fin: 32 eventos; huella final d24fb183bcf5a693… («registro -v» la comprueba)
-[lidar       1424.5 s] Fin: 101 lecturas, 1 barridos del escáner
-[torniquete  1424.6 s] Fin. Retraso al despertar en 3554 ciclos: <50 µs 0 · <200 µs 23 · <1 ms 2857 · <5 ms 644 · más 30. Máximo 33448 µs; perdidos 4
-[vuelo       1427.0 s] Fin. 3550 ciclos, 6 perdidos, retraso máximo al despertar 41859 µs; 10 COMMAND_ACK; tramas buenas 26266, malas 0
+MedJay 2.0 on QNX 8.0: booting
+Ready. Try: medjay -h
+# medjay -x 20 tree
+[medjay         0.0 s] Case: Casualty under a tree canopy: the LiDAR looks for a gap · mission ×20 · loops with SCHED_SPORADIC · watched by HAM
+[cuff           0.2 s] Ready: simulated cuff, pump, valve and sensor (arterial occlusion at 195 mmHg)
+[pixhawk        0.3 s] Ready on /dev/pixhawk: simulated Pixhawk (PX4, VTOL), MAVLink v2, wind 0 m/s
+[lidar          0.4 s] Ready on /dev/lidar: 1535 nm altimeter and 905 nm scanner (simulated)
+[log            0.5 s] Black box at /dev/shmem/medjay_caja_negra.log (chained SHA-256)
+[tourniquet     0.7 s] Loop at 50 Hz with SCHED_SPORADIC: priority 50, 5 ms guaranteed every 20 ms
+[flight         0.8 s] Connected to /dev/pixhawk over MAVLink v2; loop at 50 Hz with SCHED_SPORADIC (priority 45)
+[radio          1.0 s] Ready: mesh and Starlink to command; the 20-byte LoRa alert is 56.6 ms on air
+[medjay         1.1 s] HAM watches tourniquet, flight, radio, ai and navigation: if one dies, it restarts it
+[ai             1.2 s] Ready: asks where the wound is and adapts the MARCH kit; a person always confirms
+[navigation     1.2 s] Ready: compares GPS with visual odometry; if they disagree, it stops trusting GPS
+[search         1.3 s] Ready: 8.5 Hz thermal camera and UWB beacon for the casualty; LiDAR on /dev/lidar for the cable gap
+[kitbox         1.5 s] Ready: 2.3 kg MARCH kitbox on the winch; plasma at 18 °C
+[alert          1.6 s] Ready: only alerts signed with the team key and a new counter get through
+[mission        1.8 s] Ready at the base (48.5000, 35.0000), wind 0 m/s. Waiting for alerts
+[station        1.9 s] Bridge to the ground station on /dev/ser2 (JSON, 115200 baud)
+[monitor        8.1 s] Soldier 17 at 15 km from the base
+[monitor        9.2 s] HR 79 · SBP 121 · SpO2 97 % · RR 16 · 36.1 °C · CRI 1.00
+[monitor       69.3 s] HR 95 · SBP 111 · SpO2 96 % · RR 18 · 35.5 °C · CRI 0.81
+[monitor      129.5 s] HR 111 · SBP 101 · SpO2 96 % · RR 21 · 34.9 °C · CRI 0.59
+[monitor      185.7 s] Serious vital signs: vibrates 15 s in case it is a false alarm
+[monitor      189.8 s] HR 128 · SBP 88 · SpO2 94 % · RR 23 · 34.3 °C · CRI 0.38
+[monitor      201.0 s] Nobody cancels (HR 130, SBP 87, SpO2 94 %, CRI 0.35): one signed 20-byte burst
+[pixhawk      201.2 s] MAVLink: arm
+[alert        201.0 s] Valid alert: the signature matches and the counter is new. Passed to the mission
+[mission      201.0 s] Valid alert from soldier 17 (severity 166/255) at 15.0 km
+[mission      201.0 s] Fits the battery: needs 1025 of 1887 Wh (includes 377 of reserve)
+[mission      201.0 s] Phase: veto countdown
+[mission      231.0 s] No veto in 30 s: taking off
+[mission      231.0 s] Phase: take-off
+[pixhawk      231.2 s] MAVLink: take off
+[scene        231.2 s] Friendly air defence: identifies the drone by IFF (code 4D4A) and holds fire
+[monitor      250.0 s] HR 141 · SBP 79 · SpO2 94 % (unreliable) · RR 26 · 33.6 °C · CRI 0.19
+[mission      294.3 s] Phase: transition to wing
+[pixhawk      294.4 s] MAVLink: transition to wing
+[mission      309.4 s] Phase: outbound cruise
+[pixhawk      309.6 s] MAVLink: go to (SET_POSITION_TARGET_GLOBAL_INT)
+[monitor      310.2 s] HR 142 · SBP 78 · SpO2 94 % (unreliable) · RR 26 · 33.6 °C · CRI 0.18
+[monitor      370.4 s] HR 143 · SBP 78 · SpO2 94 % (unreliable) · RR 26 · 33.6 °C · CRI 0.18
+[monitor      430.6 s] HR 142 · SBP 77 · SpO2 94 % (unreliable) · RR 26 · 33.6 °C · CRI 0.18
+[monitor      490.7 s] HR 141 · SBP 79 · SpO2 94 % (unreliable) · RR 26 · 33.6 °C · CRI 0.19
+[monitor      550.9 s] HR 142 · SBP 78 · SpO2 94 % (unreliable) · RR 26 · 33.6 °C · CRI 0.17
+[monitor      611.2 s] HR 144 · SBP 77 · SpO2 94 % (unreliable) · RR 26 · 33.6 °C · CRI 0.18
+[monitor      671.4 s] HR 140 · SBP 78 · SpO2 94 % (unreliable) · RR 26 · 33.6 °C · CRI 0.18
+[monitor      731.6 s] HR 142 · SBP 79 · SpO2 94 % (unreliable) · RR 26 · 33.6 °C · CRI 0.18
+[mission      760.6 s] Phase: arrival and casualty search
+[ai           760.6 s] Asks over the speaker: 'Where is the wound?'
+[pixhawk      760.8 s] MAVLink: hover
+[ai           766.3 s] The buddy says the wound is in the leg. Adjusts the kit
+[scene        766.7 s] Buddy, to the speaker: 'in the leg'
+[monitor      791.8 s] HR 143 · SBP 78 · SpO2 94 % (unreliable) · RR 26 · 33.6 °C · CRI 0.17
+[search       804.8 s] Thermal camera on at 8.5 Hz, only for these last metres
+[mission      804.8 s] Branches or wires above the casualty: lowers the kit into a gap 5 m away
+[search       804.8 s] The thermal camera sees 1 person
+[pixhawk      805.2 s] MAVLink: go to (SET_POSITION_TARGET_GLOBAL_INT)
+[search       804.8 s] UWB beacon verified: it is soldier 17 (one-time signature). 0 m away
+[search       804.8 s] Thermal camera off after 1 frames (8.5 Hz). None was transmitted
+[lidar        804.8 s] 2 s scan at 905 nm: branches up to 12 m above the casualty; clear gap at 5 m
+[mission      808.9 s] Kit for this casualty: M1 M2 M3 M4 C7 H8 (urgency immediate)
+[mission      808.9 s] Why: bleeding; shock; leg; HR 144, SBP 77, SpO2 94%
+[mission      808.9 s] Phase: waiting for kit confirmation
+[scene        821.6 s] Base medic: confirms the kit
+[mission      821.6 s] Kit confirmed by the medic (over radio)
+[mission      821.6 s] Phase: lowering the kit
+[kitbox       822.0 s] Lowers the kit with the winch from 20 m
+[monitor      852.8 s] HR 141 · SBP 78 · SpO2 94 % (unreliable) · RR 26 · 33.6 °C · CRI 0.18
+[kitbox       868.6 s] Kit on the ground (touches at 0.2 m/s): no tension, releases the hook, reels in the cable
+[mission      868.6 s] Kit on the ground next to the casualty; reels in the cable
+[mission      888.7 s] Phase: transition to wing
+[pixhawk      888.8 s] MAVLink: transition to wing
+[mission      903.8 s] Phase: return cruise
+[pixhawk      904.0 s] MAVLink: go to (SET_POSITION_TARGET_GLOBAL_INT)
+[monitor      913.0 s] HR 142 · SBP 79 · SpO2 94 % (unreliable) · RR 26 · 33.6 °C · CRI 0.18
+[scene        928.5 s] Buddy: puts the cuff from compartment M2 on the thigh; it inflates itself to 229 mmHg
+[cuff         928.7 s] Starts tightening toward 229 mmHg
+[cuff         929.1 s] Pressure   0.9 mmHg (target 229, occlusion 195) · pump 100 % · valve   0 %
+[cuff         949.1 s] Pressure  43.2 mmHg (target 229, occlusion 195) · pump 100 % · valve   0 %
+[cuff         969.1 s] Pressure  80.7 mmHg (target 229, occlusion 195) · pump 100 % · valve   0 %
+[monitor      973.4 s] HR 141 · SBP 78 · SpO2 94 % (unreliable) · RR 26 · 33.7 °C · CRI 0.19 · tourniquet on
+[cuff         989.5 s] Pressure 114.6 mmHg (target 229, occlusion 195) · pump 100 % · valve   0 %
+[tourniquet  1002.7 s] 50 Hz loop · wakes up 870 µs late on average and 1864 at most · max work 1857 µs · 0 cycles missed out of 2504
+[cuff        1009.9 s] Pressure 144.5 mmHg (target 229, occlusion 195) · pump 100 % · valve   0 %
+[cuff        1029.9 s] Pressure 170.5 mmHg (target 229, occlusion 195) · pump 100 % · valve   0 %
+[monitor     1033.6 s] HR 138 · SBP 81 · SpO2 94 % (unreliable) · RR 25 · 33.8 °C · CRI 0.23 · tourniquet on
+[cuff        1049.9 s] Pressure 193.6 mmHg (target 229, occlusion 195) · pump 100 % · valve   0 %
+[cuff        1070.3 s] Pressure 214.4 mmHg (target 229, occlusion 195) · pump 100 % · valve   0 %
+[cuff        1090.3 s] Pressure 232.0 mmHg (target 229, occlusion 195) · pump  81 % · valve   0 %
+[monitor     1093.8 s] HR 136 · SBP 82 · SpO2 95 % (unreliable) · RR 25 · 33.8 °C · CRI 0.24 · tourniquet on
+[tourniquet  1102.9 s] 50 Hz loop · wakes up 871 µs late on average and 1428 at most · max work 1333 µs · 0 cycles missed out of 2755
+[cuff        1110.7 s] Pressure 236.0 mmHg (target 229, occlusion 195) · pump  26 % · valve   8 %
+[cuff        1131.1 s] Pressure 235.8 mmHg (target 229, occlusion 195) · pump  22 % · valve   2 %
+[cuff        1151.5 s] Pressure 235.1 mmHg (target 229, occlusion 195) · pump   6 % · valve   3 %
+[monitor     1154.0 s] HR 137 · SBP 83 · SpO2 94 % (unreliable) · RR 25 · 33.9 °C · CRI 0.27 · tourniquet on
+[cuff        1171.5 s] Pressure 234.8 mmHg (target 229, occlusion 195) · pump   1 % · valve   0 %
+[cuff        1191.9 s] Pressure 234.2 mmHg (target 229, occlusion 195) · pump   0 % · valve   0 %
+[tourniquet  1203.2 s] 50 Hz loop · wakes up 886 µs late on average and 1856 at most · max work 2256 µs · 0 cycles missed out of 3006
+[cuff        1212.3 s] Pressure 233.7 mmHg (target 229, occlusion 195) · pump   0 % · valve   0 %
+[monitor     1214.2 s] HR 132 · SBP 84 · SpO2 95 % (unreliable) · RR 25 · 34.0 °C · CRI 0.30 · tourniquet on
+[cuff        1232.3 s] Pressure 233.3 mmHg (target 229, occlusion 195) · pump   0 % · valve   0 %
+[cuff        1252.3 s] Pressure 232.8 mmHg (target 229, occlusion 195) · pump   0 % · valve   0 %
+[cuff        1272.3 s] Pressure 232.3 mmHg (target 229, occlusion 195) · pump   0 % · valve   0 %
+[monitor     1274.3 s] HR 131 · SBP 86 · SpO2 95 % · RR 24 · 34.1 °C · CRI 0.33 · tourniquet on
+[cuff        1292.3 s] Pressure 231.9 mmHg (target 229, occlusion 195) · pump   0 % · valve   0 %
+[tourniquet  1303.4 s] 50 Hz loop · wakes up 859 µs late on average and 1633 at most · max work 2142 µs · 0 cycles missed out of 3256
+[cuff        1312.3 s] Pressure 231.4 mmHg (target 229, occlusion 195) · pump   0 % · valve   0 %
+[cuff        1332.7 s] Pressure 230.9 mmHg (target 229, occlusion 195) · pump   0 % · valve   0 %
+[monitor     1334.5 s] HR 129 · SBP 88 · SpO2 95 % · RR 24 · 34.1 °C · CRI 0.34 · tourniquet on
+[cuff        1352.7 s] Pressure 230.5 mmHg (target 229, occlusion 195) · pump   0 % · valve   0 %
+[mission     1355.6 s] Phase: landing
+[pixhawk     1355.6 s] MAVLink: land
+[cuff        1373.1 s] Pressure 230.0 mmHg (target 229, occlusion 195) · pump   0 % · valve   0 %
+[cuff        1393.5 s] Pressure 229.5 mmHg (target 229, occlusion 195) · pump   0 % · valve   0 %
+[monitor     1394.7 s] HR 129 · SBP 87 · SpO2 94 % · RR 24 · 34.2 °C · CRI 0.37 · tourniquet on
+[tourniquet  1403.6 s] 50 Hz loop · wakes up 870 µs late on average and 1670 at most · max work 2104 µs · 0 cycles missed out of 3507
+[cuff        1413.5 s] Pressure 229.1 mmHg (target 229, occlusion 195) · pump   0 % · valve   0 %
+[mission     1415.9 s] Phase: done
+[pixhawk     1416.0 s] MAVLink: disarm
+[station     1416.8 s] Done: 2765 lines to the station, 0 lost
+[pixhawk     1416.9 s] Done. MAVLink frames received: 1193 good, 0 with bad CRC
+[mission     1416.8 s] Landed with 1190 Wh (63 % of the usable battery)
+[search      1416.8 s] The 905 nm scanner emitted for 2 s over the whole mission
+[log         1416.9 s] Done: 32 events; final hash 0fe0dfc890ef0e88… («registro -v» checks it)
+[cuff        1416.9 s] Done: reached pressure in 7.6 s; 100.0 % of the time within ±10 mmHg; minimum 224 mmHg; 0.0 s below occlusion
+[lidar       1416.9 s] Done: 100 readings, 1 scanner sweeps
+[flight      1419.9 s] Done. 3540 cycles, 0 missed, max wake-up delay 4369 µs; 10 COMMAND_ACK; frames good 26123, bad 0
+[tourniquet  1423.7 s] Done. Wake-up delay over 3541 cycles: <50 µs 0 · <200 µs 0 · <1 ms 3493 · <5 ms 48 · more 0. Max 3396 µs; missed 0
 
-=== Resumen: Herido bajo la copa de un árbol: el LiDAR busca un hueco ===
-Torniquete: llegó a la presión en 7.6 s; 100.0 % del tiempo a ±10 mmHg; mínima 224 mmHg; 0.0 s por debajo de la oclusión arterial
-Caja negra: /dev/shmem/medjay_caja_negra.log («registro -v» comprueba la cadena de hashes)
-# medjay -x 40 arbol-sin-lidar 2>&1 | grep -E 'Resultado|enreda|cable|abort|Vuelve'
-[buscador       2.5 s] Listo: térmica a 8,5 Hz y baliza UWB para el herido; LiDAR en /dev/lidar para el hueco del cable
-[cofre        857.0 s] Tensión de 135 N: algo engancha el cable a 8.1 m. Para
-[cofre        865.9 s] Tensión de 135 N: algo engancha el cable a 8.9 m. Para
-[cofre        874.0 s] Tensión de 135 N: algo engancha el cable a 9.2 m. Para
+=== Summary: Casualty under a tree canopy: the LiDAR looks for a gap ===
+Tourniquet: reached pressure in 7.6 s; 100.0 % of the time within ±10 mmHg; minimum 224 mmHg; 0.0 s below arterial occlusion
+Black box: /dev/shmem/medjay_caja_negra.log («registro -v» checks the hash chain)
+# medjay -x 40 tree-no-lidar 2>&1 | grep -E 'Result|Summary|snag|cable|abort|returning'
+[search         2.5 s] Ready: 8.5 Hz thermal camera and UWB beacon for the casualty; LiDAR on /dev/lidar for the cable gap
+[kitbox       857.0 s] Tension of 135 N: something snags the cable at 8.1 m. Stops
+[kitbox       865.9 s] Tension of 135 N: something snags the cable at 8.9 m. Stops
+[kitbox       874.0 s] Tension of 135 N: something snags the cable at 9.2 m. Stops
+[kitbox       877.8 s] Third snag: gives up. Reels the kit back in
+[mission      887.2 s] Not delivered: returning to base
+=== Summary: The same tree with the LiDAR broken ===
 # 

@@ -1,26 +1,23 @@
 # QNX 8.0 console, recorded for the demo video on 2026-12-15 (take "abierta").
 # QEMU TCG, image medjay.ifs. Raw output, unedited.
-# Ground-station actions during the take (s from boot): {"cmd: medjay -x 20 matar-ia > /dev/shmem/m.log 2>&1 &":0.99,"cmd: sleep 25":4.16,"cmd: intruso":30.46,"corte":33.76}
+# Ground-station actions during the take (s from boot): {"cmd: medjay -x 20 kill-ai > /dev/shmem/m.log 2>&1 &":0.88,"cmd: sleep 25":4,"cmd: intruso":30.32,"corte":33.63}
 
-
-non UEFI or UEFI+CSM boot
-ACPI table not found (0x4746434d)
 System behaves poorly without PCID support.
 overriding mask for controller 2, vector_base 0
-MedJay 2.0 sobre QNX 8.0: arrancando
-Listo. Prueba: medjay -h
-# medjay -x 20 matar-ia > /dev/shmem/m.log 2>&1 &
+MedJay 2.0 on QNX 8.0: booting
+Ready. Try: medjay -h
+# medjay -x 20 kill-ai > /dev/shmem/m.log 2>&1 &
 [1] 8
 # sleep 25
-[ia           431.1 s] Reiniciada por HAM (arranque 2): vuelve a pedir lo que le falte
+[ai           428.4 s] Restarted by HAM (start 2): asks again for whatever it is missing
 # intruso
-intruso: sin política de seguridad: sigo con el tipo del terminal
-  medjay_mision      la usa     abierta                  bien
-  medjay_registro    la usa     abierta                  bien
-  medjay_vuelo       no la usa  abierta                  MAL
-  /dev/pixhawk       no la usa  abierta                  MAL
-  medjay_torniquete  no la usa  abierta                  MAL
-  medjay_manguito    no la usa  abierta                  MAL
-  medjay_radio       no la usa  abierta                  MAL
-intruso: la IA llega a sitios que no necesita
+intruder: no security policy: keeping the type of the terminal
+  medjay_mision      needed     open                     ok
+  medjay_registro    needed     open                     ok
+  medjay_vuelo       not needed open                     FAIL
+  /dev/pixhawk       not needed open                     FAIL
+  medjay_torniquete  not needed open                     FAIL
+  medjay_manguito    not needed open                     FAIL
+  medjay_radio       not needed open                     FAIL
+intruder: the AI reaches places it does not need
 # 
