@@ -56,9 +56,9 @@ static void al_autoriza(const mensaje_t *m, void *ctx)
 {
     torniquete_t *k = ctx;
     if (torniquete_autorizar(k, &m->u.autoriza) == 0)
-        evento(0, "torniquete", "Autorización firmada del sanitario: afloja el torniquete");
+        evento(0, "torniquete", "Signed authorisation from the medic: loosens the tourniquet");
     else
-        evento(0, "torniquete", "Orden de aflojar con firma mala o repetida: se ignora");
+        evento(0, "torniquete", "Loosen order with a bad or repeated signature: ignored");
 }
 
 void torniquete_conectar(torniquete_t *k)

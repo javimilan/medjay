@@ -38,9 +38,9 @@ void triaje_evaluar_zona(const msg_constantes_t *c, uint8_t motivo, uint8_t zona
     else if (c->irc < 0.6f) k->urgencia = URG_URGENTE;
     else k->urgencia = URG_DEMORABLE;
 
-    static const char *const ZONA[] = { "", " pierna;", " brazo;", " unión;", " tronco;" };
-    snprintf(k->motivo, sizeof k->motivo, "%s%s%s%s FC %.0f, PAS %.0f, SpO2 %.0f%%",
-             hemorragia ? "hemorragia;" : "", respira ? " respiratorio;" : "", shock ? " shock;" : "",
+    static const char *const ZONA[] = { "", " leg;", " arm;", " junction;", " torso;" };
+    snprintf(k->motivo, sizeof k->motivo, "%s%s%s%s HR %.0f, SBP %.0f, SpO2 %.0f%%",
+             hemorragia ? "bleeding;" : "", respira ? " breathing;" : "", shock ? " shock;" : "",
              zona < 5 ? ZONA[zona] : "", c->fc, c->pas, c->spo2);
 }
 

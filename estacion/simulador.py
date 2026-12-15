@@ -27,10 +27,13 @@ import time
 BASE = (48.5, 35.0)
 HERIDO = (48.6271, 35.1912)          # unos 20 km al nordeste de la base
 UTIL_WH = 1887
-FASES = ["espera", "cuenta atrás de veto", "despegue", "transición a ala", "crucero de ida",
-         "llegada y búsqueda del herido", "espera confirmación del kit", "bajada del cofre",
-         "transición a ala", "crucero de vuelta", "aterrizaje", "fin", "vetada", "rechazada"]
+FASES = ["standby", "veto countdown", "take-off", "transition to wing", "outbound cruise",
+         "arrival and casualty search", "waiting for kit confirmation", "lowering the kit",
+         "transition to wing", "return cruise", "landing", "done", "vetoed", "rejected"]
 VIGILADOS = ["torniquete", "vuelo", "radio", "ia", "navegacion"]
+# cómo se enseñan a una persona (el nombre interno no cambia)
+NOMBRE = {"torniquete": "tourniquet", "vuelo": "flight", "radio": "radio", "ia": "ai", "navegacion": "navigation"}
+CASO = "bleed20"
 
 # (segundo de misión, fase): el guion de un caso sin sorpresas
 GUION = [(0, 0), (20, 1), (50, 2), (80, 3), (100, 4), (700, 5), (735, 6), (790, 7), (880, 8),
@@ -73,7 +76,7 @@ class Dron:
         try:
             self.c.sendall((json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
         except OSError:
-            raise SystemExit("la estación se ha desconectado")
+            raise SystemExit("the station has disconnected")
 
     def ev(self, t, pieza, txt):
         self.linea({"k": "ev", "t": round(t, 1), "pieza": pieza, "txt": txt})
@@ -86,7 +89,7 @@ class Dron:
         while select.select([self.c], [], [], 0)[0]:
             d = self.c.recv(4096)
             if not d:
-                raise SystemExit("la estación se ha desconectado")
+                raise SystemExit("the station has disconnected")
             self.buf += d
             while b"\n" in self.buf:
                 l, self.buf = self.buf.split(b"\n", 1)
@@ -105,15 +108,15 @@ class Dron:
                 self.t_extra += max(0.0, 790 - t)
         elif cmd == "revocar":
             if 2 <= self.fase <= 7:
-                self.ev(t, "mision", "Monitor revocado en vuelo: aborta y vuelve")
+                self.ev(t, "mision", "Monitor revoked in flight: aborting and returning")
                 self.guion = [(t + 5, 8), (t + 25, 9), (t + 400, 10), (t + 460, 11)]
         elif cmd == "aflojar":
             if self.tq_activo:
-                self.ev(t, "torniquete", "Firma del médico válida: aflojo el manguito")
+                self.ev(t, "torniquete", "Medic signature valid: loosening the cuff")
                 self.obj = 0.0
         elif cmd in ("matar", "carga"):
             if not self.pruebas:
-                self.ev(t, "estacion", "Pruebas apagadas: arranca con «medjay -p» para poder matar procesos y lanzar carga")
+                self.ev(t, "estacion", "Tests off: start with «medjay -p» to kill processes and launch load")
             elif cmd == "matar":
                 self.matar(t, o.get("proc"))
             else:
@@ -122,17 +125,17 @@ class Dron:
     def matar(self, t, nombre):
         p = self.procs.get(nombre)
         if not p or not p["vivo"]:
-            self.ev(t, "estacion", "Pruebas: no puedo matar «%s»: no está" % nombre)
+            self.ev(t, "estacion", "Test: cannot kill «%s»: not running" % NOMBRE.get(nombre, nombre))
             return
-        self.ev(t, "estacion", "Pruebas: SIGKILL a «%s» (pid %d)" % (nombre, p["pid"]))
+        self.ev(t, "estacion", "Test: SIGKILL to «%s» (pid %d)" % (NOMBRE.get(nombre, nombre), p["pid"]))
         p["vivo"], p["vuelve"] = 0, time.monotonic() + 0.4
 
     def cargar(self, t, s):
         if time.monotonic() < self.carga_fin:
-            self.ev(t, "estacion", "Pruebas: la carga ya está en marcha")
+            self.ev(t, "estacion", "Test: the load is already running")
             return
         s = max(1, min(60, s))
-        self.ev(t, "estacion", "Pruebas: satura la CPU %d s con «carga»" % s)
+        self.ev(t, "estacion", "Test: saturates the CPU for %d s with «carga»" % s)
         self.carga_s = s
         self.carga_fin = self.apagado_hasta = time.monotonic() + s
 
@@ -147,7 +150,7 @@ class Dron:
             t = self.tsim()
             s = self.carga_s
             self.carga_s = 0
-            self.ev(t, "estacion", "Pruebas: fin de la carga")
+            self.ev(t, "estacion", "Test: load finished")
             if self.tiempo_real:
                 self.tq_ventana(t, 1053, 7279)
             else:
@@ -175,8 +178,8 @@ class Dron:
                 if n == "torniquete":
                     self.ciclos = 0               # proceso nuevo: sus totales empiezan de cero
                 # como estacion.c: lo ve en la tabla de procesos al segundo siguiente
-                self.ev(t + self.vel, "estacion", "«%s» vuelve a estar en marcha (arranque %d, pid %d) · lo ha levantado HAM"
-                        % (n, p["a"], p["pid"]))
+                self.ev(t + self.vel, "estacion", "«%s» is back up (start %d, pid %d) · restarted by HAM"
+                        % (NOMBRE.get(n, n), p["a"], p["pid"]))
 
     def tq_ventana(self, t, media, maximo):
         ciclos = int(self.ciclos * 2.5)
@@ -189,15 +192,15 @@ class Dron:
             _, f = self.guion.pop(0)
             self.fase = f
             self.linea({"k": "estado", "t": round(t, 1), "fase": f, "nombre": FASES[f], "km": 0, "alt": 0, "wh": 0, "w": 0,
-                        "caso": "hemorragia20"})
-            self.ev(t, "mision", "Fase: " + FASES[f])
+                        "caso": CASO})
+            self.ev(t, "mision", "Phase: " + FASES[f])
             if f in (11, 12):
                 self.guion = []
         f = self.fase
         if not self.aviso and t >= 20:
             self.aviso = True
             self.linea({"k": "aviso", "t": round(t, 1), "soldado": 17, "lat": HERIDO[0], "lon": HERIDO[1], "grav": 214, "motivo": 1})
-            self.ev(t, "aviso", "Aviso válido del soldado 17: hemorragia, gravedad 214/255")
+            self.ev(t, "aviso", "Valid alert from soldier 17: bleeding, severity 214/255")
         # constantes: empeoran hasta el torniquete y luego se sostienen
         if ahora - self.ult["vit"] >= 1.0 and t >= 5:
             self.ult["vit"] = ahora
@@ -227,19 +230,19 @@ class Dron:
         # últimos metros
         if f >= 5 and not self.respuesta and t >= 715:
             self.respuesta = True
-            self.linea({"k": "pregunta", "t": round(t, 1), "texto": "¿Dónde está la herida? Di: pierna, brazo, ingle o tronco."})
+            self.linea({"k": "pregunta", "t": round(t, 1), "texto": "Where is the wound? Say: leg, arm, groin or torso."})
             self.linea({"k": "respuesta", "t": round(t + 4, 1), "zona": 1, "quien": 2})
-            self.ev(t, "ia", "El compañero dice que la herida está en la pierna")
+            self.ev(t, "ia", "The buddy says the wound is in the leg")
         if f >= 5 and not self.loc and t >= 725:
             self.loc = True
             self.linea({"k": "loc", "t": round(t, 1), "resultado": 1, "lat": HERIDO[0] + 0.00002, "lon": HERIDO[1], "error": 3})
             self.linea({"k": "lidar", "t": round(t, 1), "agl": 20.0, "agl_ok": 1, "hueco": 1, "aparte": 0, "emision": 6})
-            self.ev(t, "buscador", "Baliza UWB verificada: soldado 17 a 3 m")
+            self.ev(t, "buscador", "UWB beacon verified: soldier 17 at 3 m")
         if f >= 5 and not self.kit and t >= 735:
             self.kit = True
             self.linea({"k": "kit", "t": round(t, 1), "kit": "M1 M2 M3 M4 C7 H8", "urgencia": 1,
-                        "motivo": "hemorragia; shock; pierna; FC 142, PAS 78, SpO2 94%"})
-            self.ev(t, "ia", "La IA propone M1 M2 M3 M4 C7 H8 (urgencia inmediata)")
+                        "motivo": "bleeding; shock; leg; HR 142, SBP 78, SpO2 94%"})
+            self.ev(t, "ia", "Kit for this casualty: M1 M2 M3 M4 C7 H8 (urgency immediate)")
         if f == 7 and self.cofre_t is None:
             self.cofre_t = t
         if self.cofre_t is not None and not self.entregado and ahora - self.ult["cofre"] >= 0.5:
@@ -251,12 +254,12 @@ class Dron:
             if fin:
                 self.entregado = True
                 self.linea({"k": "en_suelo", "t": round(t, 1)})
-                self.ev(t, "cofre", "Cofre en el suelo junto al herido; recoge el cable")
+                self.ev(t, "cofre", "Kitbox on the ground next to the casualty; reeling in the cable")
         # el compañero pone el manguito 60 s de misión después
         if self.entregado and not self.tq_activo and t >= self.cofre_t + 100:
             self.tq_activo, self.tq_t0, self.obj = True, ahora, 229.0
             self.linea({"k": "torniquete", "t": round(t, 1), "inflar": 1, "obj": 229})
-            self.ev(t, "torniquete", "Manguito puesto: inflo a 229 mmHg")
+            self.ev(t, "torniquete", "Cuff fitted: inflating to 229 mmHg")
         if self.tq_activo and self.procs["torniquete"]["vivo"]:
             objetivo = self.obj
             paso = 30 * 0.05 if objetivo > self.p else 12 * 0.05
@@ -267,19 +270,19 @@ class Dron:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Dron simulado para la estación de tierra de MedJay")
+    ap = argparse.ArgumentParser(description="Simulated drone for the MedJay ground station")
     ap.add_argument("--puerto", type=int, default=5556)
     ap.add_argument("--velocidad", type=float, default=20)
-    ap.add_argument("--sin-tiempo-real", action="store_true", help="como «medjay -n»")
-    ap.add_argument("--sin-pruebas", action="store_true", help="como «medjay» sin -p")
+    ap.add_argument("--sin-tiempo-real", action="store_true", help="like «medjay -n»")
+    ap.add_argument("--sin-pruebas", action="store_true", help="like «medjay» without -p")
     a = ap.parse_args()
     srv = socket.create_server(("127.0.0.1", a.puerto))
-    print(f"Dron simulado en 127.0.0.1:{a.puerto}. Arranca estacion/servidor.py en otra terminal.")
+    print(f"Simulated drone on 127.0.0.1:{a.puerto}. Start estacion/servidor.py in another terminal.")
     while True:
         c, _ = srv.accept()
-        print("Estación conectada: empieza la misión")
+        print("Station connected: mission starts")
         d = Dron(c, a.velocidad, not a.sin_tiempo_real, not a.sin_pruebas)
-        d.linea({"k": "hola", "caso": "hemorragia20", "velocidad": a.velocidad})
+        d.linea({"k": "hola", "caso": CASO, "velocidad": a.velocidad})
         try:
             while True:
                 d.paso()

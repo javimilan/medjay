@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Simulación de una misión</title>
+<title>Mission simulation</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: cabecera con el resultado; cuatro gráficas en rejilla (misión, batería, constantes, torniquete); cronología al final */
@@ -40,43 +40,43 @@ ol.tl time{font:500 12.5px/1.6 var(--mono);color:var(--mute);font-variant-numeri
 <body>
 <main class="wrap">
   <header style="display:flex;flex-direction:column;gap:8px">
-    <div class="eyebrow">Simulación en el PC · software en C del dron médico</div>
-    <h1 id="titulo">Simulación de una misión</h1>
+    <div class="eyebrow">PC simulation · C software of the medical drone</div>
+    <h1 id="titulo">Mission simulation</h1>
   </header>
   <div class="kpis" id="kpis"></div>
   <div class="charts">
-    <section class="chart"><h2>Misión: distancia y altura</h2><canvas id="c-mision" height="240"></canvas>
-      <div class="legend"><span><i style="background:var(--blue)"></i>distancia a la base (km)</span><span><i style="background:var(--violet)"></i>altura (m, escala derecha)</span></div></section>
-    <section class="chart"><h2>Batería y potencia</h2><canvas id="c-bateria" height="240"></canvas>
-      <div class="legend"><span><i style="background:var(--green)"></i>energía que queda (Wh)</span><span><i style="background:var(--coral)"></i>reserva del 20 %</span><span><i style="background:var(--amber)"></i>potencia (kW, escala derecha)</span></div></section>
-    <section class="chart"><h2>Constantes del herido</h2><canvas id="c-vitales" height="240"></canvas>
-      <div class="legend"><span><i style="background:var(--coral)"></i>pulso (lpm)</span><span><i style="background:var(--blue)"></i>tensión sistólica (mmHg)</span><span><i style="background:var(--green)"></i>saturación (%)</span></div></section>
-    <section class="chart"><h2>Torniquete inflable: lazo de control a 50 Hz</h2><canvas id="c-tq" height="240"></canvas>
-      <div class="legend"><span><i style="background:var(--ink)"></i>presión (mmHg)</span><span><i style="background:var(--green)"></i>objetivo ±10</span><span><i style="background:var(--coral)"></i>oclusión arterial: por debajo sangra</span></div></section>
+    <section class="chart"><h2>Mission: distance and altitude</h2><canvas id="c-mision" height="240"></canvas>
+      <div class="legend"><span><i style="background:var(--blue)"></i>distance to base (km)</span><span><i style="background:var(--violet)"></i>altitude (m, right axis)</span></div></section>
+    <section class="chart"><h2>Battery and power</h2><canvas id="c-bateria" height="240"></canvas>
+      <div class="legend"><span><i style="background:var(--green)"></i>energy left (Wh)</span><span><i style="background:var(--coral)"></i>20 % reserve</span><span><i style="background:var(--amber)"></i>power (kW, right axis)</span></div></section>
+    <section class="chart"><h2>Casualty vital signs</h2><canvas id="c-vitales" height="240"></canvas>
+      <div class="legend"><span><i style="background:var(--coral)"></i>heart rate (bpm)</span><span><i style="background:var(--blue)"></i>systolic pressure (mmHg)</span><span><i style="background:var(--green)"></i>SpO2 (%)</span></div></section>
+    <section class="chart"><h2>Inflatable tourniquet: 50 Hz control loop</h2><canvas id="c-tq" height="240"></canvas>
+      <div class="legend"><span><i style="background:var(--ink)"></i>pressure (mmHg)</span><span><i style="background:var(--green)"></i>target ±10</span><span><i style="background:var(--coral)"></i>arterial occlusion: below it, it bleeds</span></div></section>
   </div>
   <p class="note" id="nota"></p>
-  <section style="display:flex;flex-direction:column;gap:10px"><h2>Cronología</h2><ol class="tl" id="tl"></ol></section>
+  <section style="display:flex;flex-direction:column;gap:10px"><h2>Timeline</h2><ol class="tl" id="tl"></ol></section>
 </main>
 <script src="../out/datos.js"></script>
 <script>
 (function(){
   const S = window.SIM;
-  if (!S) { document.querySelector('.wrap').insertAdjacentHTML('beforeend', '<p class="missing">No encuentro los datos. Ejecuta primero <code>make sim</code> en la carpeta software; eso crea out/datos.js.</p>'); return; }
+  if (!S) { document.querySelector('.wrap').insertAdjacentHTML('beforeend', '<p class="missing">No data found. Run <code>make sim</code> in the software folder first; it creates out/datos.js.</p>'); return; }
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const mmss = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   document.getElementById('titulo').textContent = S.caso;
   const R = S.resumen;
   const kp = [
-    [R.resultado, 'resultado de la misión'],
-    [(R.cofre_s / 60).toFixed(1).replace('.', ',') + ' min', 'del aviso al cofre en el suelo'],
-    [Math.round(R.energia_wh) + ' Wh', 'quedan al aterrizar (' + Math.round(100 * R.energia_wh / R.util_wh) + ' %)'],
-    [R.kit, 'kit que propuso la IA'],
-    [R.tq_alcanza_s.toFixed(1).replace('.', ',') + ' s', 'tarda el torniquete en llegar a 229 mmHg'],
-    [R.tq_dentro_pct.toFixed(1).replace('.', ',') + ' %', 'del tiempo a ±10 mmHg del objetivo'],
+    [R.resultado, 'mission result'],
+    [(R.cofre_s / 60).toFixed(1) + ' min', 'from alert to kit on the ground'],
+    [Math.round(R.energia_wh) + ' Wh', 'left at landing (' + Math.round(100 * R.energia_wh / R.util_wh) + ' %)'],
+    [R.kit, 'kit for this casualty'],
+    [R.tq_alcanza_s.toFixed(1) + ' s', 'for the tourniquet to reach 229 mmHg'],
+    [R.tq_dentro_pct.toFixed(1) + ' %', 'of the time within ±10 mmHg of target'],
   ];
   document.getElementById('kpis').innerHTML = kp.map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
   document.getElementById('tl').innerHTML = S.eventos.map(([t, x]) => `<li><time>${mmss(t)}</time><span>${x}</span></li>`).join('');
-  document.getElementById('nota').textContent = `Con incidencias provocadas en el torniquete: un pinchazo (fuga ×10), un resbalón de 50 mmHg y la caída del proceso durante 0,4 s. Mínima: ${Math.round(R.tq_min)} mmHg; ${R.tq_sangrando_s.toFixed(1).replace('.', ',')} s por debajo de la oclusión, tras el resbalón.`;
+  document.getElementById('nota').textContent = `With faults injected into the tourniquet: a puncture (leak ×10), a 50 mmHg slip and the process down for 0.4 s. Minimum: ${Math.round(R.tq_min)} mmHg; ${R.tq_sangrando_s.toFixed(1)} s below occlusion, after the slip.`;
 
   function chart(id, xs, series, opt){
     const cv = document.getElementById(id), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = 240;

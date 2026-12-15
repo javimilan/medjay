@@ -31,7 +31,7 @@ int main(void)
     if (bus_abrir("buscador") != 0) return 1;
     buscador_conectar(&b);
     lidar_conectar(&l);
-    registro("Listo: térmica a 8,5 Hz y baliza UWB para el herido; LiDAR en /dev/lidar para el hueco del cable");
+    registro("Ready: 8.5 Hz thermal camera and UWB beacon for the casualty; LiDAR on /dev/lidar for the cable gap");
     double t_prev = reloj_sim();
     while (!bus_salida_pedida()) {
         bus_esperar(0.05);
@@ -40,7 +40,7 @@ int main(void)
         if (t > t_prev) lidar_paso(&l, t, t - t_prev);
         t_prev = t;
     }
-    if (l.emision_s > 0) registro("El escáner de 905 nm ha emitido %.0f s en toda la misión", l.emision_s);
+    if (l.emision_s > 0) registro("The 905 nm scanner emitted for %.0f s over the whole mission", l.emision_s);
     if (fd_lidar != -1) close(fd_lidar);
     bus_cerrar();
     return 0;

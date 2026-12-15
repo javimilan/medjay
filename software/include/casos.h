@@ -28,6 +28,7 @@ typedef struct {
     uint8_t sin_lidar;            /* el LiDAR del dron no funciona               */
     float zanja_m;                /* el herido está en una zanja de esta hondura  */
     const char *matar;            /* proceso que se mata en pleno vuelo           */
+    const char *alias;            /* nombre antiguo (en español), también vale    */
 } caso_t;
 
 extern const caso_t CASOS[];

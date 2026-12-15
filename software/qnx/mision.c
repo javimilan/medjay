@@ -17,7 +17,7 @@ int main(int argc, char **argv)
     int op;
     while ((op = getopt(argc, argv, "v:")) != -1) {
         if (op == 'v') viento = atof(optarg);
-        else { fprintf(stderr, "uso: mision [-v viento_m_s]\n"); return 2; }
+        else { fprintf(stderr, "usage: mision [-v wind_m_s]\n"); return 2; }
     }
     static mision_t m;
     comun_iniciar("mision");
@@ -25,7 +25,7 @@ int main(int argc, char **argv)
     mision_iniciar(&m, BASE_LAT, BASE_LON, viento);
     if (bus_abrir("mision") != 0) return 1;
     mision_conectar(&m);
-    registro("Listo en la base (%.4f, %.4f), viento %.0f m/s. Esperando avisos", BASE_LAT, BASE_LON, viento);
+    registro("Ready at the base (%.4f, %.4f), wind %.0f m/s. Waiting for alerts", BASE_LAT, BASE_LON, viento);
 
     double t_prev = reloj_sim(), ult_estado = -1;
     int fase_publicada = -1, impresos = 0;
@@ -51,7 +51,7 @@ int main(int argc, char **argv)
         }
     }
     if (m.fase == F_FIN)
-        registro("Aterrizó con %.0f Wh (%.0f %% de la batería útil)", m.energia_aterrizaje_wh,
+        registro("Landed with %.0f Wh (%.0f %% of the usable battery)", m.energia_aterrizaje_wh,
                  100 * m.energia_aterrizaje_wh / m.perfil.energia_util_wh);
     bus_cerrar();
     return 0;

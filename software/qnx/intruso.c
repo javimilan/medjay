@@ -34,8 +34,8 @@ static const prueba_t PRUEBAS[] = {
 int main(void)
 {
     int con_politica = secpol_transition_type(NULL, "ia", 0) == 0;
-    printf("intruso: %s\n", con_politica ? "ahora soy ia_t, el tipo de la IA"
-                                         : "sin política de seguridad: sigo con el tipo del terminal");
+    printf("intruder: %s\n", con_politica ? "I am now ia_t, the type of the AI"
+                                          : "no security policy: keeping the type of the terminal");
     int mal = 0;
     for (size_t i = 0; i < sizeof PRUEBAS / sizeof PRUEBAS[0]; i++) {
         const prueba_t *p = &PRUEBAS[i];
@@ -43,11 +43,11 @@ int main(void)
         int e = errno;
         if (fd != -1) { if (p->es_ruta) close(fd); else name_close(fd); }
         int abierta = fd != -1;
-        const char *nota = abierta == p->debe ? "bien" : "MAL";
+        const char *nota = abierta == p->debe ? "ok" : "FAIL";
         if (abierta != p->debe) mal++;
-        printf("  %-18s %-10s %-24s %s\n", p->destino, p->debe ? "la usa" : "no la usa",
-               abierta ? "abierta" : strerror(e), nota);
+        printf("  %-18s %-10s %-24s %s\n", p->destino, p->debe ? "needed" : "not needed",
+               abierta ? "open" : strerror(e), nota);
     }
-    printf("intruso: %s\n", mal ? "la IA llega a sitios que no necesita" : "la IA solo llega a lo que necesita");
+    printf("intruder: %s\n", mal ? "the AI reaches places it does not need" : "the AI only reaches what it needs");
     return mal ? 1 : 0;
 }

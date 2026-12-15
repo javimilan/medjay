@@ -27,7 +27,7 @@ int registro_abrir(registro_t *r, const char *ruta)
     memset(r, 0, sizeof *r);
     r->f = fopen(ruta, "w");
     if (!r->f) return -1;
-    fprintf(r->f, "# MedJay: caja negra de la misión. Cada línea lleva el SHA-256 encadenado.\n");
+    fprintf(r->f, "# MedJay: mission black box. Each line carries the chained SHA-256.\n");
     fflush(r->f);
     return 0;
 }

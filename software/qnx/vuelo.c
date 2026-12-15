@@ -120,7 +120,7 @@ static void leer_pixhawk(void)
                 mav_command_ack_t a;
                 mav_leer_command_ack(&m, &a);
                 acks++;
-                if (a.result != MAV_RESULT_ACCEPTED) registro("La Pixhawk rechaza el comando %u (resultado %u)", a.command, a.result);
+                if (a.result != MAV_RESULT_ACCEPTED) registro("The Pixhawk rejects command %u (result %u)", a.command, a.result);
                 break; }
             default: break;
             }
@@ -167,7 +167,7 @@ static void *lazo(void *arg)
         pthread_mutex_unlock(&cerrojo);
         if (callada != sin_px4) {
             sin_px4 = callada;
-            registro(callada ? "¡La Pixhawk no contesta! (sin HEARTBEAT)" : "La Pixhawk vuelve a contestar");
+            registro(callada ? "The Pixhawk is not answering! (no HEARTBEAT)" : "The Pixhawk is answering again");
         }
     }
     return NULL;
@@ -200,12 +200,12 @@ int main(int argc, char **argv)
     while ((op = getopt(argc, argv, "np:")) != -1) {
         if (op == 'n') sin_rt = 1;
         else if (op == 'p') prio = atoi(optarg);
-        else { fprintf(stderr, "uso: vuelo [-n] [-p prioridad]\n"); return 2; }
+        else { fprintf(stderr, "usage: vuelo [-n] [-p priority]\n"); return 2; }
     }
     comun_iniciar("vuelo");
 
     int sfd = shm_open("/medjay_vuelo", O_RDWR | O_CREAT, 0600);
-    if (sfd == -1 || ftruncate(sfd, sizeof *est) == -1) { perror("vuelo: memoria compartida"); return 1; }
+    if (sfd == -1 || ftruncate(sfd, sizeof *est) == -1) { perror("vuelo: shared memory"); return 1; }
     est = mmap(NULL, sizeof *est, PROT_READ | PROT_WRITE, MAP_SHARED, sfd, 0);
     close(sfd);
     if (est == MAP_FAILED) { perror("vuelo: mmap"); return 1; }
@@ -224,13 +224,13 @@ int main(int argc, char **argv)
     pthread_t h;
     int e = crear_lazo(&h);
     if (e != 0 && !sin_rt) {
-        fprintf(stderr, "vuelo: sin SCHED_SPORADIC (%s); sigo sin tiempo real\n", strerror(e));
+        fprintf(stderr, "vuelo: no SCHED_SPORADIC (%s); going on without real time\n", strerror(e));
         sin_rt = 1;
         e = crear_lazo(&h);
     }
-    if (e != 0) { fprintf(stderr, "vuelo: no puedo crear el lazo (%s)\n", strerror(e)); return 1; }
-    if (est->arranques > 1) registro("Reiniciado (arranque %u): la Pixhawk sigue con la última orden; retomo la telemetría", est->arranques);
-    else registro("Conectado a /dev/pixhawk por MAVLink v2; lazo a 50 Hz %s", sin_rt ? "SIN tiempo real" : "con SCHED_SPORADIC (prioridad 45)");
+    if (e != 0) { fprintf(stderr, "vuelo: cannot create the loop (%s)\n", strerror(e)); return 1; }
+    if (est->arranques > 1) registro("Restarted (start %u): the Pixhawk keeps the last command; resuming telemetry", est->arranques);
+    else registro("Connected to /dev/pixhawk over MAVLink v2; loop at 50 Hz %s", sin_rt ? "WITHOUT real time" : "with SCHED_SPORADIC (priority 45)");
 
     while (!bus_salida_pedida()) {
         dormir(0.2);
@@ -259,7 +259,7 @@ int main(int argc, char **argv)
         bus_publicar(&s);
     }
     pthread_join(h, NULL);
-    registro("Fin. %ld ciclos, %ld perdidos, retraso máximo al despertar %.0f µs; %ld COMMAND_ACK; tramas buenas %u, malas %u",
+    registro("Done. %ld cycles, %ld missed, max wake-up delay %.0f µs; %ld COMMAND_ACK; frames good %u, bad %u",
              ciclos, perdidos, retraso_max_us, acks, lector.buenas, lector.malas);
     close(fd);
     bus_cerrar();

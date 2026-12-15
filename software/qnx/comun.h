@@ -42,6 +42,10 @@ void   dormir(double segundos);
 void registro(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 void registro_en(double t, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 
+/* Nombre de una pieza tal como se enseña en pantalla (en inglés: «torniquete»
+ * da «tourniquet»). Solo para mostrar; el nombre interno no cambia. */
+const char *nombre_visible(const char *pieza);
+
 int escenario_por_nombre(const char *nombre);   /* escenario_t, o -1 */
 
 /* ---- estado del torniquete que sobrevive a un reinicio ----

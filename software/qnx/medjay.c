@@ -55,7 +55,7 @@ static pid_t lanzar(char *const argv[])
     pid_t pid;
     int e = carpeta[0] ? posix_spawn(&pid, r, NULL, NULL, argv, environ)
                        : posix_spawnp(&pid, r, NULL, NULL, argv, environ);
-    if (e) { fprintf(stderr, "medjay: no puedo lanzar %s: %s\n", r, strerror(e)); return -1; }
+    if (e) { fprintf(stderr, "medjay: cannot launch %s: %s\n", r, strerror(e)); return -1; }
     return pid;
 }
 
@@ -124,7 +124,7 @@ static void arrancar(proceso_t *q)
 {
     q->pid = lanzar(q->argv);
     if (q->pid > 0 && q->vigilar && con_ham && ham_vigilar(q) != 0)
-        registro("HAM no acepta vigilar %s; lo vigila el lanzador", q->nombre);
+        registro("HAM refuses to watch %s; the launcher watches it", nombre_visible(q->nombre));
 }
 
 static proceso_t *por_pid(pid_t pid)
@@ -135,7 +135,7 @@ static proceso_t *por_pid(pid_t pid)
 
 static void lista(void)
 {
-    fprintf(stderr, "uso: medjay [caso] [-x velocidad] [-n] [-s] [-m] [-p]\nCasos:\n");
+    fprintf(stderr, "usage: medjay [case] [-x speed] [-n] [-s] [-m] [-p]\nCases:\n");
     for (int i = 0; i < N_CASOS; i++) fprintf(stderr, "  %-14s %s\n", CASOS[i].nombre, CASOS[i].descripcion);
 }
 
@@ -192,16 +192,16 @@ int main(int argc, char **argv)
     pids_fijar(reloj_t0(), reloj_velocidad(), c->nombre);
     bus_abrir(NULL);                                 /* Ctrl+C y mandar «salir» a las piezas */
 
-    registro("Caso: %s · misión ×%g · lazos %s · %s", c->descripcion, vel,
-             sin_rt ? "SIN tiempo real" : "con SCHED_SPORADIC", sin_ham ? "sin HAM" : "vigilados por HAM");
+    registro("Case: %s · mission ×%g · loops %s · %s", c->descripcion, vel,
+             sin_rt ? "WITHOUT real time" : "with SCHED_SPORADIC", sin_ham ? "no HAM" : "watched by HAM");
 #ifdef CON_HAM
     if (!sin_ham) {
         con_ham = ham_connect(0) != -1;
-        if (!con_ham) registro("HAM no responde (¿está en marcha? «ham &»). Los vigila el lanzador");
+        if (!con_ham) registro("HAM is not answering (is it running? «ham &»). The launcher watches them");
     }
 #endif
     setenv("MEDJAY_HAM", con_ham ? "1" : "0", 1);     /* la estación de tierra dice quién los levanta */
-    if (pruebas) registro("Pruebas: desde la estación de tierra se puede matar un proceso vigilado y lanzar «carga»");
+    if (pruebas) registro("Test mode: the ground station can kill a watched process and run «carga»");
     const char *rt = sin_rt ? "-n" : NULL;
 
     /* 1. lo que en el dron es hardware: manguito, Pixhawk y LiDAR; y la caja negra */
@@ -225,7 +225,7 @@ int main(int argc, char **argv)
     arrancar(anadir(1, 1, "radio", NULL));
     arrancar(anadir(1, 1, "ia", NULL));
     arrancar(anadir(1, 1, "navegacion", NULL));
-    if (con_ham) registro("HAM vigila torniquete, vuelo, radio, ia y navegacion: si caen, los levanta");
+    if (con_ham) registro("HAM watches tourniquet, flight, radio, ai and navigation: if one dies, it restarts it");
 
     /* 3. el resto; el monitor el último para que nadie se pierda el primer mensaje */
     arrancar(anadir(0, 1, "buscador", NULL));
@@ -250,7 +250,7 @@ int main(int argc, char **argv)
             if (q->vigilar && !con_ham) {
                 double t0c = reloj_mono();
                 q->pid = lanzar(q->argv);
-                registro("%s ha caído; el lanzador lo reinicia en %.0f ms (pid %d)", q->nombre,
+                registro("%s died; the launcher restarts it in %.0f ms (pid %d)", nombre_visible(q->nombre),
                          (reloj_mono() - t0c) * 1000, (int)q->pid);
             }
         }
@@ -285,13 +285,13 @@ int main(int argc, char **argv)
     shm_unlink(PIDS_SHM);
     shm_unlink(MUNDO_SHM);
 
-    printf("\n=== Resumen: %s ===\n", c->descripcion);
+    printf("\n=== Summary: %s ===\n", c->descripcion);
     if (hay && r.t_alcanza >= 0)
-        printf("Torniquete: llegó a la presión en %.1f s; %.1f %% del tiempo a ±10 mmHg; mínima %.0f mmHg; %.1f s por debajo de la oclusión arterial\n",
+        printf("Tourniquet: reached pressure in %.1f s; %.1f %% of the time within ±10 mmHg; minimum %.0f mmHg; %.1f s below arterial occlusion\n",
                r.t_alcanza, r.pct_dentro, r.p_min, r.t_sangrando);
-    else printf("Torniquete: no se llegó a poner\n");
+    else printf("Tourniquet: never applied\n");
     for (int i = 0; i < np; i++)
-        if (reinicios[i]) printf("Reinicios de %s: %u (%s)\n", P[i].nombre, reinicios[i], con_ham ? "HAM" : "lanzador");
-    printf("Caja negra: /dev/shmem/medjay_caja_negra.log («registro -v» comprueba la cadena de hashes)\n");
+        if (reinicios[i]) printf("Restarts of %s: %u (%s)\n", nombre_visible(P[i].nombre), reinicios[i], con_ham ? "HAM" : "launcher");
+    printf("Black box: /dev/shmem/medjay_caja_negra.log («registro -v» checks the hash chain)\n");
     return 0;
 }

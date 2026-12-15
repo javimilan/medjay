@@ -10,7 +10,7 @@ int main(void)
     navegacion_iniciar(&n);
     if (bus_abrir("navegacion") != 0) return 1;
     navegacion_conectar(&n);
-    registro("Lista: compara el GPS con la odometría visual; si no cuadran, deja de fiarse del GPS");
+    registro("Ready: compares GPS with visual odometry; if they disagree, it stops trusting GPS");
     while (!bus_salida_pedida()) bus_esperar(0.1);
     bus_cerrar();
     return 0;

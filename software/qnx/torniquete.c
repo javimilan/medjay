@@ -148,11 +148,11 @@ int main(int argc, char **argv)
     while ((op = getopt(argc, argv, "np:")) != -1) {
         if (op == 'n') sin_rt = 1;
         else if (op == 'p') prio = atoi(optarg);
-        else { fprintf(stderr, "uso: torniquete [-n] [-p prioridad]\n"); return 2; }
+        else { fprintf(stderr, "usage: torniquete [-n] [-p priority]\n"); return 2; }
     }
     comun_iniciar("torniquete");
     est = estado_tq_abrir(1);
-    if (!est) { perror("torniquete: memoria compartida"); return 1; }
+    if (!est) { perror("torniquete: shared memory"); return 1; }
 
     torniquete_iniciar(&k, 195.0);
     k.clave_medico = CLAVE_MEDICO;
@@ -174,8 +174,8 @@ int main(int argc, char **argv)
     est->arranques++;
     est->pid = getpid();
     if (est->arranques > 1)
-        registro("Reiniciado (arranque %u, pid %d)%s", est->arranques, (int)getpid(),
-                 k.activo ? "; estaba apretando y sigue sin soltar" : "");
+        registro("Restarted (start %u, pid %d)%s", est->arranques, (int)getpid(),
+                 k.activo ? "; it was tightening and keeps holding" : "");
 
     if (bus_abrir("torniquete") != 0) return 1;
     torniquete_conectar(&k);
@@ -183,14 +183,14 @@ int main(int argc, char **argv)
     pthread_t h;
     int e = crear_lazo(&h);
     if (e != 0 && !sin_rt) {
-        fprintf(stderr, "torniquete: no puedo crear el lazo con SCHED_SPORADIC (%s); sigo sin tiempo real\n", strerror(e));
+        fprintf(stderr, "torniquete: cannot create the loop with SCHED_SPORADIC (%s); going on without real time\n", strerror(e));
         sin_rt = 1;
         e = crear_lazo(&h);
     }
-    if (e != 0) { fprintf(stderr, "torniquete: no puedo crear el lazo (%s)\n", strerror(e)); return 1; }
+    if (e != 0) { fprintf(stderr, "torniquete: cannot create the loop (%s)\n", strerror(e)); return 1; }
     if (est->arranques == 1)
-        registro("Lazo a 50 Hz %s", sin_rt ? "SIN tiempo real (prioridad normal)"
-                                           : "con SCHED_SPORADIC: prioridad 50, 5 ms garantizados cada 20 ms");
+        registro("Loop at 50 Hz %s", sin_rt ? "WITHOUT real time (normal priority)"
+                                           : "with SCHED_SPORADIC: priority 50, 5 ms guaranteed every 20 ms");
 
     double ult_informe = reloj_mono();
     while (!bus_salida_pedida()) {
@@ -218,13 +218,13 @@ int main(int argc, char **argv)
         if (informe) {
             ult_informe = reloj_mono();
             if (c.activo || c.sin_manguito)
-                registro("Lazo 50 Hz · despierta con %.0f µs de retraso de media y %.0f de máximo · trabajo máx. %.0f µs · %ld ciclos perdidos de %ld%s",
+                registro("50 Hz loop · wakes up %.0f µs late on average and %.0f at most · max work %.0f µs · %ld cycles missed out of %ld%s",
                          c.n ? c.suma_us / c.n : 0, c.max_us, c.trabajo_max_us, c.perdidos, c.ciclos,
-                         c.sin_manguito ? " · SIN MANGUITO" : "");
+                         c.sin_manguito ? " · NO CUFF" : "");
         }
     }
     pthread_join(h, NULL);
-    registro("Fin. Retraso al despertar en %ld ciclos: <50 µs %ld · <200 µs %ld · <1 ms %ld · <5 ms %ld · más %ld. Máximo %.0f µs; perdidos %ld",
+    registro("Done. Wake-up delay over %ld cycles: <50 µs %ld · <200 µs %ld · <1 ms %ld · <5 ms %ld · more %ld. Max %.0f µs; missed %ld",
              comp.ciclos, comp.tramo[0], comp.tramo[1], comp.tramo[2], comp.tramo[3], comp.tramo[4], comp.max_total_us, comp.perdidos);
     bus_cerrar();
     return 0;

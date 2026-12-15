@@ -10,7 +10,7 @@ int main(void)
     cofre_iniciar(&c);
     if (bus_abrir("cofre") != 0) return 1;
     cofre_conectar(&c);
-    registro("Listo: cofre MARCH de 2,3 kg en el cabrestante; plasma a %.0f °C", c.temp);
+    registro("Ready: 2.3 kg MARCH kitbox on the winch; plasma at %.0f °C", c.temp);
     double t_prev = reloj_sim();
     while (!bus_salida_pedida()) {
         bus_esperar(0.02);

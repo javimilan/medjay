@@ -12,7 +12,7 @@
 [+script] startup-script = {
     procmgr_symlink /proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
     procmgr_symlink /proc/boot/ksh /bin/sh
-    display_msg "MedJay 2.0 sobre QNX 8.0: arrancando (secpol: aprendiendo la política)"
+    display_msg "MedJay 2.0 on QNX 8.0: booting (secpol: learning the policy)"
     secpolgenerate -N -n -t 100 -c /proc/boot/secpolgenerate.cfg &
     waitfor /proc/boot/secpol.bin
     secpolpush
@@ -28,7 +28,7 @@
     TERM=qansi
     HOME=/
     PATH=/proc/boot
-    display_msg "Listo. Prueba: medjay -h. Política aprendida: cat /dev/secpolgenerate/policy"
+    display_msg "Ready. Try: medjay -h. Learned policy: cat /dev/secpolgenerate/policy"
     [+session] on -T console_t ksh -l &
 }
 

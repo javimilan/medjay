@@ -76,13 +76,13 @@ int main(void)
         return 1;
     }
     dispatch_context_t *ctp = dispatch_context_alloc(dpp);
-    registro("Listo en /dev/lidar: altímetro de 1535 nm y escáner de 905 nm (simulados)");
+    registro("Ready on /dev/lidar: 1535 nm altimeter and 905 nm scanner (simulated)");
     while (!salir) {
         dispatch_context_t *c = dispatch_block(ctp);
         if (!c) { if (errno == EINTR) continue; perror("lidar: dispatch_block"); break; }
         ctp = c;
         dispatch_handler(ctp);
     }
-    registro("Fin: %u lecturas, %u barridos del escáner", lecturas, barridos);
+    registro("Done: %u readings, %u scanner sweeps", lecturas, barridos);
     return 0;
 }

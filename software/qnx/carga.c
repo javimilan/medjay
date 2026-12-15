@@ -33,12 +33,12 @@ int main(int argc, char **argv)
         if (op == 'p') prio = atoi(optarg);
         else if (op == 's') seg = atof(optarg);
         else if (op == 'n') n = atoi(optarg);
-        else { fprintf(stderr, "uso: carga [-p prioridad] [-s segundos] [-n hilos]\n"); return 2; }
+        else { fprintf(stderr, "usage: carga [-p priority] [-s seconds] [-n threads]\n"); return 2; }
     }
     if (n < 1) n = 1;
     if (n > 64) n = 64;
     comun_iniciar("carga");
-    registro("%d hilos a prioridad %d ocupan toda la CPU durante %.0f s", n, prio, seg);
+    registro("%d threads at priority %d take the whole CPU for %.0f s", n, prio, seg);
     fin = reloj_mono() + seg;
 
     pthread_t h[64];
@@ -53,11 +53,11 @@ int main(int argc, char **argv)
     int creados = 0;
     for (int i = 0; i < n; i++) {
         int e = pthread_create(&h[i], &at, quemar, NULL);
-        if (e) { fprintf(stderr, "carga: hilo %d: %s\n", i, strerror(e)); break; }
+        if (e) { fprintf(stderr, "carga: thread %d: %s\n", i, strerror(e)); break; }
         creados++;
     }
     pthread_attr_destroy(&at);
     for (int i = 0; i < creados; i++) pthread_join(h[i], NULL);
-    registro("Fin de la carga");
+    registro("Load finished");
     return 0;
 }

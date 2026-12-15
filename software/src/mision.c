@@ -32,14 +32,14 @@
 #define HUECO_MAX       15.0     /* s: si el LiDAR no contesta, baja donde está */
 
 const char *NOMBRE_FASE[F__TOTAL] = {
-    "espera", "cuenta atrás de veto", "despegue", "transición a ala", "crucero de ida", "llegada y búsqueda del herido",
-    "espera confirmación del kit", "bajada del cofre", "transición a ala", "crucero de vuelta", "aterrizaje",
-    "fin", "vetada", "rechazada"
+    "standby", "veto countdown", "take-off", "transition to wing", "outbound cruise", "arrival and casualty search",
+    "waiting for kit confirmation", "lowering the kit", "transition to wing", "return cruise", "landing",
+    "done", "vetoed", "rejected"
 };
 
 const char *NOMBRE_RESULTADO[RES__TOTAL] = {
-    "en curso", "entregado", "vetada", "rechazada", "abortada (energía)", "abortada (navegación)",
-    "abortada (monitor revocado)", "humanitario", "no encontrado", "no entregado"
+    "in progress", "delivered", "vetoed", "rejected", "aborted (energy)", "aborted (navigation)",
+    "aborted (monitor revoked)", "humanitarian", "not found", "not delivered"
 };
 
 double distancia_m(double la1, double lo1, double la2, double lo2)
@@ -103,14 +103,14 @@ static void a_fase(mision_t *m, fase_t f, double t)
         break;
     default: break;
     }
-    mision_evento(m, t, "Fase: %s", NOMBRE_FASE[f]);
+    mision_evento(m, t, "Phase: %s", NOMBRE_FASE[f]);
 }
 
 /* vuelve a casa desde donde esté */
 static void abortar(mision_t *m, double t, resultado_t r, const char *por_que)
 {
     m->resultado = r;
-    mision_evento(m, t, "%s: vuelve a la base", por_que);
+    mision_evento(m, t, "%s: returning to base", por_que);
     a_fase(m, F_TRANSICION_VUELTA, t);
 }
 
@@ -145,15 +145,15 @@ static void al_aviso(const mensaje_t *msg, void *ctx)
     m->distancia_m = distancia_m(m->base_lat, m->base_lon, m->aviso.lat, m->aviso.lon);
     double t = m->t;
     m->t_aviso = t;
-    mision_evento(m, t, "Aviso válido del soldado %u (gravedad %u/255) a %.1f km", m->aviso.soldado, m->aviso.gravedad, m->distancia_m / 1000);
+    mision_evento(m, t, "Valid alert from soldier %u (severity %u/255) at %.1f km", m->aviso.soldado, m->aviso.gravedad, m->distancia_m / 1000);
     double necesita = vuelo_energia_necesaria(&m->perfil, m->distancia_m, m->viento_ms);
     if (necesita > m->perfil.energia_util_wh || m->viento_ms >= m->perfil.v_crucero_ms * 0.6) {
-        mision_evento(m, t, "Misión rechazada: necesita %.0f Wh con reserva y hay %.0f Wh. Avisar a evacuación terrestre", necesita, m->perfil.energia_util_wh);
+        mision_evento(m, t, "Mission rejected: needs %.0f Wh with reserve and has %.0f Wh. Call ground evacuation", necesita, m->perfil.energia_util_wh);
         m->resultado = RES_RECHAZADA;
         a_fase(m, F_RECHAZADA, t);
         return;
     }
-    mision_evento(m, t, "Cabe en la batería: necesita %.0f de %.0f Wh (incluye %.0f de reserva)", necesita, m->perfil.energia_util_wh, m->perfil.reserva_wh);
+    mision_evento(m, t, "Fits the battery: needs %.0f of %.0f Wh (includes %.0f of reserve)", necesita, m->perfil.energia_util_wh, m->perfil.reserva_wh);
     a_fase(m, F_VETO, t);
 }
 
@@ -161,7 +161,7 @@ static void al_veto(const mensaje_t *msg, void *ctx)
 {
     mision_t *m = ctx;
     if (m->fase == F_VETO && msg->u.veto.vetado) {
-        mision_evento(m, m->t, "El puesto de mando veta el despegue");
+        mision_evento(m, m->t, "The command post vetoes the take-off");
         m->resultado = RES_VETADA;
         a_fase(m, F_VETADA, m->t);
     }
@@ -170,7 +170,7 @@ static void al_veto(const mensaje_t *msg, void *ctx)
 static void al_confirmado(const mensaje_t *msg, void *ctx)
 {
     mision_t *m = ctx; (void)msg;
-    if (m->fase == F_CONFIRMACION && !m->kit_confirmado) { m->kit_confirmado = 1; snprintf(m->confirmado_por, sizeof m->confirmado_por, "%s", "el médico (por radio)"); }
+    if (m->fase == F_CONFIRMACION && !m->kit_confirmado) { m->kit_confirmado = 1; snprintf(m->confirmado_por, sizeof m->confirmado_por, "%s", "the medic (over radio)"); }
 }
 
 static void al_respuesta(const mensaje_t *msg, void *ctx)
@@ -178,7 +178,7 @@ static void al_respuesta(const mensaje_t *msg, void *ctx)
     mision_t *m = ctx;
     if (m->fase == F_CONFIRMACION && msg->u.respuesta.confirma_kit && !m->kit_confirmado) {
         m->kit_confirmado = 1;
-        snprintf(m->confirmado_por, sizeof m->confirmado_por, "%s", msg->u.respuesta.quien == 1 ? "el herido" : "el compañero");
+        snprintf(m->confirmado_por, sizeof m->confirmado_por, "%s", msg->u.respuesta.quien == 1 ? "the casualty" : "the buddy");
     }
 }
 
@@ -186,9 +186,9 @@ static void al_revocar(const mensaje_t *msg, void *ctx)
 {
     mision_t *m = ctx;
     if (msg->u.revocar.soldado != m->aviso.soldado || m->fase == F_ESPERA) return;
-    if (m->fase == F_VETO) { m->resultado = RES_REVOCADA; mision_evento(m, m->t, "El mando revoca el monitor que avisó"); a_fase(m, F_VETADA, m->t); }
+    if (m->fase == F_VETO) { m->resultado = RES_REVOCADA; mision_evento(m, m->t, "Command revokes the monitor that sent the alert"); a_fase(m, F_VETADA, m->t); }
     else if (m->fase >= F_DESPEGUE && m->fase <= F_CONFIRMACION)
-        abortar(m, m->t, RES_REVOCADA, "El mando revoca el monitor que avisó (posible cebo)");
+        abortar(m, m->t, RES_REVOCADA, "Command revokes the monitor that sent the alert (possible decoy)");
 }
 
 static void al_localizado(const mensaje_t *msg, void *ctx)
@@ -240,7 +240,7 @@ static void kit_completo(msg_kit_t *k)
     for (int i = 0; i < 8; i++) memcpy(k->comp[i], TODO[i], 3);
     k->n = 8;
     k->urgencia = URG_INMEDIATA;
-    strcpy(k->motivo, "la IA no ha contestado: cofre completo");
+    strcpy(k->motivo, "no answer from the AI: full kit");
 }
 
 static void lista_kit(const msg_kit_t *k, char *s, size_t n)
@@ -258,7 +258,7 @@ void mision_paso(mision_t *m, double t, double dt)
     switch (m->fase) {
     case F_VETO:
         if (tf >= VETO_S) {
-            mision_evento(m, t, m->enlace_ok ? "Nadie veta en %.0f s: despega" : "Sin enlace y nadie veta en %.0f s: despega", VETO_S);
+            mision_evento(m, t, m->enlace_ok ? "No veto in %.0f s: taking off" : "No link and no veto in %.0f s: taking off", VETO_S);
             a_fase(m, F_DESPEGUE, t);
         }
         break;
@@ -268,10 +268,10 @@ void mision_paso(mision_t *m, double t, double dt)
         double d = mision_distancia_base(m);
         if (cumplida(m, ORD_IR_A)) a_fase(m, F_LLEGADA, t);
         else if (m->hay_tel && m->tel.energia_wh < p->reserva_wh + (d / p->v_crucero_ms) * p->p_crucero_w / 3600 + 150)
-            abortar(m, t, RES_ABORTADA_ENERGIA, "Energía justa para volver");
+            abortar(m, t, RES_ABORTADA_ENERGIA, "Just enough energy to get back");
         else if (m->nav.fuente == NAV_INERCIAL && m->nav.incertidumbre_m > INCERT_MAX) {
             char txt[100];
-            snprintf(txt, sizeof txt, "Sin GPS ni cámara y ya no sabe dónde está (±%.0f m): no encontraría al herido", m->nav.incertidumbre_m);
+            snprintf(txt, sizeof txt, "No GPS or camera and position lost (±%.0f m): it would not find the casualty", m->nav.incertidumbre_m);
             abortar(m, t, RES_ABORTADA_NAV, txt);
         }
         break; }
@@ -279,14 +279,14 @@ void mision_paso(mision_t *m, double t, double dt)
         if (m->localizado && !m->recolocando) {
             if (m->loc.resultado == LOC_VERIFICADO) {
                 if (m->loc.error_m > RECOLOCA_MIN) {
-                    mision_evento(m, t, "Se recoloca %.0f m para quedar encima del herido", m->loc.error_m);
+                    mision_evento(m, t, "Moves %.0f m to sit right above the casualty", m->loc.error_m);
                     ordenar(ORD_IR_A, m->loc.lat, m->loc.lon, ALT_ENTREGA);
                     m->recolocando = 1;
                 } else m->recolocando = 2;
             } else if (m->loc.resultado == LOC_HUMANITARIO) {
-                mision_evento(m, t, "Herido sin verificar: modo humanitario. Avisa al servicio sanitario con su posición");
-                abortar(m, t, RES_HUMANITARIO, "No baja material a quien no puede verificar");
-            } else abortar(m, t, RES_NO_ENCONTRADO, "No encuentra a nadie");
+                mision_evento(m, t, "Casualty not verified: humanitarian mode. Sends the position to the medical service");
+                abortar(m, t, RES_HUMANITARIO, "No kit for someone it cannot verify");
+            } else abortar(m, t, RES_NO_ENCONTRADO, "Finds nobody");
         }
         /* encima del herido: el LiDAR busca un hueco limpio para el cable */
         if (m->fase == F_LLEGADA && m->hueco_paso == 0 && (m->recolocando == 2 || (m->recolocando == 1 && cumplida(m, ORD_IR_A)))) {
@@ -300,15 +300,15 @@ void mision_paso(mision_t *m, double t, double dt)
         }
         if (m->fase == F_LLEGADA && m->hueco_paso == 1) {
             if (m->lidar.hueco == HUECO_AL_LADO) {
-                mision_evento(m, t, "Hay ramas o cables encima del herido: baja el cofre en un hueco a %.0f m", m->lidar.aparte_m);
+                mision_evento(m, t, "Branches or wires above the casualty: lowers the kit into a gap %.0f m away", m->lidar.aparte_m);
                 ordenar(ORD_IR_A, m->lidar.lat, m->lidar.lon, ALT_ENTREGA);
                 m->hueco_paso = 2;
             } else if (m->lidar.hueco == HUECO_ENCIMA) m->hueco_paso = 3;
             else if (m->lidar.hueco == HUECO_NINGUNO) {
-                mision_evento(m, t, "No hay hueco limpio a menos de 8 m: baja con cuidado donde está");
+                mision_evento(m, t, "No clear gap within 8 m: lowers the kit carefully where it is");
                 m->hueco_paso = 3;
             } else if (t - m->t_hueco > HUECO_MAX) {
-                mision_evento(m, t, "El LiDAR no contesta: baja el cofre sin comprobar qué hay debajo");
+                mision_evento(m, t, "The LiDAR does not answer: lowers the kit without checking what is below");
                 m->hueco_paso = 3;
             }
         }
@@ -317,17 +317,17 @@ void mision_paso(mision_t *m, double t, double dt)
             if (!m->kit_listo) kit_completo(&m->kit);
             char lista[40];
             lista_kit(&m->kit, lista, sizeof lista);
-            mision_evento(m, t, "La IA propone %s (urgencia %s)", lista,
-                          m->kit.urgencia == URG_INMEDIATA ? "inmediata" : m->kit.urgencia == URG_URGENTE ? "urgente" : "demorable");
-            mision_evento(m, t, "Por qué: %s", m->kit.motivo);   /* aparte: los dos juntos no caben en un evento */
+            mision_evento(m, t, "Kit for this casualty: %s (urgency %s)", lista,
+                          m->kit.urgencia == URG_INMEDIATA ? "immediate" : m->kit.urgencia == URG_URGENTE ? "urgent" : "delayed");
+            mision_evento(m, t, "Why: %s", m->kit.motivo);   /* aparte: los dos juntos no caben en un evento */
             a_fase(m, F_CONFIRMACION, t);
         } else if (m->fase == F_LLEGADA && tf > BUSQUEDA_MAX)
-            abortar(m, t, RES_NO_ENCONTRADO, "La búsqueda no termina");
+            abortar(m, t, RES_NO_ENCONTRADO, "The search takes too long");
         break;
     case F_CONFIRMACION:
-        if (m->kit_confirmado) { mision_evento(m, t, "Confirma el kit %s", m->confirmado_por); a_fase(m, F_ENTREGA, t); }
+        if (m->kit_confirmado) { mision_evento(m, t, "Kit confirmed by %s", m->confirmado_por); a_fase(m, F_ENTREGA, t); }
         else if (tf > CONFIRMA_MAX) {
-            mision_evento(m, t, "Nadie confirma en %.0f s%s: actúa con lo propuesto", CONFIRMA_MAX, m->enlace_ok ? "" : " (sin enlace)");
+            mision_evento(m, t, "Nobody confirms in %.0f s%s: goes ahead with the suggested kit", CONFIRMA_MAX, m->enlace_ok ? "" : " (no link)");
             a_fase(m, F_ENTREGA, t);
         }
         break;
@@ -341,21 +341,21 @@ void mision_paso(mision_t *m, double t, double dt)
         if (m->cofre.entregado && !m->cofre_avisado) {
             m->cofre_avisado = 1;
             m->t_cofre_suelo = t;
-            mision_evento(m, t, "Cofre en el suelo junto al herido; recoge el cable");
+            mision_evento(m, t, "Kit on the ground next to the casualty; reels in the cable");
             mensaje_t c = { .tipo = MSG_COFRE_EN_SUELO };
             bus_publicar(&c);
         }
         if (m->cofre.fallo && m->cofre.estado == CF_RECOGIDO && !m->cofre_avisado) {
             m->resultado = RES_NO_ENTREGADO;
-            mision_evento(m, t, "El cofre no llega al suelo: lo recoge");
-            abortar(m, t, RES_NO_ENTREGADO, "Sin entregar");
+            mision_evento(m, t, "The kit does not reach the ground: reels it back in");
+            abortar(m, t, RES_NO_ENTREGADO, "Not delivered");
         }
         else if (m->cofre_avisado && m->cofre.estado == CF_RECOGIDO) a_fase(m, F_TRANSICION_VUELTA, t);
         else if (tf > ENTREGA_MAX) {
             mensaje_t c = { .tipo = MSG_ORDEN_COFRE };
             c.u.orden_cofre.accion = COFRE_CORTAR;
             bus_publicar(&c);
-            mision_evento(m, t, "La entrega no termina en %.0f s: corta el cable", ENTREGA_MAX);
+            mision_evento(m, t, "Delivery not done in %.0f s: cuts the cable", ENTREGA_MAX);
             a_fase(m, F_TRANSICION_VUELTA, t);
         }
         break;

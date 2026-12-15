@@ -12,14 +12,14 @@ int main(void)
     aviso_iniciar(&a, CLAVE_EQUIPO);
     if (bus_abrir("aviso") != 0) return 1;
     aviso_conectar(&a);
-    registro("Listo: solo pasan avisos firmados con la clave del equipo y con contador nuevo");
+    registro("Ready: only alerts signed with the team key and a new counter get through");
 
     int ok = 0, firma = 0, rep = 0;
     while (!bus_salida_pedida()) {
         bus_esperar(0.1);
-        if (a.aceptados > ok) registro("Aviso válido: la firma cuadra y el contador es nuevo. Pasa a la misión");
-        if (a.rechazados_firma > firma) registro("Aviso RECHAZADO: la firma no es de un monitor nuestro");
-        if (a.rechazados_repeticion > rep) registro("Aviso RECHAZADO: es la repetición de uno viejo (contador ya visto)");
+        if (a.aceptados > ok) registro("Valid alert: the signature matches and the counter is new. Passed to the mission");
+        if (a.rechazados_firma > firma) registro("Alert REJECTED: the signature is not from one of our monitors");
+        if (a.rechazados_repeticion > rep) registro("Alert REJECTED: it replays an old one (counter already seen)");
         ok = a.aceptados; firma = a.rechazados_firma; rep = a.rechazados_repeticion;
     }
     bus_cerrar();

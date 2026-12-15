@@ -123,7 +123,7 @@ static void avanzar(void)
     }
     if (ult_hb_qnx >= 0 && ahora - ult_hb_qnx > 3 * reloj_velocidad() && !sin_qnx) {
         sin_qnx = 1;
-        registro("Sin HEARTBEAT del ordenador de a bordo: mantengo la última orden");
+        registro("No HEARTBEAT from the onboard computer: holding the last command");
     }
 }
 
@@ -131,7 +131,7 @@ static void recibir(const mav_msg_t *m)
 {
     uint8_t tr[MAV_TRAMA_MAX];
     if (m->msgid == MAV_HEARTBEAT) {
-        if (sin_qnx) registro("Vuelve el HEARTBEAT del ordenador de a bordo");
+        if (sin_qnx) registro("HEARTBEAT from the onboard computer is back");
         sin_qnx = 0;
         ult_hb_qnx = reloj_sim();
         return;
@@ -144,9 +144,9 @@ static void recibir(const mav_msg_t *m)
     else if (o.orden == ORD_DESPEGAR && !pil.armado) resultado = MAV_RESULT_DENIED;
     else {
         piloto_orden(&pil, &o);
-        static const char *const NOMBRE[] = { "", "armar", "despegar", "transición a ala", "ir a", "estacionario",
-                                              "aterrizar", "desarmar", "situarse con" };
-        static const char *const FUENTE[] = { " GPS", " la cámara (visual)", " inercial (a estima)" };
+        static const char *const NOMBRE[] = { "", "arm", "take off", "transition to wing", "go to", "hover",
+                                              "land", "disarm", "navigate with" };
+        static const char *const FUENTE[] = { " GPS", " the camera (visual)", " inertial (dead reckoning)" };
         registro("MAVLink: %s%s", o.orden < 9 ? NOMBRE[o.orden] : "?",
                  o.orden == ORD_IR_A ? " (SET_POSITION_TARGET_GLOBAL_INT)" : o.orden == ORD_FUENTE_NAV && o.fuente < 3 ? FUENTE[o.fuente] : "");
     }
@@ -197,7 +197,7 @@ int main(int argc, char **argv)
     int op;
     while ((op = getopt(argc, argv, "v:")) != -1) {
         if (op == 'v') viento = atof(optarg);
-        else { fprintf(stderr, "uso: pixhawk [-v viento_m_s]\n"); return 2; }
+        else { fprintf(stderr, "usage: pixhawk [-v wind_m_s]\n"); return 2; }
     }
     comun_iniciar("pixhawk");
     struct sigaction sa;
@@ -227,13 +227,13 @@ int main(int argc, char **argv)
         return 1;
     }
     dispatch_context_t *ctp = dispatch_context_alloc(dpp);
-    registro("Listo en /dev/pixhawk: Pixhawk simulada (PX4, VTOL), MAVLink v2, viento %.0f m/s", viento);
+    registro("Ready on /dev/pixhawk: simulated Pixhawk (PX4, VTOL), MAVLink v2, wind %.0f m/s", viento);
     while (!salir) {
         dispatch_context_t *c = dispatch_block(ctp);
         if (!c) { if (errno == EINTR) continue; perror("pixhawk: dispatch_block"); break; }
         ctp = c;
         dispatch_handler(ctp);
     }
-    registro("Fin. Tramas MAVLink recibidas: %u buenas, %u con CRC malo", lector.buenas, lector.malas);
+    registro("Done. MAVLink frames received: %u good, %u with bad CRC", lector.buenas, lector.malas);
     return 0;
 }

@@ -108,9 +108,9 @@ void enlace_paso(enlace_t *e, double t)
         e->ok = ok;
         if (!ok) {
             e->t_caida = t;
-            evento(t, "radio", "Enlace perdido: inhiben la radio. El dron sigue con la misión cargada");
+            evento(t, "radio", "Link lost: the radio is jammed. The drone carries on with the loaded mission");
         } else
-            evento(t, "radio", "Enlace recuperado tras %.0f s: entrega %d órdenes que esperaban", t - e->t_caida, e->ncola);
+            evento(t, "radio", "Link back after %.0f s: delivers %d queued orders", t - e->t_caida, e->ncola);
         publicar(e, t);
     }
     if (e->ok && e->ncola) {

@@ -90,7 +90,7 @@ void monitor_paso(monitor_t *m, float t)
     if (m->t_critico < 0) { m->t_critico = t; m->vibrando = 1; return; }      /* vibra: el soldado puede cancelar */
     if (mundo->soldado_cancela) {
         m->cancelado = 1; m->vibrando = 0;
-        evento(t, "monitor", "El soldado cancela el aviso durante la vibración: no sale nada por radio");
+        evento(t, "monitor", "The soldier cancels the alert during the vibration: nothing goes out by radio");
         return;
     }
     if (t - m->t_critico < VIBRA_S) return;

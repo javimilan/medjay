@@ -12,8 +12,8 @@ int main(void)
     enlace_iniciar(&e);
     if (bus_abrir("radio") != 0) return 1;
     enlace_conectar(&e);
-    if (arranques_de("radio") > 1) registro("Reiniciada por HAM (arranque %u): vuelve el enlace", arranques_de("radio"));
-    else registro("Lista: malla y Starlink con el mando; el aviso LoRa de 20 bytes está %.1f ms en el aire", e.lora_ms);
+    if (arranques_de("radio") > 1) registro("Restarted by HAM (start %u): the link is back", arranques_de("radio"));
+    else registro("Ready: mesh and Starlink to command; the 20-byte LoRa alert is %.1f ms on air", e.lora_ms);
     while (!bus_salida_pedida()) {
         bus_esperar(0.05);
         enlace_paso(&e, reloj_sim());

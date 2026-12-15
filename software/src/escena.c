@@ -89,7 +89,7 @@ static void al_aviso(const mensaje_t *m, void *ctx)
     if (e->enemigo_grabo) return;
     memcpy(e->grabada, m->u.aviso.trama, AVISO_BYTES);
     e->enemigo_grabo = 1;
-    if (e->c->repetir) decir(e, "Enemigo: graba por radio la ráfaga del aviso (20 bytes, 57 ms)");
+    if (e->c->repetir) decir(e, "Enemy: records the radio burst of the alert (20 bytes, 57 ms)");
 }
 
 static void al_iff(const mensaje_t *m, void *ctx)
@@ -97,7 +97,7 @@ static void al_iff(const mensaje_t *m, void *ctx)
     escena_t *e = ctx;
     if (e->iff_visto) return;
     e->iff_visto = 1;
-    decir(e, "Defensa aérea propia: identifica al dron por IFF (código %04X) y no dispara", m->u.iff.codigo);
+    decir(e, "Friendly air defence: identifies the drone by IFF (code %04X) and holds fire", m->u.iff.codigo);
 }
 
 void escena_conectar(escena_t *e)
@@ -127,37 +127,40 @@ void escena_paso(escena_t *e, double t, double t_tq)
         int inhibida = t >= e->t_aviso + c->radio_desde && t < e->t_aviso + c->radio_hasta;
         if (inhibida != mundo->radio_inhibida) {
             mundo->radio_inhibida = (uint8_t)inhibida;
-            decir(e, inhibida ? "Enemigo: inhibe la radio" : "Enemigo: deja de inhibir la radio");
+            decir(e, inhibida ? "Enemy: jams the radio" : "Enemy: stops jamming the radio");
         }
     }
     if (e->t_crucero >= 0 && t - e->t_crucero > 60 && c->gps && !mundo->gps_inhibido && !mundo->gps_falso) {
-        if (c->gps == 1) { mundo->gps_inhibido = 1; decir(e, "Enemigo: inhibe el GPS%s", c->de_noche ? " (y es de noche: la cámara no ve)" : ""); }
-        else { mundo->gps_falso = 1; mundo->desvio_ms = 3; mundo->t_falso = t; decir(e, "Enemigo: falsea el GPS; la posición se va desviando 3 m/s hacia el este"); }
+        if (c->gps == 1) { mundo->gps_inhibido = 1; decir(e, "Enemy: jams the GPS%s", c->de_noche ? " (and it is night: the camera is blind)" : ""); }
+        else { mundo->gps_falso = 1; mundo->desvio_ms = 3; mundo->t_falso = t; decir(e, "Enemy: spoofs the GPS; the position drifts 3 m/s to the east"); }
     }
     if (c->repetir && e->enemigo_grabo && !e->repetida && t > 70) {
         mensaje_t a = { .tipo = MSG_AVISO };
         memcpy(a.u.aviso.trama, e->grabada, AVISO_BYTES);
         bus_publicar(&a);
-        decir(e, "Enemigo: repite por radio el aviso que grabó");
+        decir(e, "Enemy: replays the recorded alert over the radio");
         e->repetida = 1;
     }
 
     /* ---- puesto de mando ---- */
     if (!e->manual && c->vetar && !e->vetado && e->fase == F_VETO && t - e->t_fase > 12) {
         subir(MSG_VETO, "mando", 0, 1);
-        decir(e, "Puesto de mando: VETA el despegue");
+        decir(e, "Command post: VETOES the take-off");
         e->vetado = 1;
     }
     if (!e->manual && c->cebo && !e->revocado && e->t_crucero >= 0 && t - e->t_crucero > 120) {
         subir(MSG_REVOCAR, "mando", 17, 0);
-        decir(e, "Puesto de mando: el monitor del soldado 17 está en manos del enemigo. Lo revoca");
+        decir(e, "Command post: soldier 17's monitor is in enemy hands. Revokes it");
         e->revocado = 1;
     }
 
     /* ---- matar un proceso en pleno vuelo (la demo del supervisor) ---- */
     if (c->matar && !e->matado && e->t_crucero >= 0 && t - e->t_crucero > 120) {
         e->matado = 1;
-        decir(e, "Se mata el proceso «%s» en pleno vuelo", c->matar);
+        /* el nombre interno no cambia; en pantalla va en inglés */
+        const char *visto = !strcmp(c->matar, "ia") ? "ai" : !strcmp(c->matar, "vuelo") ? "flight"
+                          : !strcmp(c->matar, "torniquete") ? "tourniquet" : !strcmp(c->matar, "navegacion") ? "navigation" : c->matar;
+        decir(e, "The '%s' process is killed mid-flight", visto);
         if (e->ops.matar) e->ops.matar(e->ops.ctx, c->matar);
     }
 
@@ -168,14 +171,14 @@ void escena_paso(escena_t *e, double t, double t_tq)
         r.u.respuesta.zona = c->zona;
         r.u.respuesta.quien = 2;
         bus_publicar(&r);
-        static const char *const ZONA[] = { "no lo sé", "en la pierna", "en el brazo", "en la ingle", "en el tronco" };
-        decir(e, "Compañero, al altavoz: «%s»", c->zona < 5 ? ZONA[c->zona] : "?");
+        static const char *const ZONA[] = { "I don't know", "in the leg", "in the arm", "in the groin", "in the torso" };
+        decir(e, "Buddy, to the speaker: '%s'", c->zona < 5 ? ZONA[c->zona] : "?");
     }
 
     /* ---- médico de la base ---- */
     if (!e->manual && !c->sin_medico && !e->confirmado && e->fase == F_CONFIRMACION && t - e->t_fase > 12) {
         subir(MSG_KIT_CONFIRMADO, "medico", 0, 0);
-        decir(e, "Médico de la base: confirma el kit");
+        decir(e, "Base medic: confirms the kit");
         e->confirmado = 1;
     }
 
@@ -187,20 +190,20 @@ void escena_paso(escena_t *e, double t, double t_tq)
         bus_publicar(&o);
         e->t_manguito = t;
         e->t_manguito_tq = t_tq;
-        decir(e, "Compañero: pone el manguito del compartimento M2 en el muslo; se infla solo a 229 mmHg");
+        decir(e, "Buddy: puts the cuff from compartment M2 on the thigh; it inflates itself to 229 mmHg");
     }
     if (c->incidencias_tq && e->t_manguito >= 0) {
         double tr = t_tq - e->t_manguito_tq;
         if (e->ev_tq == 0 && tr > e->ops.t_incidencias[0]) {
             if (e->ops.fuga) e->ops.fuga(e->ops.ctx, 0.02);
-            decir(e, "Pinchazo en el manguito: la fuga se multiplica por 10");
+            decir(e, "Puncture in the cuff: the leak is 10 times bigger");
             e->ev_tq++;
         } else if (e->ev_tq == 1 && tr > e->ops.t_incidencias[1]) {
             if (e->ops.resbala) e->ops.resbala(e->ops.ctx, 50, 205);
-            decir(e, "El manguito resbala: cae 50 mmHg de golpe");
+            decir(e, "The cuff slips: drops 50 mmHg at once");
             e->ev_tq++;
         } else if (e->ev_tq == 2 && tr > e->ops.t_incidencias[2]) {
-            decir(e, "Se cuelga el proceso de control del torniquete");
+            decir(e, "The tourniquet control process hangs");
             if (e->ops.matar) e->ops.matar(e->ops.ctx, "torniquete");
             e->ev_tq++;
         }

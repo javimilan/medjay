@@ -31,9 +31,9 @@ static void avanzar(double hasta)
         if (dt > PASO_S) dt = PASO_S;
         int vig = t_ult - t_cmd > MANGUITO_VIGILANCIA_S;
         if (k.activo && vig && !vigilando)
-            registro("El control lleva %.0f ms sin hablar: paro la bomba y cierro la válvula. La presión se mantiene",
+            registro("The controller has been silent for %.0f ms: pump stopped and valve closed. Pressure holds",
                      MANGUITO_VIGILANCIA_S * 1000);
-        if (k.activo && !vig && vigilando) registro("El control vuelve a hablar");
+        if (k.activo && !vig && vigilando) registro("The controller is talking again");
         vigilando = vig;
         k.u_bomba = vig ? 0 : ub;
         k.u_valvula = vig ? 0 : uv;
@@ -75,7 +75,7 @@ int main(void)
 
     name_attach_t *at = name_attach(NULL, MANGUITO_NOMBRE, 0);
     if (!at) { perror("manguito: name_attach"); return 1; }
-    registro("Listo: manguito, bomba, válvula y sensor simulados (oclusión arterial a %.0f mmHg)", k.aop);
+    registro("Ready: simulated cuff, pump, valve and sensor (arterial occlusion at %.0f mmHg)", k.aop);
 
     union { cabecera_t cab; struct _pulse pulso; manguito_pide_t pide; } msg;
     double ult_informe = 0;
@@ -87,8 +87,8 @@ int main(void)
         avanzar(t);
         if (k.activo && t - ult_informe >= 1.0) {
             ult_informe = t;
-            registro("Presión %5.1f mmHg (objetivo %.0f, oclusión %.0f) · bomba %3.0f %% · válvula %3.0f %%%s",
-                     k.p, k.objetivo, k.aop, 100 * k.u_bomba, 100 * k.u_valvula, vigilando ? " · SIN CONTROL" : "");
+            registro("Pressure %5.1f mmHg (target %.0f, occlusion %.0f) · pump %3.0f %% · valve %3.0f %%%s",
+                     k.p, k.objetivo, k.aop, 100 * k.u_bomba, 100 * k.u_valvula, vigilando ? " · NO CONTROL" : "");
         }
         if (rcvid == -1) {
             if (errno == ETIMEDOUT || errno == EINTR) continue;
@@ -112,7 +112,7 @@ int main(void)
             t_cmd = t;
             if (msg.pide.activo && !k.activo) {
                 k.t_inicio = t - t_arranque;
-                registro("Empieza a apretar hacia %.0f mmHg", msg.pide.objetivo);
+                registro("Starts tightening toward %.0f mmHg", msg.pide.objetivo);
             }
             k.activo = msg.pide.activo;
             k.objetivo = msg.pide.objetivo;
@@ -120,11 +120,11 @@ int main(void)
         case MG_INCIDENCIA:
             if (msg.pide.fuga >= 0) {
                 torniquete_fuga(&k, msg.pide.fuga);
-                registro("Incidencia: la fuga pasa a %.3f/s", msg.pide.fuga);
+                registro("Incident: the leak is now %.3f/s", msg.pide.fuga);
             }
             if (msg.pide.caida > 0) {
                 torniquete_desplazar(&k, msg.pide.caida, msg.pide.nueva_aop);
-                registro("Incidencia: el manguito resbala, cae %.0f mmHg y la oclusión pasa a %.0f", msg.pide.caida, msg.pide.nueva_aop);
+                registro("Incident: the cuff slips, drops %.0f mmHg and occlusion is now %.0f", msg.pide.caida, msg.pide.nueva_aop);
             }
             break;
         case MG_SALIR:
@@ -139,7 +139,7 @@ int main(void)
         MsgReply(rcvid, EOK, &r, sizeof r);
     }
     if (k.t_alcanza >= 0)
-        registro("Fin: llegó a la presión en %.1f s; %.1f %% del tiempo a ±10 mmHg; mínima %.0f mmHg; %.1f s por debajo de la oclusión",
+        registro("Done: reached pressure in %.1f s; %.1f %% of the time within ±10 mmHg; minimum %.0f mmHg; %.1f s below occlusion",
                  k.t_alcanza, k.t_total > 0 ? 100 * k.t_dentro / k.t_total : 0, k.p_min, k.t_sangrando);
     name_detach(at, 0);
     return 0;

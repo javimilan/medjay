@@ -159,14 +159,32 @@ void comun_iniciar(const char *p)
         if (!caso) caso = caso_por_nombre(tp->caso);
     }
     if (tipo != 0 && err_tipo != ENOTSUP)
-        registro("secpol: no puedo pasar a mi tipo (%s); sigo con el del padre", strerror(err_tipo));
+        registro("secpol: cannot switch to my type (%s); keeping the parent's type", strerror(err_tipo));
+}
+
+const char *nombre_visible(const char *p)
+{
+    static const char *const TABLA[][2] = {
+        { "torniquete", "tourniquet" }, { "vuelo", "flight" },     { "radio", "radio" },
+        { "ia", "ai" },                 { "navegacion", "navigation" }, { "medjay", "medjay" },
+        { "mision", "mission" },        { "aviso", "alert" },      { "monitor", "monitor" },
+        { "buscador", "search" },       { "cofre", "kitbox" },     { "registro", "log" },
+        { "estacion", "station" },      { "escena", "scene" },     { "carga", "load" },
+        { "pixhawk", "pixhawk" },       { "lidar", "lidar" },      { "manguito", "cuff" },
+        { "intruso", "intruder" },      { "enlace", "link" },      { "piloto", "pilot" },
+        { "mundo", "world" },           { "triaje", "triage" },    { "claves", "keys" },
+    };
+    if (!p) return "?";
+    for (size_t i = 0; i < sizeof TABLA / sizeof TABLA[0]; i++)
+        if (!strcmp(p, TABLA[i][0])) return TABLA[i][1];
+    return p;
 }
 
 static void vregistro(double t, const char *fmt, va_list ap)
 {
     char txt[400];
     vsnprintf(txt, sizeof txt, fmt, ap);
-    printf("[%-10s %7.1f s] %s\n", pieza, t, txt);
+    printf("[%-10s %7.1f s] %s\n", nombre_visible(pieza), t, txt);
 }
 
 void registro(const char *fmt, ...)

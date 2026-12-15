@@ -47,7 +47,7 @@ static void terminar(buscador_t *b, double t, uint8_t resultado, double lat, dou
     bus_publicar(&m);
     b->hecho = 1;
     b->activo = 0;
-    if (b->termica) evento(t, "buscador", "Cámara térmica apagada tras %d imágenes (8,5 Hz). No se ha transmitido ninguna", b->fotogramas);
+    if (b->termica) evento(t, "buscador", "Thermal camera off after %d frames (8.5 Hz). None was transmitted", b->fotogramas);
     b->termica = 0;
 }
 
@@ -82,18 +82,18 @@ static void al_respuesta(const mensaje_t *msg, void *ctx)
     const msg_baliza_respuesta_t *r = &msg->u.baliza;
     if (!b->activo || b->hecho) return;
     if (r->nonce != b->nonce || !firma8_ok(b->clave, "UWB", r->nonce, r->soldado, r->mac)) {
-        evento(b->t, "buscador", "Respuesta de baliza con firma mala o reto viejo: se ignora");
+        evento(b->t, "buscador", "Beacon reply with a bad signature or an old challenge: ignored");
         return;
     }
     if (r->soldado != b->pedido.soldado) {
-        evento(b->t, "buscador", "Contesta la baliza del soldado %u, pero el aviso era del %u: no es él", r->soldado, b->pedido.soldado);
+        evento(b->t, "buscador", "Soldier %u's beacon answers, but the alert came from %u: wrong person", r->soldado, b->pedido.soldado);
         return;
     }
     /* el herido está en (dn, de) respecto al dron; el dron cree estar en tel */
     double lat = b->tel.lat + r->dn / 111195.0;
     double lon = b->tel.lon + r->de / (111195.0 * cos(b->tel.lat * 3.14159265358979 / 180.0));
     double d = sqrt((double)r->dn * r->dn + (double)r->de * r->de);
-    evento(b->t, "buscador", "Baliza UWB verificada: es el soldado %u (firma de un solo uso). Está a %.0f m", r->soldado, d);
+    evento(b->t, "buscador", "UWB beacon verified: it is soldier %u (one-time signature). %.0f m away", r->soldado, d);
     terminar(b, b->t, LOC_VERIFICADO, lat, lon, d);
 }
 
@@ -115,7 +115,7 @@ void buscador_paso(buscador_t *b, double t)
     /* cámara térmica, solo aquí */
     if (!b->termica) {
         b->termica = 1;
-        evento(t, "buscador", "Cámara térmica encendida a 8,5 Hz, solo para estos últimos metros");
+        evento(t, "buscador", "Thermal camera on at 8.5 Hz, only for these last metres");
     }
     if (t >= b->t_foto) {
         b->t_foto = t + 1.0 / HZ_TERMICA;
@@ -131,7 +131,7 @@ void buscador_paso(buscador_t *b, double t)
         }
         if (vistos > b->vistos) {
             b->vistos = vistos;
-            evento(t, "buscador", "La térmica ve %d persona%s", vistos, vistos > 1 ? "s: la baliza dirá cuál es" : "");
+            evento(t, "buscador", "The thermal camera sees %d %s", vistos, vistos > 1 ? "people: the beacon will say which one" : "person");
         }
     }
 
@@ -148,10 +148,10 @@ void buscador_paso(buscador_t *b, double t)
         if (b->vistos) {
             double lat = b->tel.lat + b->ter_dn / 111195.0;
             double lon = b->tel.lon + b->ter_de / (111195.0 * cos(b->tel.lat * 3.14159265358979 / 180.0));
-            evento(t, "buscador", "Ninguna baliza contesta en %.0f s y la térmica ve a alguien: herido sin verificar", PLAZO_S);
+            evento(t, "buscador", "No beacon answers in %.0f s and the thermal sees someone: casualty not verified", PLAZO_S);
             terminar(b, t, LOC_HUMANITARIO, lat, lon, sqrt(b->ter_dn * b->ter_dn + b->ter_de * b->ter_de));
         } else {
-            evento(t, "buscador", "Ni baliza ni nadie en la térmica en %.0f s", PLAZO_S);
+            evento(t, "buscador", "No beacon and nobody on the thermal in %.0f s", PLAZO_S);
             terminar(b, t, LOC_NADIE, b->tel.lat, b->tel.lon, 0);
         }
     }

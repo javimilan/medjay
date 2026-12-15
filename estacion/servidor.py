@@ -143,7 +143,7 @@ def manejador(puente):
                     with open(ruta, "rb") as f:
                         self.responder(200, tipo, f.read())
                 else:
-                    self.responder(404, "text/plain; charset=utf-8", "No existe".encode())
+                    self.responder(404, "text/plain; charset=utf-8", "Not found".encode())
             elif self.path == "/estado":
                 self.responder(200, "application/json", json.dumps(puente.foto()).encode())
             elif self.path == "/flujo":
@@ -170,7 +170,7 @@ def manejador(puente):
                     with puente.cerrojo:
                         puente.clientes.remove(q)
             else:
-                self.responder(404, "text/plain; charset=utf-8", "No existe".encode())
+                self.responder(404, "text/plain; charset=utf-8", "Not found".encode())
 
         def do_POST(self):
             if self.path != "/orden":
@@ -179,9 +179,9 @@ def manejador(puente):
             try:
                 orden = json.loads(self.rfile.read(min(n, 1000)) or b"{}")
             except ValueError:
-                return self.responder(400, "application/json", b'{"ok":false,"error":"JSON mal formado"}')
+                return self.responder(400, "application/json", b'{"ok":false,"error":"malformed JSON"}')
             if orden.get("cmd") not in ORDENES:
-                return self.responder(400, "application/json", b'{"ok":false,"error":"orden desconocida"}')
+                return self.responder(400, "application/json", b'{"ok":false,"error":"unknown order"}')
             limpia = {"cmd": orden["cmd"]}
             try:
                 if orden["cmd"] == "revocar":
@@ -189,23 +189,23 @@ def manejador(puente):
                 elif orden["cmd"] == "carga":
                     limpia["s"] = max(1, min(60, int(orden.get("s", 20))))
             except (TypeError, ValueError):
-                return self.responder(400, "application/json", b'{"ok":false,"error":"numero mal formado"}')
+                return self.responder(400, "application/json", b'{"ok":false,"error":"malformed number"}')
             if orden["cmd"] == "matar":
                 if orden.get("proc") not in VIGILADOS:
-                    return self.responder(400, "application/json", b'{"ok":false,"error":"solo procesos vigilados por HAM"}')
+                    return self.responder(400, "application/json", b'{"ok":false,"error":"only processes watched by HAM"}')
                 limpia["proc"] = orden["proc"]
             ok = puente.mandar(limpia)
             self.responder(200 if ok else 503, "application/json",
-                           json.dumps({"ok": ok, "error": None if ok else "sin línea con el dron"}).encode())
+                           json.dumps({"ok": ok, "error": None if ok else "no link with the drone"}).encode())
 
     return M
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Estación de tierra de MedJay")
-    ap.add_argument("--serie", default="127.0.0.1:5556", help="host:puerto de /dev/ser2 en QEMU")
+    ap = argparse.ArgumentParser(description="MedJay ground station")
+    ap.add_argument("--serie", default="127.0.0.1:5556", help="host:port of /dev/ser2 in QEMU")
     ap.add_argument("--puerto", type=int, default=8080)
-    ap.add_argument("--foto", help="sirve un estado guardado (JSON de /estado) en vez de conectarse al dron")
+    ap.add_argument("--foto", help="serve a saved state (JSON from /estado) instead of connecting to the drone")
     a = ap.parse_args()
     host, puerto = a.serie.rsplit(":", 1)
     puente = Puente(host, int(puerto))
@@ -217,7 +217,7 @@ def main():
     else:
         threading.Thread(target=puente.leer, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", a.puerto), manejador(puente))
-    print(f"Estación de tierra en http://127.0.0.1:{a.puerto}  (línea serie del dron: {a.serie})")
+    print(f"Ground station on http://127.0.0.1:{a.puerto}  (drone serial line: {a.serie})")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

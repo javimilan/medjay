@@ -135,13 +135,13 @@ int bus_abrir(const char *pieza)
     if (!pieza) return 0;                            /* solo envía */
 
     yo = pieza_por_nombre(pieza);
-    if (yo < 0) { fprintf(stderr, "bus: no existe la pieza «%s»\n", pieza); return -1; }
+    if (yo < 0) { fprintf(stderr, "bus: no such piece '%s'\n", pieza); return -1; }
     char nombre[48];
     snprintf(nombre, sizeof nombre, "medjay_%s", pieza);
     adjunto = name_attach(NULL, nombre, 0);
     if (!adjunto) { perror("bus: name_attach"); return -1; }
     if (pthread_create(&hilo_receptor, NULL, receptor, NULL) != 0) {
-        fprintf(stderr, "bus: no puedo crear el hilo receptor\n");
+        fprintf(stderr, "bus: cannot create the receiver thread\n");
         name_detach(adjunto, 0); adjunto = NULL;
         return -1;
     }
@@ -155,7 +155,7 @@ void bus_cerrar(void)
         if (dest[p].coid != -1) { name_close(dest[p].coid); dest[p].coid = -1; }
     pthread_mutex_unlock(&cerrojo_envio);
     if (adjunto) { name_detach(adjunto, 0); adjunto = NULL; }
-    if (perdidos) fprintf(stderr, "bus: %d mensajes perdidos por cola llena\n", perdidos);
+    if (perdidos) fprintf(stderr, "bus: %d messages lost (queue full)\n", perdidos);
 }
 
 void bus_iniciar(void)

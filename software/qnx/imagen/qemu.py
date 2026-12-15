@@ -30,7 +30,7 @@ def buscar_qemu():
     for c in ("C:/msys64/ucrt64/bin/qemu-system-x86_64.exe", "C:/Program Files/qemu/qemu-system-x86_64.exe"):
         if os.path.exists(c):
             return c
-    sys.exit("No encuentro qemu-system-x86_64 (instálalo con MSYS2: pacman -S mingw-w64-ucrt-x86_64-qemu)")
+    sys.exit("qemu-system-x86_64 not found (install it with MSYS2: pacman -S mingw-w64-ucrt-x86_64-qemu)")
 
 
 def conectar(puerto, segundos=20):
@@ -40,21 +40,21 @@ def conectar(puerto, segundos=20):
             return socket.create_connection(("127.0.0.1", puerto), timeout=2)
         except OSError:
             time.sleep(0.2)
-    sys.exit(f"QEMU no abre el puerto {puerto}")
+    sys.exit(f"QEMU does not open port {puerto}")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-i", "--imagen", default="bin/qnx/x86_64/medjay.ifs")
-    ap.add_argument("-c", "--comando", action="append", default=[], help="comando a ejecutar (se puede repetir)")
-    ap.add_argument("-t", "--tiempo", type=float, default=600, help="segundos máximos por comando")
-    ap.add_argument("-o", "--salida", help="guarda todo lo que sale por la consola")
+    ap.add_argument("-c", "--comando", action="append", default=[], help="command to run (can be repeated)")
+    ap.add_argument("-t", "--tiempo", type=float, default=600, help="maximum seconds per command")
+    ap.add_argument("-o", "--salida", help="save everything the console prints")
     ap.add_argument("--cpus", default="2")
     ap.add_argument("--ram", default="1G")
     ap.add_argument("--puerto", type=int, default=5555)
     ap.add_argument("--acel", default="tcg",
-                    help="tcg (CPU emulada, vale en cualquier PC), whpx (Windows con la Plataforma del hipervisor) "
-                         "o kvm (Linux). Las cifras de tiempo real solo valen con whpx o kvm")
+                    help="tcg (emulated CPU, works on any PC), whpx (Windows with the Hypervisor Platform) "
+                         "or kvm (Linux). Real-time figures are only valid with whpx or kvm")
     a = ap.parse_args()
 
     qemu = buscar_qemu()
@@ -105,10 +105,10 @@ def main():
 
     try:
         if not leer(PROMPT, 180):
-            print("\n[qemu.py] QNX no ha llegado al prompt en 180 s", file=sys.stderr)
+            print("\n[qemu.py] QNX did not reach the prompt in 180 s", file=sys.stderr)
             return 1
         if not a.comando:                       # modo interactivo
-            print("\n[qemu.py] Consola de QNX. Ctrl+] para salir.", file=sys.stderr)
+            print("\n[qemu.py] QNX console. Ctrl+] to exit.", file=sys.stderr)
             parar = threading.Event()
 
             def eco():
@@ -124,7 +124,7 @@ def main():
         for c in a.comando:
             s.sendall(c.encode() + b"\r")
             if not leer(PROMPT, a.tiempo):
-                print(f"\n[qemu.py] «{c}» no ha terminado en {a.tiempo:.0f} s", file=sys.stderr)
+                print(f"\n[qemu.py] «{c}» did not finish in {a.tiempo:.0f} s", file=sys.stderr)
                 return 1
         return 0
     finally:

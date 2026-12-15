@@ -35,19 +35,19 @@ static void op_matar(void *ctx, const char *proceso)
 {
     (void)ctx;
     pid_t pid = pid_de(proceso);
-    if (pid > 0 && kill(pid, SIGKILL) == 0) registro("SIGKILL al proceso «%s» (pid %d)", proceso, (int)pid);
-    else registro("No encuentro el proceso «%s» para matarlo", proceso);
+    if (pid > 0 && kill(pid, SIGKILL) == 0) registro("SIGKILL to process «%s» (pid %d)", nombre_visible(proceso), (int)pid);
+    else registro("Process «%s» not found, cannot kill it", nombre_visible(proceso));
 }
 
 int main(void)
 {
     comun_iniciar("escena");
-    if (!caso) { fprintf(stderr, "escena: falta MEDJAY_CASO (lo pone medjay)\n"); return 2; }
+    if (!caso) { fprintf(stderr, "escena: MEDJAY_CASO is missing (medjay sets it)\n"); return 2; }
     static escena_t e;
     escena_ops_t ops = { op_fuga, op_resbala, op_matar, NULL, NULL, { 15, 30, 45 } };
     escena_iniciar(&e, caso, ops, BASE_LAT, BASE_LON);
     e.manual = getenv("MEDJAY_MANUAL") != NULL;
-    if (e.manual) registro("Modo manual: el mando y el médico deciden desde la estación de tierra");
+    if (e.manual) registro("Manual mode: command and the medic decide from the ground station");
     if (bus_abrir("escena") != 0) return 1;
     escena_conectar(&e);
     const double dura_tq = caso->incidencias_tq ? 70 : 20;

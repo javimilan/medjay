@@ -13,7 +13,7 @@
     secpolpush
     procmgr_symlink /proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
     procmgr_symlink /proc/boot/ksh /bin/sh
-    display_msg "MedJay 2.0 sobre QNX 8.0: arrancando (secpol: política obligatoria)"
+    display_msg "MedJay 2.0 on QNX 8.0: booting (secpol: policy enforced)"
     on -T slogger_t slogger2 &
     waitfor /dev/slog2
     on -T devc_ser_t devc-ser8250 -e -b115200 0x3f8,4 0x2f8,3 &
@@ -26,7 +26,7 @@
     TERM=qansi
     HOME=/
     PATH=/proc/boot
-    display_msg "Listo. Prueba: medjay -h. Tipos: pidin -f an_"
+    display_msg "Ready. Try: medjay -h. Types: pidin -f an_"
     [+session] on -T console_t ksh -l &
 }
 

@@ -18,17 +18,17 @@ imagen="bin/qnx/x86_64/medjay.ifs"
 [ "$acel" = whpx ] && imagen="bin/qnx/x86_64/medjay-whpx.ifs"   # make QNX=1 imagen-whpx
 
 python qnx/imagen/qemu.py -i "$imagen" --acel "$acel" -t 900 -o "$salida" \
-  -c "medjay -x 20 hemorragia40 > /dev/shmem/rt.log 2>&1 &" \
+  -c "medjay -x 20 bleed40 > /dev/shmem/rt.log 2>&1 &" \
   -c "sleep 80" \
   -c "carga -s 20" \
   -c "wait" \
-  -c "grep -E 'Lazo 50 Hz|Retraso al despertar|carga' /dev/shmem/rt.log" \
-  -c "medjay -n -x 20 hemorragia40 > /dev/shmem/nort.log 2>&1 &" \
+  -c "grep -E '50 Hz loop|Wake-up delay|carga|[[]load ' /dev/shmem/rt.log" \
+  -c "medjay -n -x 20 bleed40 > /dev/shmem/nort.log 2>&1 &" \
   -c "sleep 80" \
   -c "carga -s 20" \
   -c "wait" \
-  -c "grep -E 'Lazo 50 Hz|Retraso al despertar|carga' /dev/shmem/nort.log" \
+  -c "grep -E '50 Hz loop|Wake-up delay|carga|[[]load ' /dev/shmem/nort.log" \
   > /dev/null
 
-echo "Hecho: $salida"
-grep -a -E "^# |Lazo 50 Hz|Retraso al despertar|carga" "$salida" | tr -d '\r'
+echo "Done: $salida"
+grep -a -E "^# |50 Hz loop|Wake-up delay|carga|[[]load " "$salida" | tr -d '\r'

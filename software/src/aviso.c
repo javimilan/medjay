@@ -104,7 +104,7 @@ static void al_recibir(const mensaje_t *m, void *ctx)
 static void al_revocar(const mensaje_t *m, void *ctx)
 {
     aviso_revocar(ctx, m->u.revocar.soldado);
-    evento(0, "aviso", "El mando revoca el monitor del soldado %u: sus avisos ya no valen", m->u.revocar.soldado);
+    evento(0, "aviso", "Command revokes soldier %u's monitor: its alerts no longer count", m->u.revocar.soldado);
 }
 
 void aviso_conectar(aviso_t *a)

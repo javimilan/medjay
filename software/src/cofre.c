@@ -102,7 +102,7 @@ static void cortar(cofre_t *c, double t)
     c->entregado = 1;
     c->cable = 0;
     a_estado(c, CF_CORTADO, t);
-    evento(t, "cofre", "Corta el cable: el cofre cae %.1f m (golpe de unos %.0f g, el material lo aguanta)", caida, c->golpe);
+    evento(t, "cofre", "Cuts the cable: the kit drops %.1f m (impact of about %.0f g, the contents can take it)", caida, c->golpe);
 }
 
 void cofre_paso(cofre_t *c, double t, double dt)
@@ -112,14 +112,14 @@ void cofre_paso(cofre_t *c, double t, double dt)
     c->temp += (mundo->temp_ambiente - c->temp) * dt / TAU_TEMP_S;
     if (!c->alarma_avisada && (c->temp < 2 || c->temp > 25)) {
         c->alarma_avisada = 1;
-        evento(t, "cofre", "El plasma está a %.1f °C, fuera de 2-25 °C: avisar al médico", c->temp);
+        evento(t, "cofre", "The plasma is at %.1f °C, outside 2 to 25 °C: tell the medic", c->temp);
     }
     if (c->cortar && c->estado != CF_CORTADO && c->estado != CF_RECOGIDO) { cortar(c, t); c->cortar = 0; }
 
     switch (c->estado) {
     case CF_RECOGIDO:
         c->tension = 0;
-        if (c->bajar) { c->bajar = 0; a_estado(c, CF_BAJANDO, t); evento(t, "cofre", "Baja el cofre con el cabrestante desde %.0f m", c->alt); }
+        if (c->bajar) { c->bajar = 0; a_estado(c, CF_BAJANDO, t); evento(t, "cofre", "Lowers the kit with the winch from %.0f m", c->alt); }
         break;
     case CF_BAJANDO: {
         double fondo, copa;
@@ -134,7 +134,7 @@ void cofre_paso(cofre_t *c, double t, double dt)
             c->enganches++;
             c->tension = 6 * MASA_KG * G;
             a_estado(c, CF_ENGANCHADO, t);
-            evento(t, "cofre", "Tensión de %.0f N: algo engancha el cable a %.1f m. Para", c->tension, c->cable);
+            evento(t, "cofre", "Tension of %.0f N: something snags the cable at %.1f m. Stops", c->tension, c->cable);
         } else if (c->cable >= fondo - 0.05) {
             c->cable = fondo;
             c->tension = 0.5;
@@ -146,12 +146,12 @@ void cofre_paso(cofre_t *c, double t, double dt)
         if (t - c->t_estado >= ESPERA_S) {
             if (c->enganches >= 3) {
                 c->fallo = 1;
-                evento(t, "cofre", "Tercer enganche: no insiste. Recoge el cofre");
+                evento(t, "cofre", "Third snag: gives up. Reels the kit back in");
                 a_estado(c, CF_SUBIENDO, t);
             } else {
                 c->cable -= 2;
                 if (c->cable < 0) c->cable = 0;
-                evento(t, "cofre", "Sube 2 m y lo vuelve a intentar");
+                evento(t, "cofre", "Climbs 2 m and tries again");
                 a_estado(c, CF_BAJANDO, t);
             }
         }
@@ -159,7 +159,7 @@ void cofre_paso(cofre_t *c, double t, double dt)
     case CF_EN_SUELO:
         if (t - c->t_estado >= 1.0) {
             c->entregado = 1;
-            evento(t, "cofre", "Cofre en el suelo (lo toca a %.1f m/s): la tensión cae a cero, suelta el gancho y recoge el cable", c->golpe);
+            evento(t, "cofre", "Kit on the ground (touches at %.1f m/s): no tension, releases the hook, reels in the cable", c->golpe);
             a_estado(c, CF_SUBIENDO, t);
         }
         break;

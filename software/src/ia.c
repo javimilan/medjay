@@ -15,7 +15,7 @@
 #include "evento.h"
 #include <string.h>
 
-static const char *const ZONA[] = { "no se sabe", "pierna", "brazo", "ingle, axila o cuello", "tronco" };
+static const char *const ZONA[] = { "unknown", "the leg", "the arm", "the groin, armpit or neck", "the torso" };
 
 void ia_iniciar(ia_t *a) { memset(a, 0, sizeof *a); a->fase = -1; }
 
@@ -50,9 +50,9 @@ static void al_estado(const mensaje_t *msg, void *ctx)
         a->preguntado = 1;
         mensaje_t p = { .tipo = MSG_PREGUNTA };
         p.u.pregunta.que = 1;
-        strcpy(p.u.pregunta.texto, "¿Dónde está la herida? Pierna, brazo, ingle o axila, o tronco");
+        strcpy(p.u.pregunta.texto, "Where is the wound? Leg, arm, groin or armpit, or torso");
         bus_publicar(&p);
-        evento(msg->u.estado.t, "ia", "Pregunta por el altavoz: «¿Dónde está la herida?»");
+        evento(msg->u.estado.t, "ia", "Asks over the speaker: 'Where is the wound?'");
         if (!a->hay_aviso) proponer(a, msg->u.estado.t);     /* por si la han reiniciado */
     }
 }
@@ -63,7 +63,7 @@ static void al_respuesta(const mensaje_t *msg, void *ctx)
     const msg_respuesta_t *r = &msg->u.respuesta;
     if (!r->zona || r->zona == a->zona) return;
     a->zona = r->zona;
-    evento(a->t, "ia", "El %s dice que la herida está en: %s. Ajusta el kit", r->quien == 1 ? "herido" : "compañero",
+    evento(a->t, "ia", "The %s says the wound is in %s. Adjusts the kit", r->quien == 1 ? "casualty" : "buddy",
            r->zona < 5 ? ZONA[r->zona] : "?");
     proponer(a, a->t);
 }

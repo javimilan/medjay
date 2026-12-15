@@ -18,7 +18,7 @@
 #define CONFIRMA_S     3.0
 #define PUBLICA_S      1.0
 
-static const char *const NOMBRE[] = { "GPS", "visual", "inercial" };
+static const char *const NOMBRE[] = { "GPS", "visual", "inertial" };
 
 void navegacion_iniciar(navegacion_t *n)
 {
@@ -52,7 +52,7 @@ static void al_sensores(const mensaje_t *msg, void *ctx)
         if (n->t_disc < 0) n->t_disc = t;
         if (!n->sospechoso && t - n->t_disc >= CONFIRMA_S) {
             n->sospechoso = 1;
-            evento(t, "navegacion", "El GPS y la cámara no cuadran (%.0f m durante %.0f s): GPS suplantado. Ya no se fía de él",
+            evento(t, "navegacion", "GPS and camera disagree (%.0f m for %.0f s): GPS spoofed. No longer trusts it",
                    n->disc, CONFIRMA_S);
         }
     } else n->t_disc = -1;
@@ -62,8 +62,8 @@ static void al_sensores(const mensaje_t *msg, void *ctx)
     if (nueva == NAV_INERCIAL && n->alt < 5) nueva = n->fuente;     /* en tierra la cámara no ve: no cambia nada */
     if (nueva != n->fuente) {
         if (nueva == NAV_INERCIAL) n->dist_ins = 0;
-        evento(t, "navegacion", "Navegación: pasa de %s a %s%s", NOMBRE[n->fuente], NOMBRE[nueva],
-               nueva == NAV_INERCIAL ? " (sin GPS ni cámara: a estima)" : "");
+        evento(t, "navegacion", "Navigation: switches from %s to %s%s", NOMBRE[n->fuente], NOMBRE[nueva],
+               nueva == NAV_INERCIAL ? " (no GPS or camera: dead reckoning)" : "");
         n->fuente = nueva;
         mensaje_t o = { .tipo = MSG_ORDEN_VUELO };
         o.u.orden_vuelo.orden = ORD_FUENTE_NAV;

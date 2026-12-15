@@ -202,8 +202,8 @@ static void sistema(void)
         n += snprintf(b + n, sizeof b - (size_t)n, "%s{\"n\":\"%s\",\"pid\":%d,\"a\":%u,\"vivo\":%d}",
                       i ? "," : "", VIGILADOS[i], (int)p, a, vivo);
         if (arranques_vistos[i] && a > arranques_vistos[i] && vivo)
-            ev_estacion("«%s» vuelve a estar en marcha (arranque %u, pid %d)%s", VIGILADOS[i], a, (int)p,
-                        con_ham ? " · lo ha levantado HAM" : " · lo ha relanzado medjay");
+            ev_estacion("«%s» is back up (start %u, pid %d)%s", nombre_visible(VIGILADOS[i]), a, (int)p,
+                        con_ham ? " · restarted by HAM" : " · relaunched by medjay");
         if (a) arranques_vistos[i] = a;
     }
     if (n > 0 && n < (int)sizeof b) linea("%s]}", b);
@@ -217,16 +217,16 @@ static void prueba_matar(const char *l)
         snprintf(patron, sizeof patron, "\"%s\"", VIGILADOS[i]);
         if (!strstr(q, patron)) continue;
         pid_t p = pid_de(VIGILADOS[i]);
-        if (p > 0 && kill(p, SIGKILL) == 0) ev_estacion("Pruebas: SIGKILL a «%s» (pid %d)", VIGILADOS[i], (int)p);
-        else ev_estacion("Pruebas: no puedo matar «%s»: %s", VIGILADOS[i], p > 0 ? strerror(errno) : "no está");
+        if (p > 0 && kill(p, SIGKILL) == 0) ev_estacion("Test: SIGKILL to «%s» (pid %d)", nombre_visible(VIGILADOS[i]), (int)p);
+        else ev_estacion("Test: cannot kill «%s»: %s", nombre_visible(VIGILADOS[i]), p > 0 ? strerror(errno) : "not running");
         return;
     }
-    ev_estacion("Pruebas: solo se pueden matar torniquete, vuelo, radio, ia y navegacion");
+    ev_estacion("Test: only tourniquet, flight, radio, ai and navigation can be killed");
 }
 
 static void prueba_carga(const char *l)
 {
-    if (pid_carga > 0) { ev_estacion("Pruebas: la carga ya está en marcha"); return; }
+    if (pid_carga > 0) { ev_estacion("Test: the load is already running"); return; }
     const char *q = strstr(l, "\"s\"");
     int s = q && strchr(q, ':') ? atoi(strchr(q, ':') + 1) : 20;
     if (s < 1 || s > 60) s = 20;
@@ -234,9 +234,9 @@ static void prueba_carga(const char *l)
     snprintf(a2, sizeof a2, "%d", s);
     char *argv[] = { a0, a1, a2, NULL };
     /* el aviso sale antes: en cuanto «carga» gira, este proceso apenas corre */
-    ev_estacion("Pruebas: satura la CPU %d s con «carga»", s);
+    ev_estacion("Test: saturates the CPU for %d s with «carga»", s);
     int e = posix_spawnp(&pid_carga, "carga", NULL, NULL, argv, environ);
-    if (e) { pid_carga = -1; ev_estacion("Pruebas: no puedo lanzar «carga»: %s", strerror(e)); }
+    if (e) { pid_carga = -1; ev_estacion("Test: cannot launch «carga»: %s", strerror(e)); }
 }
 
 static void subir(uint8_t tipo, uint16_t soldado, uint8_t vetado)
@@ -255,21 +255,21 @@ static void subir(uint8_t tipo, uint16_t soldado, uint8_t vetado)
 
 static void orden(const char *l)
 {
-    if (strstr(l, "\"veto\""))        { subir(MSG_VETO, 0, 1); registro("Estación: el mando VETA el despegue"); }
-    else if (strstr(l, "\"confirmar\"")) { subir(MSG_KIT_CONFIRMADO, 0, 0); registro("Estación: el médico confirma el kit"); }
+    if (strstr(l, "\"veto\""))        { subir(MSG_VETO, 0, 1); registro("Station: command VETOES the take-off"); }
+    else if (strstr(l, "\"confirmar\"")) { subir(MSG_KIT_CONFIRMADO, 0, 0); registro("Station: the medic confirms the kit"); }
     else if (strstr(l, "\"revocar\""))   {
         const char *p = strstr(l, "\"soldado\"");
         int s = p ? atoi(strchr(p, ':') + 1) : 17;
         subir(MSG_REVOCAR, (uint16_t)s, 0);
-        registro("Estación: el mando revoca el monitor del soldado %d", s);
+        registro("Station: command revokes the monitor of soldier %d", s);
     }
-    else if (strstr(l, "\"aflojar\""))   { subir(MSG_AUTORIZA_DESINFLAR, 0, 0); registro("Estación: el médico firma la autorización para aflojar el torniquete"); }
+    else if (strstr(l, "\"aflojar\""))   { subir(MSG_AUTORIZA_DESINFLAR, 0, 0); registro("Station: the medic signs the order to loosen the tourniquet"); }
     else if (strstr(l, "\"matar\"") || strstr(l, "\"carga\"")) {
-        if (!pruebas) ev_estacion("Pruebas apagadas: arranca con «medjay -p» para poder matar procesos y lanzar carga");
+        if (!pruebas) ev_estacion("Tests off: start with «medjay -p» to kill processes and run «carga»");
         else if (strstr(l, "\"matar\"")) prueba_matar(l);
         else prueba_carga(l);
     }
-    else registro("Estación: orden que no entiendo: %.60s", l);
+    else registro("Station: order not understood: %.60s", l);
 }
 
 int main(int argc, char **argv)
@@ -285,8 +285,8 @@ int main(int argc, char **argv)
     if (tcgetattr(fd, &tio) == 0) { cfmakeraw(&tio); cfsetispeed(&tio, B115200); cfsetospeed(&tio, B115200); tcsetattr(fd, TCSANOW, &tio); }
     if (bus_abrir("estacion") != 0) return 1;
     for (int t = 1; t < MSG__TOTAL; t++) bus_suscribir((tipo_msg_t)t, al_mensaje, NULL);
-    registro("Puente con la estación de tierra por %s (JSON, 115200 baudios)%s", dev,
-             pruebas ? "; pruebas activadas: la estación puede matar procesos vigilados y lanzar carga" : "");
+    registro("Bridge to the ground station on %s (JSON, 115200 baud)%s", dev,
+             pruebas ? "; tests on: the station can kill watched processes and run «carga»" : "");
     linea("{\"k\":\"hola\",\"caso\":\"%s\",\"velocidad\":%g}", caso ? caso->nombre : "?", reloj_velocidad());
 
     char buf[512];
@@ -300,12 +300,12 @@ int main(int argc, char **argv)
         }
         if (pid_carga > 0 && waitpid(pid_carga, NULL, WNOHANG) == pid_carga) {
             pid_carga = -1;
-            ev_estacion("Pruebas: fin de la carga");
+            ev_estacion("Test: load finished");
         }
         if (reloj_mono() - ult_sis >= 1.0) { ult_sis = reloj_mono(); sistema(); }
     }
     if (pid_carga > 0) kill(pid_carga, SIGTERM);       /* que no siga girando sin nadie */
-    registro("Fin: %u líneas a la estación, %u perdidas", enviados, perdidos);
+    registro("Done: %u lines to the station, %u lost", enviados, perdidos);
     bus_cerrar();
     return 0;
 }

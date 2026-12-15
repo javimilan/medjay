@@ -66,7 +66,7 @@ static void op_matar(void *ctx, const char *p)
 }
 
 static int verbose;
-static void op_dice(void *ctx, double t, const char *txt) { (void)ctx; if (verbose) printf("   %7.1f s  [escena] %s\n", t, txt); }
+static void op_dice(void *ctx, double t, const char *txt) { (void)ctx; if (verbose) printf("   %7.1f s  [scene] %s\n", t, txt); }
 
 static resumen_t correr(const caso_t *c, int registrar)
 {
@@ -160,7 +160,7 @@ static resumen_t correr(const caso_t *c, int registrar)
 static void escribir_datos(const caso_t *c, const resumen_t *r)
 {
     FILE *f = fopen("out/datos.js", "w");
-    if (!f) { fprintf(stderr, "No puedo escribir out/datos.js (¿existe la carpeta out?)\n"); return; }
+    if (!f) { fprintf(stderr, "Cannot write out/datos.js (does the out folder exist?)\n"); return; }
     fprintf(f, "window.SIM = {\n  caso: \"%s\",\n  resumen: {resultado: \"%s\", cofre_s: %.0f, energia_wh: %.0f, util_wh: %.0f, reserva_wh: %.0f, kit: \"%s\", tq_alcanza_s: %.1f, tq_dentro_pct: %.1f, tq_min: %.0f, tq_sangrando_s: %.1f},\n",
             c->descripcion, NOMBRE_RESULTADO[m.resultado], r->t_cofre, r->e_aterrizaje, PERFIL_ALA_FURTIVA.energia_util_wh, PERFIL_ALA_FURTIVA.reserva_wh, r->kit, r->tq_alcanza, r->tq_dentro_pct, r->tq_min, r->tq_sangrando);
     fprintf(f, "  fases: [");
@@ -190,20 +190,20 @@ static void notas(const resumen_t *r, char *s, size_t n)
 {
     s[0] = 0;
     char b[96];
-    if (av.rechazados_firma) { snprintf(b, sizeof b, "firma mala rechazada; "); strncat(s, b, n - strlen(s) - 1); }
-    if (av.rechazados_repeticion) { snprintf(b, sizeof b, "repetición rechazada; "); strncat(s, b, n - strlen(s) - 1); }
-    if (mon.cancelado) strncat(s, "cancelado en la vibración; ", n - strlen(s) - 1);
-    if (nav.sospechoso) { snprintf(b, sizeof b, "GPS falso detectado, pasa a visual; "); strncat(s, b, n - strlen(s) - 1); }
-    if (a_estima) strncat(s, "navegó a estima; ", n - strlen(s) - 1);
-    if (enl.t_caida > 0) strncat(s, "radio inhibida; ", n - strlen(s) - 1);
-    if (m.localizado) { snprintf(b, sizeof b, "%s %.0f m; ", m.loc.resultado == LOC_VERIFICADO ? "baliza UWB," : m.loc.resultado == LOC_HUMANITARIO ? "térmica sin baliza," : "nadie,", m.loc.error_m); strncat(s, b, n - strlen(s) - 1); }
-    if (lid.hueco == HUECO_AL_LADO) { snprintf(b, sizeof b, "LiDAR: ramas encima, baja a %.0f m; ", lid.aparte); strncat(s, b, n - strlen(s) - 1); }
-    if (lid.avisado_roto) strncat(s, "LiDAR averiado; ", n - strlen(s) - 1);
-    if (cof.golpe > 0 && cof.golpe < 1) { snprintf(b, sizeof b, "cofre toca a %.1f m/s; ", cof.golpe); strncat(s, b, n - strlen(s) - 1); }
-    if (cof.enganches) { snprintf(b, sizeof b, "cable enganchado %d veces; ", cof.enganches); strncat(s, b, n - strlen(s) - 1); }
-    if (m.kit_confirmado) { snprintf(b, sizeof b, "confirma %s; ", m.confirmado_por); strncat(s, b, n - strlen(s) - 1); }
-    else if (m.fase >= F_ENTREGA && m.cofre_pedido) strncat(s, "nadie confirma: actúa; ", n - strlen(s) - 1);
-    if (r->reinicios_ia) strncat(s, "IA reiniciada; ", n - strlen(s) - 1);
+    if (av.rechazados_firma) { snprintf(b, sizeof b, "bad signature rejected; "); strncat(s, b, n - strlen(s) - 1); }
+    if (av.rechazados_repeticion) { snprintf(b, sizeof b, "replay rejected; "); strncat(s, b, n - strlen(s) - 1); }
+    if (mon.cancelado) strncat(s, "cancelled during vibration; ", n - strlen(s) - 1);
+    if (nav.sospechoso) { snprintf(b, sizeof b, "fake GPS detected, switches to visual; "); strncat(s, b, n - strlen(s) - 1); }
+    if (a_estima) strncat(s, "dead reckoning; ", n - strlen(s) - 1);
+    if (enl.t_caida > 0) strncat(s, "radio jammed; ", n - strlen(s) - 1);
+    if (m.localizado) { snprintf(b, sizeof b, "%s %.0f m; ", m.loc.resultado == LOC_VERIFICADO ? "UWB beacon," : m.loc.resultado == LOC_HUMANITARIO ? "thermal, no beacon," : "nobody,", m.loc.error_m); strncat(s, b, n - strlen(s) - 1); }
+    if (lid.hueco == HUECO_AL_LADO) { snprintf(b, sizeof b, "LiDAR: branches above, lowers %.0f m away; ", lid.aparte); strncat(s, b, n - strlen(s) - 1); }
+    if (lid.avisado_roto) strncat(s, "LiDAR broken; ", n - strlen(s) - 1);
+    if (cof.golpe > 0 && cof.golpe < 1) { snprintf(b, sizeof b, "kit touches down at %.1f m/s; ", cof.golpe); strncat(s, b, n - strlen(s) - 1); }
+    if (cof.enganches) { snprintf(b, sizeof b, "cable snagged %d times; ", cof.enganches); strncat(s, b, n - strlen(s) - 1); }
+    if (m.kit_confirmado) { snprintf(b, sizeof b, "confirmed by %s; ", m.confirmado_por); strncat(s, b, n - strlen(s) - 1); }
+    else if (m.fase >= F_ENTREGA && m.cofre_pedido) strncat(s, "nobody confirms: goes ahead; ", n - strlen(s) - 1);
+    if (r->reinicios_ia) strncat(s, "AI restarted; ", n - strlen(s) - 1);
     size_t l = strlen(s);
     if (l >= 2) s[l - 2] = 0;
 }
@@ -211,13 +211,15 @@ static void notas(const resumen_t *r, char *s, size_t n)
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "radio") == 0) {
-        for (double w = 0; w <= 15; w += 5) printf("Viento %2.0f m/s: radio máximo %.1f km\n", w, radio_maximo(w));
+        for (double w = 0; w <= 15; w += 5) printf("Wind %2.0f m/s: max radius %.1f km\n", w, radio_maximo(w));
         return 0;
     }
     const caso_t *solo = argc > 1 ? caso_por_nombre(argv[1]) : NULL;
     if (argc > 1 && !solo) {
-        fprintf(stderr, "No existe el caso «%s». Casos:\n", argv[1]);
-        for (int i = 0; i < N_CASOS; i++) fprintf(stderr, "  %-14s %s\n", CASOS[i].nombre, CASOS[i].descripcion);
+        fprintf(stderr, "No case called '%s'. Cases:\n", argv[1]);
+        for (int i = 0; i < N_CASOS; i++)
+            fprintf(stderr, "  %-14s %s%s%s%s\n", CASOS[i].nombre, CASOS[i].descripcion,
+                    CASOS[i].alias ? " (also: " : "", CASOS[i].alias ? CASOS[i].alias : "", CASOS[i].alias ? ")" : "");
         return 2;
     }
     if (solo) {
@@ -225,33 +227,33 @@ int main(int argc, char **argv)
         printf("\n%s\n", solo->descripcion);
         resumen_t r = correr(solo, 1);
         char nt[200]; notas(&r, nt, sizeof nt);
-        printf("\nResultado: %s · batería al aterrizar %.0f Wh · %s\n", NOMBRE_RESULTADO[m.resultado], r.e_aterrizaje, nt);
-        if (r.tq) printf("Torniquete: %.1f s hasta la presión; %.1f %% a ±10 mmHg; mínima %.0f mmHg; %.1f s bajo la oclusión\n",
+        printf("\nResult: %s · battery at landing %.0f Wh · %s\n", NOMBRE_RESULTADO[m.resultado], r.e_aterrizaje, nt);
+        if (r.tq) printf("Tourniquet: %.1f s to reach pressure; %.1f %% within ±10 mmHg; min %.0f mmHg; %.1f s below occlusion\n",
                          r.tq_alcanza, r.tq_dentro_pct, r.tq_min, r.tq_sangrando);
         char h[65]; registro_huella(&caja, h);
-        printf("Caja negra: out/caja_negra_%s.log, %u líneas, huella %.16s…\n\n", solo->nombre, caja.n, h);
+        printf("Black box: out/caja_negra_%s.log, %u lines, hash %.16s…\n\n", solo->nombre, caja.n, h);
         return 0;
     }
 
-    printf("\nSIMULACIÓN DE MEDJAY 2.0 · ala furtiva · energía útil 1887 Wh, reserva 377 Wh\n");
-    printf("%-14s %-27s %8s %13s %-24s %s\n", "Caso", "Resultado", "Cofre en", "Batería", "Kit", "Notas");
-    printf("%-14s %-27s %8s %13s %-24s %s\n", "", "", "(min)", "al aterrizar", "", "");
+    printf("\nMEDJAY 2.0 SIMULATION · stealth flying wing · usable energy 1887 Wh, reserve 377 Wh\n");
+    printf("%-14s %-27s %8s %13s %-24s %s\n", "Case", "Result", "Kit down", "Battery", "Kit", "Notes");
+    printf("%-14s %-27s %8s %13s %-24s %s\n", "", "", "(min)", "at landing", "", "");
     for (int i = 0; i < N_CASOS; i++) {
         resumen_t r = correr(&CASOS[i], i == 0);
         char cofre[16] = "-", bat[24] = "-", nt[200];
         if (r.t_cofre >= 0) snprintf(cofre, sizeof cofre, "%.1f", r.t_cofre / 60);
         if (r.e_aterrizaje >= 0) snprintf(bat, sizeof bat, "%.0f Wh (%.0f%%)", r.e_aterrizaje, 100 * r.e_aterrizaje / PERFIL_ALA_FURTIVA.energia_util_wh);
         notas(&r, nt, sizeof nt);
-        printf("%-14s %-27s %8s %13s %-24s %s\n", CASOS[i].nombre, m.fase == F_ESPERA ? "sin aviso" : NOMBRE_RESULTADO[m.resultado], cofre, bat,
+        printf("%-14s %-27s %8s %13s %-24s %s\n", CASOS[i].nombre, m.fase == F_ESPERA ? "no alert" : NOMBRE_RESULTADO[m.resultado], cofre, bat,
                r.kit[0] && m.fase >= F_CONFIRMACION ? r.kit : "-", nt);
         if (i == 0) {
             escribir_datos(&CASOS[i], &r);
-            printf("%-14s Torniquete: llega a 229 mmHg en %.1f s; %.1f %% a ±10 mmHg; mínima %.0f mmHg; %.1f s bajo la oclusión\n",
+            printf("%-14s Tourniquet: reaches 229 mmHg in %.1f s; %.1f %% within ±10 mmHg; min %.0f mmHg; %.1f s below occlusion\n",
                    "", r.tq_alcanza, r.tq_dentro_pct, r.tq_min, r.tq_sangrando);
         }
     }
-    printf("\nRadio máximo con reserva del 20 %%: %.1f km sin viento, %.1f km con 10 m/s.\n", radio_maximo(0), radio_maximo(10));
-    printf("Aviso LoRa de 20 bytes (SF7, 125 kHz): %.1f ms en el aire.\n", lora_tiempo_aire_ms(7, 125, 1, 20, 8, 1, 0));
-    printf("Eventos de cada caso: sim_mision <caso>. Cajas negras en out/. Gráficas del primer caso: ver/ver.html.\n\n");
+    printf("\nMax radius with a 20 %% reserve: %.1f km without wind, %.1f km with 10 m/s.\n", radio_maximo(0), radio_maximo(10));
+    printf("20-byte LoRa alert (SF7, 125 kHz): %.1f ms on air.\n", lora_tiempo_aire_ms(7, 125, 1, 20, 8, 1, 0));
+    printf("Events for each case: sim_mision <case>. Black boxes in out/. Charts for the first case: ver/ver.html.\n\n");
     return 0;
 }

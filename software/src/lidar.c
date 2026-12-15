@@ -138,18 +138,18 @@ static void buscar_hueco(lidar_t *l, double t, const lidar_muestra_t *s)
         l->hueco_lat = l->pedido.lat;
         l->hueco_lon = l->pedido.lon;
         l->aparte = 0;
-        evento(t, "lidar", "Barrido de %.0f s a 905 nm: nada encima del herido, el cable baja limpio", BARRIDO_S);
+        evento(t, "lidar", "%.0f s scan at 905 nm: nothing above the casualty, the cable goes down clear", BARRIDO_S);
     } else if (mejor >= 0) {
         l->hueco = HUECO_AL_LADO;
         l->hueco_lat = l->tel.lat + s->p[mejor].dn / M_POR_GRADO;
         l->hueco_lon = l->tel.lon + s->p[mejor].de / (M_POR_GRADO * cosd(l->tel.lat));
         l->aparte = dmejor;
-        evento(t, "lidar", "Barrido de %.0f s a 905 nm: ramas de hasta %.0f m encima del herido; hueco limpio a %.0f m",
+        evento(t, "lidar", "%.0f s scan at 905 nm: branches up to %.0f m above the casualty; clear gap at %.0f m",
                BARRIDO_S, s->agl_ok ? (double)(l->tel.alt_m - s->agl_m) : 0.0, dmejor);
     } else {
         l->hueco = HUECO_NINGUNO;
         l->aparte = 0;
-        evento(t, "lidar", "Barrido de %.0f s a 905 nm: no hay hueco limpio a menos de %.0f m", BARRIDO_S, HUECO_MAX_M);
+        evento(t, "lidar", "%.0f s scan at 905 nm: no clear gap within %.0f m", BARRIDO_S, HUECO_MAX_M);
     }
 }
 
@@ -163,7 +163,7 @@ void lidar_paso(lidar_t *l, double t, double dt)
     int ok = l->leer && l->leer(l->ctx, barrido, &s) == 0;
     l->emision_alt_s += dt;
     if (!ok) {
-        if (!l->avisado_roto) { l->avisado_roto = 1; evento(t, "lidar", "El LiDAR no contesta: el cofre bajará sin saber qué hay debajo"); }
+        if (!l->avisado_roto) { l->avisado_roto = 1; evento(t, "lidar", "The LiDAR does not answer: the kit will go down without knowing what is below"); }
         l->pedido_pendiente = 0;
         return;
     }
