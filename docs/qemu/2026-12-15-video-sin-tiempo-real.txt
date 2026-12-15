@@ -1,0 +1,149 @@
+# QNX 8.0 console, recorded for the demo video on 2026-12-15 (take "sinrt").
+# QEMU WHPX, image medjay-whpx.ifs. Raw output, unedited.
+# Ground-station actions during the take (s from boot): {"cmd: medjay -n -x 20 -p hemorragia40":1.01,"tq-apretado":94.76,"carga":100.51,"fin":132.51,"corte":132.51}
+
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+MedJay 2.0 sobre QNX 8.0: arrancando
+Listo. Prueba: medjay -h
+# medjay -n -x 20 -p hemorragia40
+[medjay         0.0 s] Caso: Hemorragia de muslo a 40 km · misión ×20 · lazos SIN tiempo real · vigilados por HAM
+[medjay         0.0 s] Pruebas: desde la estación de tierra se puede matar un proceso vigilado y lanzar «carga»
+[manguito       0.3 s] Listo: manguito, bomba, válvula y sensor simulados (oclusión arterial a 195 mmHg)
+[pixhawk        0.5 s] Listo en /dev/pixhawk: Pixhawk simulada (PX4, VTOL), MAVLink v2, viento 0 m/s
+[lidar          0.6 s] Listo en /dev/lidar: altímetro de 1535 nm y escáner de 905 nm (simulados)
+[registro       0.8 s] Caja negra en /dev/shmem/medjay_caja_negra.log (SHA-256 encadenado)
+[torniquete     0.9 s] Lazo a 50 Hz SIN tiempo real (prioridad normal)
+[vuelo          1.1 s] Conectado a /dev/pixhawk por MAVLink v2; lazo a 50 Hz SIN tiempo real
+[radio          1.2 s] Lista: malla y Starlink con el mando; el aviso LoRa de 20 bytes está 56.6 ms en el aire
+[ia             1.4 s] Lista: propone el material con reglas MARCH; siempre lo confirma una persona o actúa si nadie contesta
+[medjay         1.5 s] HAM vigila torniquete, vuelo, radio, ia y navegacion: si caen, los levanta
+[navegacion     1.6 s] Lista: compara el GPS con la odometría visual; si no cuadran, deja de fiarse del GPS
+[buscador       1.9 s] Listo: térmica a 8,5 Hz y baliza UWB para el herido; LiDAR en /dev/lidar para el hueco del cable
+[cofre          2.1 s] Listo: cofre MARCH de 2,3 kg en el cabrestante; plasma a 18 °C
+[aviso          2.2 s] Listo: solo pasan avisos firmados con la clave del equipo y con contador nuevo
+[mision         2.3 s] Listo en la base (48.5000, 35.0000), viento 0 m/s. Esperando avisos
+[estacion       2.5 s] Puente con la estación de tierra por /dev/ser2 (JSON, 115200 baudios); pruebas activadas: la estación puede matar procesos vigilados y lanzar carga
+[monitor        8.7 s] Soldado 17 a 40 km de la base
+[monitor        9.8 s] FC 78 · PAS 122 · SpO2 97 % · FR 16 · 36.1 °C · IRC 1.00
+[monitor       69.9 s] FC 96 · PAS 111 · SpO2 96 % · FR 18 · 35.5 °C · IRC 0.80
+[monitor      130.1 s] FC 112 · PAS 100 · SpO2 95 % · FR 21 · 34.9 °C · IRC 0.58
+[monitor      186.2 s] Constantes graves: vibra 15 s por si es una falsa alarma
+[monitor      190.3 s] FC 127 · PAS 88 · SpO2 95 % · FR 24 · 34.3 °C · IRC 0.38
+[monitor      201.6 s] Nadie cancela (FC 130, PAS 87, SpO2 94 %, IRC 0.35): una ráfaga de 20 bytes firmada
+[aviso        201.6 s] Aviso válido: la firma cuadra y el contador es nuevo. Pasa a la misión
+[mision       201.6 s] Aviso válido del soldado 17 (gravedad 165/255) a 40.0 km
+[pixhawk      201.9 s] MAVLink: armar
+[mision       201.6 s] Cabe en la batería: necesita 1571 de 1887 Wh (incluye 377 de reserva)
+[mision       201.6 s] Fase: cuenta atrás de veto
+[mision       231.9 s] Nadie veta en 30 s: despega
+[mision       231.9 s] Fase: despegue
+[escena       232.2 s] Defensa aérea propia: identifica al dron por IFF (código 4D4A) y no dispara
+[pixhawk      232.3 s] MAVLink: despegar
+[monitor      250.5 s] FC 141 · PAS 79 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.19
+[mision       294.6 s] Fase: transición a ala
+[pixhawk      294.7 s] MAVLink: transición a ala
+[mision       309.6 s] Fase: crucero de ida
+[pixhawk      309.9 s] MAVLink: ir a (SET_POSITION_TARGET_GLOBAL_INT)
+[monitor      310.7 s] FC 142 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.17
+[monitor      371.0 s] FC 143 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
+[monitor      431.2 s] FC 140 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
+[monitor      491.4 s] FC 142 · PAS 79 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
+[monitor      551.6 s] FC 142 · PAS 77 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.17
+[monitor      611.9 s] FC 142 · PAS 77 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.19
+[monitor      672.1 s] FC 140 · PAS 79 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
+[monitor      732.3 s] FC 144 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
+[monitor      792.5 s] FC 142 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
+[monitor      852.6 s] FC 141 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.19
+[monitor      912.9 s] FC 142 · PAS 79 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
+[monitor      973.3 s] FC 143 · PAS 77 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.17
+[monitor     1033.6 s] FC 141 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.19
+[monitor     1093.9 s] FC 141 · PAS 79 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
+[monitor     1154.2 s] FC 144 · PAS 77 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
+[monitor     1215.1 s] FC 140 · PAS 79 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
+[monitor     1275.4 s] FC 143 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
+[monitor     1335.7 s] FC 142 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
+[monitor     1395.9 s] FC 141 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.19
+[monitor     1456.5 s] FC 142 · PAS 79 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.18
+[mision      1513.2 s] Fase: llegada y búsqueda del herido
+[ia          1513.2 s] Pregunta por el altavoz: «¿Dónde está la herida?»
+[pixhawk     1513.5 s] MAVLink: estacionario
+[monitor     1516.8 s] FC 143 · PAS 77 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.17
+[ia          1517.8 s] El compañero dice que la herida está en: pierna. Ajusta el kit
+[escena      1518.4 s] Compañero, al altavoz: «en la pierna»
+[buscador    1553.9 s] Cámara térmica encendida a 8,5 Hz, solo para estos últimos metros
+[mision      1553.9 s] La IA propone M1 M2 M3 M4 C7 H8 (urgencia inmediata)
+[buscador    1553.9 s] La térmica ve 1 persona
+[mision      1553.9 s] Por qué: hemorragia; shock; pierna; FC 141, PAS 78, SpO2 94%
+[buscador    1553.9 s] Baliza UWB verificada: es el soldado 17 (firma de un solo uso). Está a 0 m
+[mision      1553.9 s] Fase: espera confirmación del kit
+[buscador    1553.9 s] Cámara térmica apagada tras 1 imágenes (8,5 Hz). No se ha transmitido ninguna
+[lidar       1553.9 s] Barrido de 2 s a 905 nm: nada encima del herido, el cable baja limpio
+[escena      1567.4 s] Médico de la base: confirma el kit
+[mision      1567.4 s] Confirma el kit el médico (por radio)
+[mision      1567.4 s] Fase: bajada del cofre
+[cofre       1567.9 s] Baja el cofre con el cabrestante desde 20 m
+[monitor     1577.4 s] FC 141 · PAS 79 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.19
+[cofre       1615.2 s] Cofre en el suelo (lo toca a 0.2 m/s): la tensión cae a cero, suelta el gancho y recoge el cable
+[mision      1615.2 s] Cofre en el suelo junto al herido; recoge el cable
+[mision      1635.3 s] Fase: transición a ala
+[pixhawk     1635.5 s] MAVLink: transición a ala
+[monitor     1637.7 s] FC 142 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.6 °C · IRC 0.17
+[mision      1650.3 s] Fase: crucero de vuelta
+[pixhawk     1650.7 s] MAVLink: ir a (SET_POSITION_TARGET_GLOBAL_INT)
+[escena      1674.5 s] Compañero: pone el manguito del compartimento M2 en el muslo; se infla solo a 229 mmHg
+[manguito    1674.6 s] Empieza a apretar hacia 229 mmHg
+[manguito    1675.0 s] Presión   0.9 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
+[manguito    1695.4 s] Presión  44.0 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
+[monitor     1698.3 s] FC 142 · PAS 78 · SpO2 94 % (no fiable) · FR 26 · 33.7 °C · IRC 0.19 · con torniquete
+[torniquete  1704.6 s] Lazo 50 Hz · despierta con 779 µs de retraso de media y 4115 de máximo · trabajo máx. 13747 µs · 1 ciclos perdidos de 4258
+[manguito    1715.8 s] Presión  82.1 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
+[manguito    1735.8 s] Presión 115.2 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
+[manguito    1756.2 s] Presión 145.1 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
+[monitor     1758.5 s] FC 137 · PAS 81 · SpO2 95 % (no fiable) · FR 26 · 33.7 °C · IRC 0.22 · con torniquete
+[manguito    1776.2 s] Presión 171.0 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
+[manguito    1796.2 s] Presión 194.0 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
+[torniquete  1804.9 s] Lazo 50 Hz · despierta con 746 µs de retraso de media y 3000 de máximo · trabajo máx. 8897 µs · 1 ciclos perdidos de 4508
+[manguito    1816.2 s] Presión 214.4 mmHg (objetivo 229, oclusión 195) · bomba 100 % · válvula   0 %
+[monitor     1818.8 s] FC 139 · PAS 81 · SpO2 94 % (no fiable) · FR 25 · 33.8 °C · IRC 0.24 · con torniquete
+[manguito    1836.6 s] Presión 232.3 mmHg (objetivo 229, oclusión 195) · bomba  73 % · válvula   0 %
+[manguito    1856.6 s] Presión 236.4 mmHg (objetivo 229, oclusión 195) · bomba  34 % · válvula   3 %
+[manguito    1877.0 s] Presión 235.6 mmHg (objetivo 229, oclusión 195) · bomba  15 % · válvula   6 %
+[monitor     1879.0 s] FC 136 · PAS 82 · SpO2 94 % (no fiable) · FR 25 · 33.9 °C · IRC 0.26 · con torniquete
+[manguito    1897.0 s] Presión 235.2 mmHg (objetivo 229, oclusión 195) · bomba  14 % · válvula   0 %
+[torniquete  1905.1 s] Lazo 50 Hz · despierta con 747 µs de retraso de media y 3071 de máximo · trabajo máx. 5526 µs · 1 ciclos perdidos de 4759
+[manguito    1917.0 s] Presión 234.8 mmHg (objetivo 229, oclusión 195) · bomba   4 % · válvula   0 %
+[manguito    1937.4 s] Presión 234.2 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
+[monitor     1939.3 s] FC 133 · PAS 84 · SpO2 95 % (no fiable) · FR 25 · 34.0 °C · IRC 0.29 · con torniquete
+[estacion    1954.2 s] Pruebas: satura la CPU 20 s con «carga»
+[carga       1954.6 s] 2 hilos a prioridad 20 ocupan toda la CPU durante 20 s
+[vuelo       2354.6 s] ¡La Pixhawk no contesta! (sin HEARTBEAT)
+[manguito    2354.6 s] El control lleva 100 ms sin hablar: paro la bomba y cierro la válvula. La presión se mantiene
+[carga       2354.6 s] Fin de la carga
+[torniquete  2354.6 s] Lazo 50 Hz · despierta con 1011 µs de retraso de media y 16258 de máximo · trabajo máx. 882 µs · 1 ciclos perdidos de 4883
+[pixhawk     2354.8 s] Sin HEARTBEAT del ordenador de a bordo: mantengo la última orden
+[manguito    2354.9 s] Presión 224.6 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 % · SIN CONTROL
+[pixhawk     2355.3 s] Vuelve el HEARTBEAT del ordenador de a bordo
+[manguito    2355.4 s] El control vuelve a hablar
+[monitor     2355.6 s] FC 124 · PAS 91 · SpO2 95 % · FR 23 · 34.4 °C · IRC 0.42 · con torniquete
+[vuelo       2355.7 s] La Pixhawk vuelve a contestar
+[estacion    2357.4 s] Pruebas: fin de la carga
+[manguito    2374.6 s] Presión 235.8 mmHg (objetivo 229, oclusión 195) · bomba  40 % · válvula   3 %
+[manguito    2395.0 s] Presión 235.7 mmHg (objetivo 229, oclusión 195) · bomba  18 % · válvula   9 %
+[manguito    2415.4 s] Presión 235.4 mmHg (objetivo 229, oclusión 195) · bomba  13 % · válvula   3 %
+[monitor     2416.3 s] FC 122 · PAS 91 · SpO2 95 % · FR 23 · 34.4 °C · IRC 0.43 · con torniquete
+[manguito    2435.9 s] Presión 234.8 mmHg (objetivo 229, oclusión 195) · bomba   1 % · válvula   3 %
+[torniquete  2455.8 s] Lazo 50 Hz · despierta con 84331 µs de retraso de media y 19983773 de máximo · trabajo máx. 37459 µs · 7 ciclos perdidos de 5128
+[manguito    2456.0 s] Presión 234.4 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
+[monitor     2476.3 s] FC 123 · PAS 92 · SpO2 95 % · FR 23 · 34.4 °C · IRC 0.43 · con torniquete
+[manguito    2476.4 s] Presión 233.9 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
+[manguito    2496.8 s] Presión 233.5 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
+[manguito    2517.2 s] Presión 233.0 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
+[monitor     2536.7 s] FC 124 · PAS 90 · SpO2 95 % · FR 23 · 34.4 °C · IRC 0.42 · con torniquete
+[manguito    2537.2 s] Presión 232.5 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
+[torniquete  2556.1 s] Lazo 50 Hz · despierta con 367 µs de retraso de media y 25077 de máximo · trabajo máx. 16664 µs · 8 ciclos perdidos de 5378
+[manguito    2557.3 s] Presión 232.0 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %
+[manguito    2577.3 s] Presión 231.6 mmHg (objetivo 229, oclusión 195) · bomba   0 % · válvula   0 %

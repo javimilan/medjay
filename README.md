@@ -21,11 +21,14 @@
   <a href="https://medjay-dron.pages.dev">Website</a> ·
   <a href="docs/ARCHITECTURE.md">Docs</a> ·
   <a href="docs/CODELAB.md">Codelab</a> ·
-  Video (coming soon) ·
+  <a href="docs/video/medjay-demo.mp4">Video</a> ·
   <a href="README.es.md">Español</a>
 </p>
 
-<p align="center"><img src="docs/img/frente.jpg" alt="MedJay 2.0 flying wing seen from the front, hovering at night over a red-lit landing area" width="100%"></p>
+<p align="center"><a href="docs/video/medjay-demo.mp4"><img src="docs/img/video.jpg" alt="Demo video: real QNX 8.0 takes in QEMU. The AI process is killed and HAM restarts it, the CPU is saturated and the tourniquet loop misses zero cycles, and a hijacked process is refused by the security policy" width="100%"></a></p>
+<p align="center"><a href="docs/video/medjay-demo.mp4"><b>▶ Watch the 2-minute demo</b></a> (MP4, 1080p, English with subtitles)</p>
+
+Everything on screen in the video is a real take: QNX 8.0 in QEMU with hardware virtualisation, the ground station recorded live and the QNX console as it came out. Fast-forwarded takes are labelled. Raw console logs: [`docs/qemu/2026-12-15-*`](docs/qemu).
 
 ## Overview
 
@@ -242,7 +245,7 @@ medjay/
 │   └── Makefile            PC build, tests, simulation and QNX targets
 ├── estacion/               ground station: Python bridge and web page
 ├── web/                    public website (static, Cloudflare Pages)
-├── docs/                   architecture, QNX evidence, codelab, scenarios, QEMU logs, renders
+├── docs/                   architecture, QNX evidence, codelab, scenarios, QEMU logs, renders, demo video
 ├── tools/                  link checker and the team's sync script
 ├── .github/                CI, issue and pull request templates
 └── Makefile                shortcuts: make demo, make test, make sim

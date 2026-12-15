@@ -21,13 +21,16 @@
   <a href="https://medjay-dron.pages.dev">Web</a> ·
   <a href="docs/ARCHITECTURE.md">Documentación</a> ·
   <a href="docs/CODELAB.md">Codelab</a> ·
-  Vídeo (próximamente) ·
+  <a href="docs/video/medjay-demo.mp4">Vídeo</a> ·
   <a href="README.md">English</a>
 </p>
 
-<p align="center"><img src="docs/img/frente.jpg" alt="El ala volante MedJay 2.0 vista de frente, suspendida de noche sobre una zona iluminada en rojo" width="100%"></p>
-
 > La documentación técnica de `docs/` está en inglés. Los comentarios del código y lo que imprimen los programas están en español.
+
+<p align="center"><a href="docs/video/medjay-demo.mp4"><img src="docs/img/video.jpg" alt="Vídeo de la demo: tomas reales de QNX 8.0 en QEMU. Se mata el proceso de la IA y HAM lo levanta, se satura la CPU y el lazo del torniquete no pierde ni un ciclo, y la política de seguridad rechaza un proceso secuestrado" width="100%"></a></p>
+<p align="center"><a href="docs/video/medjay-demo.mp4"><b>▶ Mira la demo de 2 minutos</b></a> (MP4, 1080p, en inglés, con subtítulos)</p>
+
+Todo lo que sale en el vídeo es una toma real: QNX 8.0 en QEMU con virtualización por hardware, la estación de tierra grabada en directo y la consola de QNX tal como salió. Las tomas aceleradas lo indican. Los registros de la consola: [`docs/qemu/2026-12-15-*`](docs/qemu).
 
 ## Qué es
 
@@ -244,7 +247,7 @@ medjay/
 │   └── Makefile            compilación en el PC, pruebas, simulación y QNX
 ├── estacion/               estación de tierra: puente en Python y página web
 ├── web/                    web pública (estática, Cloudflare Pages)
-├── docs/                   arquitectura, pruebas de QNX, codelab, casos, registros de QEMU, renders
+├── docs/                   arquitectura, pruebas de QNX, codelab, casos, registros de QEMU, renders, vídeo de la demo
 ├── tools/                  comprobador de enlaces y script de sincronización
 ├── .github/                CI y plantillas de issues y pull requests
 └── Makefile                atajos: make demo, make test, make sim
