@@ -57,6 +57,16 @@ Las cifras del dron salen del diseño y de la simulación. Faltan el banco de em
   <img src="docs/img/kit.jpg" alt="El cofre MARCH abierto con torniquetes, gasas, plasma liofilizado y manta" width="32%">
 </p>
 
+<p align="center">
+  <img src="docs/img/bosque.jpg" alt="El ala con camuflaje de bosque, en crucero sobre un bosque" width="32%">
+  <img src="docs/img/atardecer.jpg" alt="El ala con camuflaje de noche, en crucero sobre un bosque al atardecer" width="32%">
+  <img src="docs/img/estudio.jpg" alt="El ala sobre sus patines en un estudio oscuro, con contraluz rojo" width="32%">
+</p>
+
+<p align="center"><img src="docs/img/vistas.jpg" alt="Planta, alzado, perfil y vista 3/4 a la misma escala: 3.200 mm de envergadura, 540 mm de alto sobre los patines y 1.450 mm de largo" width="100%"></p>
+
+<p align="center"><sub>Renders hechos en Blender (Cycles) con el mismo modelo 3D de la <a href="https://medjay-dron.pages.dev/diseno">página del diseño</a>. Los camuflajes son los dos de esa página.</sub></p>
+
 ## Pruébalo con un comando
 
 Hacen falta GCC y GNU Make. En Windows, [GCC de WinLibs](https://winlibs.com) (`winget install BrechtSanders.WinLibs.POSIX.UCRT`) desde Git Bash, donde Make se llama `mingw32-make`.

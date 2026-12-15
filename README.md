@@ -55,6 +55,16 @@ Airframe figures come from design calculations and the simulator. There is no th
   <img src="docs/img/kit.jpg" alt="The open MARCH kit with tourniquets, dressings, freeze-dried plasma and a blanket" width="32%">
 </p>
 
+<p align="center">
+  <img src="docs/img/bosque.jpg" alt="The wing in woodland camouflage, cruising over a forest" width="32%">
+  <img src="docs/img/atardecer.jpg" alt="The wing in night camouflage, cruising over a forest at dusk" width="32%">
+  <img src="docs/img/estudio.jpg" alt="The wing on its skids in a dark studio, lit from behind in red" width="32%">
+</p>
+
+<p align="center"><img src="docs/img/vistas.jpg" alt="Top, front, side and three-quarter views at the same scale: 3,200 mm span, 540 mm tall on its skids, 1,450 mm long" width="100%"></p>
+
+<p align="center"><sub>Rendered in Blender (Cycles) from the same 3D model as the <a href="https://medjay-dron.pages.dev/diseno">design page</a>. The camouflage patterns are the two on that page.</sub></p>
+
 ## Try it in one command
 
 You need GCC and GNU Make. On Windows use [WinLibs GCC](https://winlibs.com) (`winget install BrechtSanders.WinLibs.POSIX.UCRT`) and run from Git Bash, where Make is called `mingw32-make`.
