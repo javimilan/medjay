@@ -21,12 +21,13 @@
   <a href="https://medjay-dron.pages.dev">Website</a> ·
   <a href="docs/ARCHITECTURE.md">Docs</a> ·
   <a href="docs/CODELAB.md">Codelab</a> ·
-  <a href="docs/video/medjay-demo.mp4">Video</a> ·
+  <a href="https://youtu.be/IIpTPFJjnkM">Video</a> ·
   <a href="README.es.md">Español</a>
 </p>
 
-<p align="center"><a href="docs/video/medjay-demo.mp4"><img src="docs/img/video.jpg" alt="Demo video: real QNX 8.0 takes in QEMU. The AI process is killed and HAM restarts it, the CPU is saturated and the tourniquet loop misses zero cycles, and a hijacked process is refused by the security policy" width="100%"></a></p>
-<p align="center"><a href="docs/video/medjay-demo.mp4"><b>▶ Watch the 2-minute demo</b></a> (MP4, 1080p, English with subtitles)</p>
+<p align="center"><a href="https://youtu.be/IIpTPFJjnkM"><img src="docs/img/video.jpg" alt="Demo video: real QNX 8.0 takes in QEMU. The AI process is killed and HAM restarts it, the CPU is saturated and the tourniquet loop misses zero cycles, and a hijacked process is refused by the security policy" width="100%"></a></p>
+<p align="center"><a href="https://youtu.be/IIpTPFJjnkM"><b>▶ Watch the 2-minute demo on YouTube</b></a> · <a href="docs/video/medjay-demo.mp4">MP4 in this repository</a></p>
+<p align="center">English with subtitles</p>
 
 Everything on screen in the video is a real take: QNX 8.0 in QEMU with hardware virtualisation, the ground station recorded live and the QNX console as it came out. Fast-forwarded takes are labelled. Raw console logs: [`docs/qemu/2026-12-15-*`](docs/qemu).
 
