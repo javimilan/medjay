@@ -63,7 +63,9 @@ Airframe figures come from design calculations and the simulator. There is no th
 
 <p align="center"><img src="docs/img/vistas.jpg" alt="Top, front, side and three-quarter views at the same scale: 3,200 mm span, 540 mm tall on its skids, 1,450 mm long" width="100%"></p>
 
-<p align="center"><sub>Rendered in Blender (Cycles) from the same 3D model as the <a href="https://medjay-dron.pages.dev/diseno">design page</a>. The camouflage patterns are the two on that page.</sub></p>
+<p align="center"><a href="docs/video/rescate.mp4"><img src="docs/img/rescate.jpg" alt="An 8-second rendered scene: the drone hovers over a shelled forest in the fog and lowers the kit on its cable to a wounded soldier and a teammate" width="100%"></a></p>
+
+<p align="center"><sub>Rendered in Blender from the same 3D model as the <a href="https://medjay-dron.pages.dev/diseno">design page</a>, with the two camouflage patterns of that page. The 8-second clip (click the picture) is a rendered scene, not flight footage: the drone has not been built yet.</sub></p>
 
 ## Try it in one command
 

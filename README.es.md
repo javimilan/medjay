@@ -65,7 +65,9 @@ Las cifras del dron salen del diseño y de la simulación. Faltan el banco de em
 
 <p align="center"><img src="docs/img/vistas.jpg" alt="Planta, alzado, perfil y vista 3/4 a la misma escala: 3.200 mm de envergadura, 540 mm de alto sobre los patines y 1.450 mm de largo" width="100%"></p>
 
-<p align="center"><sub>Renders hechos en Blender (Cycles) con el mismo modelo 3D de la <a href="https://medjay-dron.pages.dev/diseno">página del diseño</a>. Los camuflajes son los dos de esa página.</sub></p>
+<p align="center"><a href="docs/video/rescate.mp4"><img src="docs/img/rescate.jpg" alt="Escena renderizada de 8 segundos: el dron, quieto sobre un bosque arrasado entre la niebla, baja el cofre con el cable hasta un herido y su compañero" width="100%"></a></p>
+
+<p align="center"><sub>Hechos en Blender con el mismo modelo 3D de la <a href="https://medjay-dron.pages.dev/diseno">página del diseño</a> y sus dos camuflajes. El clip de 8 segundos (pulsa la imagen) es una escena renderizada, no una grabación de vuelo: el dron todavía no está construido.</sub></p>
 
 ## Pruébalo con un comando
 
